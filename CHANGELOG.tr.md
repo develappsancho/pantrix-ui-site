@@ -9,6 +9,15 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- **Kurulum:** Compose Multiplatform yollarının yanında bir Jetpack Compose sekmesi, bağımlılığı eklemek ve temayı bir
+  Android uygulamasının etkinliğine koymak için, ve gerekenler arasında Pantrix UI Android için bir satır.
+
+### Değişenler
+
+- **Yol haritası:** Jetpack Compose kütüphanesi 12 adımının 11'inde duruyor, yayını kaldı.
+
 ## [26.11.25] - 2026-11-25
 
 Pantrix UI ile yapılan uygulamalar arasında developersancho.com.

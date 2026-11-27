@@ -12,6 +12,15 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+### Added
+
+- **Installation:** a Jetpack Compose tab beside the Compose Multiplatform ways, for adding the dependency and for the
+  theme in an Android app's activity, and a line for Pantrix UI Android among what it needs.
+
+### Changed
+
+- **Roadmap:** the library for Jetpack Compose stands at 11 of its 12 steps, its release left.
+
 ## [26.11.25] - 2026-11-25
 
 developersancho.com among the apps built with Pantrix UI.

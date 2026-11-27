@@ -259,7 +259,7 @@ internal object RoadmapSay {
                     ),
                     OWN_FIRST,
                     link = Link.Section(NATIVE),
-                    progress = Progress(ANDROID_PROGRESS, Words("3 of 12 steps", "12 adımdan 3'ü"))
+                    progress = Progress(ANDROID_PROGRESS, Words("11 of 12 steps", "12 adımdan 11'i"))
                 )
             )
         ),
@@ -555,10 +555,11 @@ private val LATER = Words("Later", "Sonra")
 private val WEIGHED = Words("Considered", "Tartılıyor")
 
 /**
- * How far the library for Jetpack Compose has come, out of a hundred: three of its plan's twelve steps (the library's
- * ROADMAP.md, part 12), its skeleton, its foundation and the first of the components’ six stages.
+ * How far the library for Jetpack Compose has come, out of a hundred: eleven of its plan's twelve steps (the library's
+ * ROADMAP.md, part 12), its skeleton, its foundation, the components’ six stages, the bridge to Material 3, the demo
+ * and the documents. Its release is left.
  */
-private const val ANDROID_PROGRESS = 25
+private const val ANDROID_PROGRESS = 92
 
 /** The part of the page about server-driven UI. */
 internal const val SDUI = "sdui"

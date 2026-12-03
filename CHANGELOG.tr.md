@@ -9,6 +9,11 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+## [26.12.3] - 2026-12-03
+
+Kurulum yapan her sayfada Kotlin 2.5.0 ve Compose Multiplatform 1.13.0 ile Pantrix UI 0.3.0, Kurulum'da bir
+Jetpack Compose sekmesi ve web'de bir menü kapanınca sayfayı yeniden okuyan ekran okuyucu.
+
 ### Eklenenler
 
 - **Kurulum:** Compose Multiplatform yollarının yanında bir Jetpack Compose sekmesi, bağımlılığı eklemek ve temayı bir

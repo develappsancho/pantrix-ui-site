@@ -12,6 +12,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+## [26.12.3] - 2026-12-03
+
+Pantrix UI 0.3.0 on every page that installs it, with Kotlin 2.5.0 and Compose Multiplatform 1.13.0, a Jetpack
+Compose tab in Installation, and a screen reader on the web that reads the page again once a menu has closed.
+
 ### Added
 
 - **Installation:** a Jetpack Compose tab beside the Compose Multiplatform ways, for adding the dependency and for the

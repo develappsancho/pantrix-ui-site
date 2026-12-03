@@ -44,7 +44,6 @@ class DesktopApplicationConventionPlugin : Plugin<Project> {
 
         dependencies {
             add("implementation", project(":app:shared"))
-            add("implementation", composeDesktopCurrentOs)
             add("implementation", libs.kotlinx.coroutines.swing)
         }
 

@@ -47,17 +47,14 @@ The shared module's `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:0.2.1")
+            implementation("com.pantrixui:components:0.3.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
             implementation(kotlin("test"))
         }
-        // runComposeUiTest draws on the desktop: the test JVM needs this machine's Skiko. In a convention plugin
-        // written as a Kotlin class: extensions.getByType<ComposeExtension>().dependencies.desktop.currentOs.
-        jvmTest.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
+        // runComposeUiTest draws on the desktop with Skiko, whose binaries for every operating system `ui` brings
+        // from Compose Multiplatform 1.13: jvmTest needs no line of its own.
     }
 }
 ```
@@ -65,8 +62,9 @@ kotlin {
 - `components` brings `foundation` and `annotations` with it: `PantrixTheme`, the tokens and the platform services
   need no line of their own.
 - `testing` goes into test source sets alone: its Android side declares the activity a Compose test starts.
-- The library is built with Kotlin 2.4.21 and Compose Multiplatform 1.12.2, and runs on Android 11 (API 30) and newer:
-  an app uses these versions or newer ones.
+- The library is built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0, and runs on Android 11 (API 30) and newer:
+  an app uses these versions or newer ones, and its Android modules compile against Android 37.1, as Compose 1.13.0
+  asks.
 - No Material dependency is needed. An app that keeps Material 3 adds `com.pantrixui:material3`
   ([material3.md](material3.md)).
 
@@ -175,7 +173,7 @@ The rules of [SKILL.md](../SKILL.md) that a machine can check are published as d
 
 ```kotlin
 dependencies {
-    detektPlugins("com.pantrixui:detekt-rules:0.2.1")
+    detektPlugins("com.pantrixui:detekt-rules:0.3.0")
 }
 ```
 

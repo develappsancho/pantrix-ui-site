@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -22,8 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -325,9 +326,14 @@ private fun SitePage(
     }
 }
 
-/** The language of the system the app runs on, where it is one the site is written in; English otherwise. */
+/**
+ * The language of the system the app runs on, where it is one the site is written in; English otherwise. Read from
+ * [LocalLocale] outside the site's theme, which gives the system's.
+ */
+@Composable
+@ReadOnlyComposable
 internal fun systemLanguage(): Language =
-    Language.entries.firstOrNull { it.code == Locale.current.language } ?: Language.English
+    Language.entries.firstOrNull { it.code == LocalLocale.current.language } ?: Language.English
 
 /** A page's title as its window's: `Installation · Pantrix UI`. */
 private val SiteTitleFormat = PantrixWindowTitleFormat { "$it · Pantrix UI" }

@@ -53,11 +53,9 @@ The test module `ui/testing` is published as `com.pantrixui:testing`; its packag
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
             implementation(kotlin("test"))
         }
-        // runComposeUiTest really draws on the desktop: the test JVM needs this machine's Skiko.
-        jvmTest.dependencies { implementation(compose.desktop.currentOs) }
     }
 }
 ```
@@ -67,7 +65,7 @@ kotlin {
 *   **Android 17 under Robolectric.** Pantrix's own host tests run on API 34 (`@Config(sdk = [34])`). An app whose host tests run on API 37 needs two things more, seen in an app's tests and not in this repository's: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), since the 3.5.0 that Compose Multiplatform 1.12.2's ui-test brings asks Android 17 for an `InputManager.getInstance()` it no longer has; and on JDK 21, `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")` on the host test task, which Robolectric 4.17's Android 17 needs.
 *   **An experimental API.** `ComposeUiTest` and `runComposeUiTest` are `@ExperimentalTestApi` in compose ui-test. The helpers that take it (`onEachPlatform`, `assertNoFindings`) are too; the finding helpers are not.
 *   **The test's runner is v2's.** `runComposeUiTest` is imported from `androidx.compose.ui.test.v2`: Compose Multiplatform 1.12.2 marks the one in `androidx.compose.ui.test` deprecated, and v2 runs the screen's coroutines on a `StandardTestDispatcher`. Pantrix's helpers take the `ComposeUiTest` of either; Pantrix's own tests use v2.
-*   **In a convention plugin.** A Gradle plugin written as a Kotlin class has no `compose` accessor: the desktop line is `implementation(extensions.getByType<ComposeExtension>().dependencies.desktop.currentOs)`, as Pantrix's own build has it.
+*   **Skiko on the desktop.** `runComposeUiTest` really draws on the desktop and needs Skiko's binary. Since Compose Multiplatform 1.13, `ui` brings the binaries of every operating system itself (`skiko-awt-runtime-all`): `jvmTest` needs no line of its own. `compose.desktop.currentOs`, deprecated in 1.13, is no longer added.
 
 ### 3.2. Finding a component
 
@@ -213,7 +211,7 @@ kotlin {
             implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.77.0")
             implementation("org.robolectric:robolectric:4.17")
             implementation("org.jetbrains.compose.ui:ui-test:1.12.2")
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
         }
     }
 }
@@ -303,7 +301,7 @@ appId: ${APP_ID}
 **The demo's flows** are under `app/maestro/`; every page of the catalogue has a flow:
 
 *   **`flows/shell/`:** the app's shell: the overview, the catalogue (the category filter and the search), a component page (the tabs) and the settings (the language and the diagnostics). Tagged `shell`.
-*   **`flows/<section>/<page>.yaml`:** the catalogue's 118 pages, in their sections' folders (`flows/form/checkbox.yaml`). A flow opens its page by its link, `pantrixui://page/<key>`; brings each example's card into view in the page's order, switches it to its code and back to the example; then tries what the page's component is for: pressing, typing, choosing, opening and closing. Tagged `page` and with the section's name (`form`); a few `smoke`.
+*   **`flows/<section>/<page>.yaml`:** each of the catalogue's pages, in its section's folder (`flows/form/checkbox.yaml`). A flow opens its page by its link, `pantrixui://page/<key>`; brings each example's card into view in the page's order, switches it to its code and back to the example; then tries what the page's component is for: pressing, typing, choosing, opening and closing. Tagged `page` and with the section's name (`form`); a few `smoke`.
 *   **`flows/fold/`:** the pages looked at on a foldable's inner screen while it is held like a book: two panes that meet at the hinge, the side rail. Tagged `fold`. A flow checks the posture first; on the Pixel_9_Pro_Fold emulator the hinge is half opened with `adb emu sensor set hinge-angle0 90`.
 *   **`subflows/`:** the shared steps and the places where the two platforms part: opening a page by its link, an example's card, bringing an element to the middle of the screen, an option that is chosen or not, opening a section.
 
@@ -364,15 +362,15 @@ val maestroTest by tasks.registering(Exec::class) {
 
 ### 3.8. In the browser
 
-The common tests run in a browser too (`jsBrowserTest`, `wasmJsBrowserTest`), on the conditions of Compose Multiplatform 1.12.2:
+The common tests run in a browser too (`jsBrowserTest`, `wasmJsBrowserTest`), on the conditions of Compose Multiplatform 1.13.0:
 
 *   **An executable.** Compose runs no UI test for a web target that is not built as one: `binaries.executable()` in `js { browser() }` and in `wasmJs { browser() }` (CMP-4906).
-*   **Skiko on JS.** On the JS target every UI test fails with "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined": Compose copies Skiko's runtime beside the test bundle, but nothing loads it. A file in the module's `karma.config.d` serves the runtime and holds the tests until `awaitSkiko` has resolved; Compose Multiplatform 1.13 generates the same itself. Wasm loads Skiko by itself.
+*   **Skiko on JS.** `runComposeUiTest` waits on JS too until Skiko's runtime has loaded (Compose Multiplatform 1.13). On 1.12 every UI test on JS failed with "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined" and needed a loader in `karma.config.d`; an app that moves to 1.13 deletes it. Wasm has always loaded Skiko by itself.
 *   **Time.** Mocha gives a test two seconds, and a UI test drawn by Skiko in a browser outgrows them with nothing wrong: Pantrix gives twenty.
 *   **Waiting.** In a browser `waitUntil` holds the page's only thread, and what the test waits for, work on `Dispatchers.Default` or a fetch, never runs. A test waits in real time instead: `withContext(Dispatchers.Default) { delay(50) }`, and then `awaitIdle()`.
 *   **The app's own words.** Text an app reads from Compose's resources (`stringResource`) is fetched by the browser: Karma must serve the test package's `kotlin/composeResources/` and send `/composeResources/` there, and the test waits for it as above. Seen in an app's tests; Pantrix's own read none.
 
-Pantrix's two files, in `config/karma/js/` and `config/karma/wasm/` and handed to Kotlin's Karma with `useConfigDirectory`; in a module of an app they stand in its `karma.config.d/`:
+Pantrix's file, in `config/karma/js/` and `config/karma/wasm/` and handed to Kotlin's Karma with `useConfigDirectory`; in a module of an app it stands in its `karma.config.d/`:
 
 ```javascript
 // karma.config.d/mocha-timeout.js, for both targets.
@@ -386,83 +384,6 @@ Pantrix's two files, in `config/karma/js/` and `config/karma/wasm/` and handed t
 (function (config) {
     const client = config.client || {};
     config.set({ client: Object.assign({}, client, { mocha: Object.assign({}, client.mocha, { timeout: 20000 }) }) });
-})(config);
-```
-
-```javascript
-// karma.config.d/compose-skiko.js, for JS alone: delete it on Compose Multiplatform 1.13.
-// Loads the Skiko runtime before Compose UI tests start on the Kotlin/JS browser target.
-//
-// Compose Multiplatform 1.12 copies skiko.mjs, skiko.wasm and js-reexport-symbols.mjs next to the
-// test bundle, but nothing in the bundle imports js-reexport-symbols.mjs: the module that puts the
-// org_jetbrains_skia_* functions on window and exposes awaitSkiko. An application reaches it
-// through onWasmReady; runComposeUiTest does not, so every UI test failed with
-// "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined" (CMP-4906).
-//
-// This is the Karma setup Compose Multiplatform generates itself from 1.13.0-alpha01
-// (JetBrains/compose-multiplatform#5621): serve the runtime files, and hold Karma's start until
-// awaitSkiko has resolved. Delete this file once the project is on Compose Multiplatform 1.13 or
-// later; mocha-timeout.js beside it stays, and so does the wiring in KmpComposePlugin.
-//
-// Kotlin appends this file to the karma.conf.js it generates for the js test task of every module
-// that applies pantrix.kmp.compose, where `config` is in scope. The wasmJs target does not use it.
-const fs = require("fs");
-const path = require("path");
-
-(function (config) {
-    const files = config.files || [];
-    // The Kotlin test bundle: build/js/packages/<module>-test/kotlin/<module>-test.js.
-    const testEntry = files.find((entry) =>
-        typeof entry === "string" &&
-        entry.endsWith(".js") &&
-        entry.includes(path.sep + "kotlin" + path.sep)
-    );
-    if (!testEntry) return;
-
-    const kotlinDir = path.dirname(testEntry);
-    // Modules without Compose UI get no Skiko runtime next to their bundle, and need nothing here.
-    if (!fs.existsSync(path.resolve(kotlinDir, "js-reexport-symbols.mjs"))) return;
-
-    const isListed = (filePath) => files.some((entry) =>
-        entry === filePath ||
-        (entry && typeof entry === "object" && entry.pattern === filePath)
-    );
-
-    for (const name of ["js-reexport-symbols.mjs", "skiko.mjs", "skiko.wasm"]) {
-        const filePath = path.resolve(kotlinDir, name);
-        if (fs.existsSync(filePath) && !isListed(filePath)) {
-            files.unshift({ pattern: filePath, watched: false, included: false, served: true });
-        }
-    }
-
-    // Karma runs the tests when the page calls __karma__.loaded(). The loader holds that call until
-    // js-reexport-symbols.mjs has been imported, which publishes the Skia functions, and until
-    // awaitSkiko has resolved, which means skiko.wasm is instantiated.
-    const loaderFile = path.resolve(kotlinDir, "compose-skiko-loader.js");
-    fs.writeFileSync(loaderFile, `(function () {
-    if (!window.__karma__) return;
-    const originalLoaded = window.__karma__.loaded.bind(window.__karma__);
-    let skikoReady = null;
-    window.__karma__.loaded = function () {
-        if (!skikoReady) {
-            const reexportUrl = Object.keys(window.__karma__.files || {})
-                .find((url) => url.endsWith("js-reexport-symbols.mjs"));
-            skikoReady = reexportUrl
-                ? import(reexportUrl).then((module) => module?.api?.awaitSkiko ?? Promise.resolve())
-                : Promise.resolve();
-        }
-        skikoReady.then(() => originalLoaded()).catch((error) => {
-            window.__karma__.error(error?.stack ?? String(error));
-        });
-    };
-})();
-`);
-
-    // First, so the loader wraps __karma__.loaded before anything else can call it.
-    if (!isListed(loaderFile)) {
-        files.unshift(loaderFile);
-    }
-    config.files = files;
 })(config);
 ```
 
@@ -571,7 +492,7 @@ Each behaviour was broken once, and the test was seen to turn red (section 8). T
 *   **On Android a node with no size takes no focus.** `FocusRequester.requestFocus()` says `false` there, and the keys do not come to the node; on the JVM, iOS and the web the same node takes the focus. The node the keys are pressed on is given a size (`Modifier.size(…)`). Seen in Robolectric (`TestingOnAndroidTest`); the reason in Compose's Android source was not looked at.
 *   **On the web, reading the clipboard waits.** `TestClipboard.text()` waits for the browser's promise on the web; on a page not in a secure context, Compose writes an empty text.
 *   **The file picker in an iOS test.** In Compose's iOS tests there is no app and no `LocalUIViewController`; `rememberFilePicker()` returns a picker there that never answers.
-*   **In Maestro a chosen option is two separate properties on two platforms.** iOS gives every chosen or switched-on control as `selected`: a radio button, a segment, a checkbox, a switch, a chip, a tree's row and a page number. Android gives only a node in the tab role (a tab, a row of the bottom bar and of the side menu) as `selected`, and the others as `checked`. The demo's `subflows/assert_chosen.yaml` and `assert_not_chosen.yaml` look by platform; a tab is looked at with `selected: true` on both.
+*   **In Maestro a chosen option is two separate properties on two platforms.** iOS gives every chosen control as `selected`: a radio button, a segment, a chip, a tree's row and a page number. A control that is switched on and off it gives by its value since Compose 1.13: a checkbox, a switch and a multi-select's option are not `selected`; their value is the words of their state (`On`/`Off` in Pantrix's checkbox and switch, `Açık`/`Kapalı` in Turkish), and `1`/`0` in one without words. Android gives only a node in the tab role (a tab, a row of the bottom bar and of the side menu) as `selected`, and the others as `checked`. The demo's `subflows/assert_chosen.yaml` and `assert_not_chosen.yaml` look at a chosen control, and `assert_on.yaml` and `assert_off.yaml` at one switched on and off, by platform; a tab is looked at with `selected: true` on both.
 *   **On iOS, `hideKeyboard` cannot put away a Compose field's keyboard.** Maestro says "Couldn't hide the keyboard" and the flow fails; on Android the back key puts it away. A keyboard left up covers the bottom of the screen: Maestro presses an item's middle, and that can be a key of the keyboard. The demo's flows put typing last, on the page opened again at its head; when the flow ends the app is closed, and the keyboard goes with it. The search in the catalogue is done with an API's name: the single result stays above the keyboard.
 *   **The iOS simulator asks as well when it opens a link of the app's own scheme.** `openLink` (`xcrun simctl openurl`) hands the link to the app at once, and opens the system's "Open in “PantrixUI”?" dialog over it too; while the dialog is up, the app's tree is not seen. The dialog takes no press while it is coming in. The demo's `subflows/open_page.yaml` presses "Open" on iOS until the dialog is gone, waiting for its animation to end. The dialog's words are in the simulator's language: the flow knows its English and its Turkish.
 *   **A press on a button at the foot of the screen can reach the bottom bar.** Maestro counts an item as visible once an edge of it is on the screen; the middle of a button near the foot can fall on the app's own bottom bar (seen on iOS: a press on "Add digit" reached the bar's "Overview", and the page changed). In the demo's flows each block that comes back to an example's controls first brings the item it presses first to the middle of the screen; what it looks at stands beside it.

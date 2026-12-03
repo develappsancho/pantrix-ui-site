@@ -148,7 +148,7 @@ sealed interface Block {
     @SerialName("steps")
     data class Steps(val steps: List<Step>) : Block
 
-    /** Short facts side by side: a label and its value, such as "Kotlin" and "2.4.21 or newer". */
+    /** Short facts side by side: a label and its value, such as "Kotlin" and "2.5.0 or newer". */
     @Serializable
     @SerialName("facts")
     data class Facts(val facts: List<Fact>) : Block

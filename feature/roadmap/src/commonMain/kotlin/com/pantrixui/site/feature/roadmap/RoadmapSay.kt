@@ -430,6 +430,39 @@ internal object RoadmapSay {
             )
         ),
         Version(
+            Stage.Shipped,
+            Words("0.2.2 · marks in a comparison", "0.2.2 · karşılaştırmada işaretler"),
+            Words("What is wrong on a diff’s lines", "Bir farkın satırlarında yanlış olan"),
+            Words(
+                "A diff view says what is wrong on either side of a line, as a code block does, and a marked line " +
+                    "never folds away.",
+                "Fark görünümü bir satırın iki yanında neyin yanlış olduğunu bir kod bloğu gibi söyler; işaretli bir " +
+                    "satır hiç katlanmaz."
+            )
+        ),
+        Version(
+            Stage.Shipped,
+            Words("0.2.3 · a palette that searches", "0.2.3 · arayan bir palet"),
+            Words("The app’s own commands", "Uygulamanın kendi komutları"),
+            Words(
+                "A command palette hands what is typed to the app, lists the commands its own search finds and " +
+                    "says so while that search has not answered.",
+                "Komut paleti yazılanı uygulamaya verir, uygulamanın kendi aramasının bulduğu komutları listeler ve " +
+                    "o arama yanıt vermemişken bunu söyler."
+            )
+        ),
+        Version(
+            Stage.Shipped,
+            Words("0.3.0 · Compose 1.13", "0.3.0 · Compose 1.13"),
+            Words("Kotlin 2.5 and Compose Multiplatform 1.13", "Kotlin 2.5 ve Compose Multiplatform 1.13"),
+            Words(
+                "Built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0. Charts export again, and on iOS a " +
+                    "checkbox and a switch are told to a screen reader as toggles.",
+                "Kotlin 2.5.0 ve Compose Multiplatform 1.13.0 ile derlenir. Grafikler yine dışa aktarır; iOS'ta onay " +
+                    "kutusu ve anahtar ekran okuyucuya bir aç/kapa denetimi olarak söylenir."
+            )
+        ),
+        Version(
             Stage.Building,
             Words("Jetpack Compose · its own 0.1.0", "Jetpack Compose · kendi 0.1.0'ı"),
             Words("The library for native Android", "Yerel Android için kütüphane"),

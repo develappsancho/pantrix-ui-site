@@ -222,7 +222,7 @@ class SiteStrings(
     /** The tag of a guide whose problem is seen on some platforms only: "Seen on iOS, Android and the web". */
     fun seenOn(platforms: List<GuidePlatform>): String = seenOn.invoke(platforms)
 
-    /** What a guide's foot says it was checked with: "Checked with Compose Multiplatform 1.12.2". */
+    /** What a guide's foot says it was checked with: "Checked with Compose Multiplatform 1.13.0". */
     fun checkedWith(version: String): String = checkedWith.invoke(version)
 
     /** What the guides page says when no guide matches its filter: "No guide says “clipboard”". */

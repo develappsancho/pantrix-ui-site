@@ -153,7 +153,7 @@ private fun ColumnScope.FeaturedWords(
             trailing = SiteIcons.ArrowUpRight
         )
     }
-    val source = @Composable { modifier: Modifier ->
+    val source: @Composable (Modifier) -> Unit = { modifier ->
         project.source?.let { address ->
             LandingButton(
                 text = ReferencesSay.Source.of(language),
@@ -168,7 +168,7 @@ private fun ColumnScope.FeaturedWords(
             )
         }
     }
-    val download = @Composable {
+    val download: @Composable () -> Unit = {
         project.download?.let { address ->
             PantrixLink(
                 text = ReferencesSay.DownloadForMac.of(language) + " →",

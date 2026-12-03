@@ -16,7 +16,16 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ### Değişenler
 
-- **Yol haritası:** Jetpack Compose kütüphanesi 12 adımının 11'inde duruyor, yayını kaldı.
+- **Pantrix UI 0.3.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ
+  sayfasının dosyaları ve boyutları, beceri ve rehberler; Kurulum Kotlin 2.5.0, Compose Multiplatform 1.13.0 ve
+  `compileSdk` 37.1 ister.
+- **Yol haritası:** Jetpack Compose kütüphanesi 12 adımının 11'inde duruyor, yayını kaldı; sürümler arasında 0.2.2,
+  0.2.3 ve 0.3.0; ve sunucu güdümlü UI 0.4.0 için planlandı.
+
+### Düzeltilenler
+
+- **Web'de ekran okuyucular:** bir menü, sheet ya da diyalog kapandıktan sonra ekran okuyucu kapanan katmanı değil,
+  yine sayfayı okur.
 
 ## [26.11.25] - 2026-11-25
 

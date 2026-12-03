@@ -107,7 +107,7 @@ fun SearchPalette(
     val list = rememberLazyListState()
     LaunchedEffect(query) { snapshotFlow { query.text.toString() }.collect { onAction(SearchAction.Type(it)) } }
     LaunchedEffect(focus) { focus.requestFocus() }
-    val open = { rows.getOrNull(selected)?.let { onOpen(it.entry, state.language) } }
+    val open: () -> Unit = { rows.getOrNull(selected)?.let { onOpen(it.entry, state.language) } }
     val keys = Modifier.onPreviewKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (event.key) {

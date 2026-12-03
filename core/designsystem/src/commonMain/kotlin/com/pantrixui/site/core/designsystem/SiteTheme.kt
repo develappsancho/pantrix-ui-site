@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.toUpperCase
 import com.pantrixui.foundation.adaptive.WindowWidthClass
 import com.pantrixui.foundation.adaptive.rememberPantrixWindow
@@ -120,6 +119,6 @@ val Language.pantrixLocale: PantrixLocale
  */
 @Composable
 @ReadOnlyComposable
-fun String.inCapitals(): String = toUpperCase(LocaleList(Locale(PantrixTheme.locale.languageTag)))
+fun String.inCapitals(): String = toUpperCase(Locale(PantrixTheme.locale.languageTag))
 
 private val LocalSiteLayout = staticCompositionLocalOf { SiteLayout.Desktop }

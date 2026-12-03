@@ -53,11 +53,9 @@ Test modülü `ui/testing`, `com.pantrixui:testing` olarak yayınlanır; paketi 
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
             implementation(kotlin("test"))
         }
-        // runComposeUiTest masaüstünde gerçekten çizer: test JVM'i bu makinenin Skiko'sunu ister.
-        jvmTest.dependencies { implementation(compose.desktop.currentOs) }
     }
 }
 ```
@@ -67,7 +65,7 @@ kotlin {
 *   **Robolectric'te Android 17.** Pantrix'in kendi host testleri API 34'te koşar (`@Config(sdk = [34])`). Host testleri API 37'de koşan bir uygulamaya iki şey daha gerekir; bunlar bu depoda değil, bir uygulamanın testlerinde görüldü: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), çünkü Compose Multiplatform 1.12.2'nin ui-test'inin getirdiği 3.5.0 Android 17'den artık olmayan bir `InputManager.getInstance()` ister; ve JDK 21'de host testinin görevine `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")`, Robolectric 4.17'nin Android 17'si bunu ister.
 *   **Deneysel API.** `ComposeUiTest` ve `runComposeUiTest` compose ui-test'te `@ExperimentalTestApi`'dir. Onu alan yardımcılar (`onEachPlatform`, `assertNoFindings`) da öyledir; bulma yardımcıları değildir.
 *   **Testin koşucusu v2'ninkidir.** `runComposeUiTest` `androidx.compose.ui.test.v2`'den içe aktarılır: Compose Multiplatform 1.12.2 `androidx.compose.ui.test`'tekini kullanımdan kalkmış sayar, v2 ekranın eşyordamlarını bir `StandardTestDispatcher`'da koşar. Pantrix'in yardımcıları ikisinin `ComposeUiTest`'ini de alır; Pantrix'in kendi testleri v2'yi kullanır.
-*   **Bir convention eklentisinde.** Kotlin sınıfı olarak yazılan bir Gradle eklentisinde `compose` erişicisi yoktur: masaüstü satırı, Pantrix'in kendi derlemesindeki gibi, `implementation(extensions.getByType<ComposeExtension>().dependencies.desktop.currentOs)`'tur.
+*   **Masaüstünde Skiko.** `runComposeUiTest` masaüstünde gerçekten çizer ve Skiko'nun ikilisini ister. Compose Multiplatform 1.13'ten beri `ui` her işletim sisteminin ikililerini kendisi getirir (`skiko-awt-runtime-all`): `jvmTest`'e ayrı bir satır gerekmez. 1.13'te kullanımdan kalkan `compose.desktop.currentOs` artık eklenmez.
 
 ### 3.2. Bir bileşeni bulmak
 
@@ -213,7 +211,7 @@ kotlin {
             implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.77.0")
             implementation("org.robolectric:robolectric:4.17")
             implementation("org.jetbrains.compose.ui:ui-test:1.12.2")
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
         }
     }
 }
@@ -303,7 +301,7 @@ appId: ${APP_ID}
 **Demo'nun akışları** `app/maestro/` altındadır; kataloğun her sayfasının bir akışı vardır:
 
 *   **`flows/shell/`:** uygulamanın kabuğu: genel bakış, katalog (bölüm süzgeci ve arama), bir bileşen sayfası (sekmeler) ve ayarlar (dil ve tanılama). Etiketi `shell`.
-*   **`flows/<bölüm>/<sayfa>.yaml`:** kataloğun 118 sayfası, bölümlerinin klasöründe (`flows/form/checkbox.yaml`). Akış sayfayı bağlantısıyla açar, `pantrixui://page/<anahtar>`; her örneğin kartını sayfadaki sırayla ekrana getirir, koduna geçer ve örneğe döner; sonra sayfanın bileşeninin asıl işini dener: basmak, yazmak, seçmek, açıp kapamak. Etiketleri `page` ve bölümün adı (`form`); birkaçı `smoke`.
+*   **`flows/<bölüm>/<sayfa>.yaml`:** kataloğun her sayfası, bölümünün klasöründe (`flows/form/checkbox.yaml`). Akış sayfayı bağlantısıyla açar, `pantrixui://page/<anahtar>`; her örneğin kartını sayfadaki sırayla ekrana getirir, koduna geçer ve örneğe döner; sonra sayfanın bileşeninin asıl işini dener: basmak, yazmak, seçmek, açıp kapamak. Etiketleri `page` ve bölümün adı (`form`); birkaçı `smoke`.
 *   **`flows/fold/`:** katlanan bir telefonun iç ekranında, telefon kitap gibi tutulurken bakılan sayfalar: menteşede buluşan iki panel, yan ray. Etiketi `fold`. Akış önce duruşa bakar; Pixel_9_Pro_Fold emülatöründe menteşe `adb emu sensor set hinge-angle0 90` ile yarı açılır.
 *   **`subflows/`:** ortak adımlar ve iki platformun ayrıldığı yerler: bir sayfayı bağlantısıyla açmak, bir örneğin kartı, bir öğeyi ekranın ortasına getirmek, bir seçeneğin seçili olduğu ya da olmadığı, bir bölümü açmak.
 
@@ -364,15 +362,15 @@ val maestroTest by tasks.registering(Exec::class) {
 
 ### 3.8. Tarayıcıda
 
-Ortak testler tarayıcıda da koşar (`jsBrowserTest`, `wasmJsBrowserTest`), Compose Multiplatform 1.12.2'nin şartlarıyla:
+Ortak testler tarayıcıda da koşar (`jsBrowserTest`, `wasmJsBrowserTest`), Compose Multiplatform 1.13.0'ın şartlarıyla:
 
 *   **Bir yürütülebilir.** Compose, öyle derlenmeyen bir web hedefinde hiçbir UI testini koşmaz: `js { browser() }`'da ve `wasmJs { browser() }`'da `binaries.executable()` (CMP-4906).
-*   **JS'te Skiko.** JS hedefinde her UI testi "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined" ile düşer: Compose Skiko'nun çalışma zamanını test paketinin yanına kopyalar, ama onu hiçbir şey yüklemez. Modülün `karma.config.d`'sindeki bir dosya çalışma zamanını sunar ve testleri `awaitSkiko` çözülene kadar bekletir; Compose Multiplatform 1.13 aynısını kendisi üretir. Wasm Skiko'yu kendisi yükler.
+*   **JS'te Skiko.** `runComposeUiTest` JS'te de Skiko'nun çalışma zamanı yüklenene dek kendisi bekler (Compose Multiplatform 1.13). 1.12'de JS'te her UI testi "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined" ile düşüyordu ve `karma.config.d`'de bir yükleyici isterdi; 1.13'e geçen bir uygulama onu siler. Wasm Skiko'yu hep kendisi yükledi.
 *   **Süre.** Mocha bir teste iki saniye verir; tarayıcıda Skiko'yla çizilen bir UI testi, hiçbir şey ters gitmeden onları aşar: Pantrix yirmi verir.
 *   **Beklemek.** Tarayıcıda `waitUntil` sayfanın tek iş parçacığını tutar ve testin beklediği, `Dispatchers.Default`'taki bir iş ya da bir indirme, hiç koşmaz. Test bunun yerine gerçek zamanda bekler: `withContext(Dispatchers.Default) { delay(50) }`, ardından `awaitIdle()`.
 *   **Uygulamanın kendi sözleri.** Bir uygulamanın Compose'un kaynaklarından okuduğu metni (`stringResource`) tarayıcı indirir: Karma test paketinin `kotlin/composeResources/`'unu sunmalı ve `/composeResources/`'u oraya göndermelidir; test onu yukarıdaki gibi bekler. Bir uygulamanın testlerinde görüldü; Pantrix'in kendileri hiçbirini okumaz.
 
-Pantrix'in iki dosyası; `config/karma/js/`'te ve `config/karma/wasm/`'dadırlar ve Kotlin'in Karma'sına `useConfigDirectory` ile verilirler; bir uygulamanın modülünde onun `karma.config.d/`'sinde dururlar:
+Pantrix'in dosyası; `config/karma/js/`'te ve `config/karma/wasm/`'dadır ve Kotlin'in Karma'sına `useConfigDirectory` ile verilir; bir uygulamanın modülünde onun `karma.config.d/`'sinde durur:
 
 ```javascript
 // karma.config.d/mocha-timeout.js, iki hedef için.
@@ -386,83 +384,6 @@ Pantrix'in iki dosyası; `config/karma/js/`'te ve `config/karma/wasm/`'dadırlar
 (function (config) {
     const client = config.client || {};
     config.set({ client: Object.assign({}, client, { mocha: Object.assign({}, client.mocha, { timeout: 20000 }) }) });
-})(config);
-```
-
-```javascript
-// karma.config.d/compose-skiko.js, yalnızca JS için: Compose Multiplatform 1.13'te silinir.
-// Loads the Skiko runtime before Compose UI tests start on the Kotlin/JS browser target.
-//
-// Compose Multiplatform 1.12 copies skiko.mjs, skiko.wasm and js-reexport-symbols.mjs next to the
-// test bundle, but nothing in the bundle imports js-reexport-symbols.mjs: the module that puts the
-// org_jetbrains_skia_* functions on window and exposes awaitSkiko. An application reaches it
-// through onWasmReady; runComposeUiTest does not, so every UI test failed with
-// "org_jetbrains_skia_Surface__1nMakeRasterN32Premul is not defined" (CMP-4906).
-//
-// This is the Karma setup Compose Multiplatform generates itself from 1.13.0-alpha01
-// (JetBrains/compose-multiplatform#5621): serve the runtime files, and hold Karma's start until
-// awaitSkiko has resolved. Delete this file once the project is on Compose Multiplatform 1.13 or
-// later; mocha-timeout.js beside it stays, and so does the wiring in KmpComposePlugin.
-//
-// Kotlin appends this file to the karma.conf.js it generates for the js test task of every module
-// that applies pantrix.kmp.compose, where `config` is in scope. The wasmJs target does not use it.
-const fs = require("fs");
-const path = require("path");
-
-(function (config) {
-    const files = config.files || [];
-    // The Kotlin test bundle: build/js/packages/<module>-test/kotlin/<module>-test.js.
-    const testEntry = files.find((entry) =>
-        typeof entry === "string" &&
-        entry.endsWith(".js") &&
-        entry.includes(path.sep + "kotlin" + path.sep)
-    );
-    if (!testEntry) return;
-
-    const kotlinDir = path.dirname(testEntry);
-    // Modules without Compose UI get no Skiko runtime next to their bundle, and need nothing here.
-    if (!fs.existsSync(path.resolve(kotlinDir, "js-reexport-symbols.mjs"))) return;
-
-    const isListed = (filePath) => files.some((entry) =>
-        entry === filePath ||
-        (entry && typeof entry === "object" && entry.pattern === filePath)
-    );
-
-    for (const name of ["js-reexport-symbols.mjs", "skiko.mjs", "skiko.wasm"]) {
-        const filePath = path.resolve(kotlinDir, name);
-        if (fs.existsSync(filePath) && !isListed(filePath)) {
-            files.unshift({ pattern: filePath, watched: false, included: false, served: true });
-        }
-    }
-
-    // Karma runs the tests when the page calls __karma__.loaded(). The loader holds that call until
-    // js-reexport-symbols.mjs has been imported, which publishes the Skia functions, and until
-    // awaitSkiko has resolved, which means skiko.wasm is instantiated.
-    const loaderFile = path.resolve(kotlinDir, "compose-skiko-loader.js");
-    fs.writeFileSync(loaderFile, `(function () {
-    if (!window.__karma__) return;
-    const originalLoaded = window.__karma__.loaded.bind(window.__karma__);
-    let skikoReady = null;
-    window.__karma__.loaded = function () {
-        if (!skikoReady) {
-            const reexportUrl = Object.keys(window.__karma__.files || {})
-                .find((url) => url.endsWith("js-reexport-symbols.mjs"));
-            skikoReady = reexportUrl
-                ? import(reexportUrl).then((module) => module?.api?.awaitSkiko ?? Promise.resolve())
-                : Promise.resolve();
-        }
-        skikoReady.then(() => originalLoaded()).catch((error) => {
-            window.__karma__.error(error?.stack ?? String(error));
-        });
-    };
-})();
-`);
-
-    // First, so the loader wraps __karma__.loaded before anything else can call it.
-    if (!isListed(loaderFile)) {
-        files.unshift(loaderFile);
-    }
-    config.files = files;
 })(config);
 ```
 
@@ -571,7 +492,7 @@ Her davranış bir kez bozulup testin kırmızıya döndüğü görüldü (8. b�
 *   **Android'de boyutsuz bir düğüm odak almaz.** `FocusRequester.requestFocus()` orada `false` der ve tuşlar düğüme gelmez; JVM'de, iOS'ta ve web'de aynı düğüm odağı alır. Tuşa basılan düğüme bir boyut verilir (`Modifier.size(…)`). Robolectric'te görüldü (`TestingOnAndroidTest`); Compose'un Android kaynağında nedenine bakılmadı.
 *   **Web'de panonun okunması bekler.** `TestClipboard.text()` web'de tarayıcının sözünü bekler; güvenli bağlamda olmayan bir sayfada Compose boş bir metin yazar.
 *   **iOS testinde dosya seçici.** Compose'un iOS testlerinde uygulama ve `LocalUIViewController` yoktur; `rememberFilePicker()` orada hiç cevap vermeyen bir seçici döndürür.
-*   **Maestro'da seçili bir seçenek iki platformda iki ayrı özelliktir.** iOS seçili ya da açık her denetimi `selected` diye verir: radyo düğmesi, segment, onay kutusu, anahtar, çip, ağacın ve sayfa numaralarının satırı. Android yalnızca sekme rolündeki bir düğümü (sekme, alt bar'ın ve yan menünün satırı) `selected`, ötekileri `checked` diye verir. Demo'nun `subflows/assert_chosen.yaml`'ı ve `assert_not_chosen.yaml`'ı platforma göre bakar; bir sekmeye iki platformda da `selected: true` ile bakılır.
+*   **Maestro'da seçili bir seçenek iki platformda iki ayrı özelliktir.** iOS seçilen her denetimi `selected` diye verir: radyo düğmesi, segment, çip, ağacın ve sayfa numaralarının satırı. Açılıp kapanan bir denetimi ise Compose 1.13'ten beri değeriyle verir: onay kutusu, anahtar ve çoklu seçimin seçeneği `selected` değildir; değerleri durumlarının sözü (Pantrix'in onay kutusunda ve anahtarında `On`/`Off`, Türkçede `Açık`/`Kapalı`), sözü olmayanda `1`/`0`'dır. Android yalnızca sekme rolündeki bir düğümü (sekme, alt bar'ın ve yan menünün satırı) `selected`, ötekileri `checked` diye verir. Demo'nun `subflows/assert_chosen.yaml`'ı ve `assert_not_chosen.yaml`'ı seçilen denetime, `assert_on.yaml`'ı ve `assert_off.yaml`'ı açılıp kapanan denetime platforma göre bakar; bir sekmeye iki platformda da `selected: true` ile bakılır.
 *   **iOS'ta `hideKeyboard` bir Compose alanının klavyesini kapatamaz.** Maestro "Couldn't hide the keyboard" der ve akış düşer; Android'de geri tuşuyla kapanır. Açık kalan klavye ekranın altını örter: Maestro bir öğenin ortasına basar, o da klavyenin bir tuşu olabilir. Demo'nun akışları yazmayı en sona koyar, sayfayı baştan açarak; akış bitince uygulama kapanır, klavye onunla gider. Katalogdaki arama ise bir API adıyla yapılır: tek sonuç klavyenin üstünde kalır.
 *   **iOS simülatörü uygulamanın kendi düzenindeki bir bağlantıyı açarken bir de sorar.** `openLink` (`xcrun simctl openurl`) bağlantıyı uygulamaya hemen verir, üstüne de sistemin "Open in “PantrixUI”?" diyaloğunu açar; diyalog açıkken uygulamanın ağacı görünmez. Diyalog gelirken bir basışı almaz. Demo'nun `subflows/open_page.yaml`'ı iOS'ta diyalog gidene dek, animasyonun bitmesini bekleyip "Open"a basar. Diyaloğun sözleri simülatörün dilindedir: akış İngilizcesini ve Türkçesini tanır.
 *   **Ekranın dibindeki bir düğmeye basış alt bar'a gidebilir.** Maestro bir öğeyi kenarı ekranda kalınca görünür sayar; dibe yakın bir düğmenin ortası uygulamanın kendi alt bar'ının üstüne düşebilir (iOS'ta görüldü: "Hane ekle"ye basış bar'ın "Genel bakış"ına gitti, sayfa değişti). Demo'nun akışlarında bir örneğin denetimlerine dönen her blok, önce ilk basacağı öğeyi ekranın ortasına getirir; ona baktıkları yanındadır.

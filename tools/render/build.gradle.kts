@@ -19,7 +19,6 @@ dependencies {
     implementation(projects.core.i18n)
     implementation(projects.core.designsystem)
     implementation(libs.pantrix.components)
-    implementation(compose.desktop.currentOs)
     implementation(libs.compose.uiTest)
     implementation(libs.androidx.lifecycle.viewmodelCompose)
     implementation(libs.kotlinx.coroutines.swing)

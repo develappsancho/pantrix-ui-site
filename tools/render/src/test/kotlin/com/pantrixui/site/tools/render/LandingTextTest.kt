@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.site.core.designsystem.content.CodeExample
 import com.pantrixui.site.core.designsystem.content.live

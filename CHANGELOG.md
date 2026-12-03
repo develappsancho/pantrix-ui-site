@@ -19,7 +19,16 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ### Changed
 
-- **Roadmap:** the library for Jetpack Compose stands at 11 of its 12 steps, its release left.
+- **Pantrix UI 0.3.0:** the lines that install the library, on the home page, in Installation and for coding
+  assistants, the AI page's files and their sizes, the skill and the guides; Installation asks for Kotlin 2.5.0,
+  Compose Multiplatform 1.13.0 and `compileSdk` 37.1.
+- **Roadmap:** the library for Jetpack Compose stands at 11 of its 12 steps, its release left; 0.2.2, 0.2.3 and 0.3.0
+  among the versions; and server-driven UI planned for 0.4.0.
+
+### Fixed
+
+- **Screen readers on the web:** once a menu, a sheet or a dialog has closed, a screen reader reads the page again, not
+  the layer that closed.
 
 ## [26.11.25] - 2026-11-25
 

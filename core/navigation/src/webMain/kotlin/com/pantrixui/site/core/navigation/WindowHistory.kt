@@ -59,6 +59,7 @@ private object WindowLocation : BrowserLocation {
      * The app's record in an entry's [state]. An id alone, as the site wrote before an entry kept its stack, is the
      * screen on show alone; anything else is no record.
      */
+    @Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // A JsString is a String on JavaScript, not on Wasm.
     private fun stateOf(state: JsAny?): EntryState? = when (state) {
         is JsString -> EntryState.read(state.toString())
         is JsNumber -> EntryState(listOf(EntryState.Page(state.toInt(), address)))

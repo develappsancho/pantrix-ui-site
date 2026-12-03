@@ -91,7 +91,7 @@ detekt {
 }
 
 dependencies {
-    detektPlugins("com.pantrixui:detekt-rules:0.2.1")
+    detektPlugins("com.pantrixui:detekt-rules:0.3.0")
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

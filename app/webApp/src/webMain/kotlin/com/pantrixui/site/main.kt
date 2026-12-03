@@ -3,14 +3,10 @@
 
 package com.pantrixui.site
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import kotlinx.browser.document
 
-@OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    // Before the first resource is read: Compose's reader then does not ask for the memory the deprecated way.
-    shareWasmMemoryWithResources()
     startSiteKoin()
     // The app is set in the page's own box, not its body: one set in the body removes what the body holds, the
     // loading mark with it. Set in the box, the mark stays over it until the first frame is drawn.

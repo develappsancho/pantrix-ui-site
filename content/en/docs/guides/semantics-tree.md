@@ -7,13 +7,15 @@ Which of what is said here was seen on the simulator, which was read in the sour
 
 ## 1. The problem {#problem}
 
-### The symptom
+:::aside semantics-tree
+### Symptom
 
 *   On iOS, while something reads the screen's accessibility tree, a long screen seems to freeze as it scrolls or as a row opens and closes: stalls at short intervals, each of hundreds of milliseconds.
 *   What reads the tree: VoiceOver, test drivers built on XCTest (Maestro's too), Accessibility Inspector, and tools that read the screen from its accessibility tree. Without any of them the same screen is smooth; so the developer often does not see it, and a user of VoiceOver always does.
 *   On Android the same screen is smooth while a tool reads its tree too (section 6).
+:::
 
-### The cause
+### Cause
 
 On iOS Compose turns the semantics tree into UIKit's accessibility elements and keeps them up to date (`AccessibilityMediator`):
 
@@ -22,9 +24,6 @@ On iOS Compose turns the semantics tree into UIKit's accessibility elements and 
 *   **The cost grows with the nodes composed.** Every node in the composition counts, not only what is on the screen: hundreds of rows in a `Column` are in the tree even off the screen.
 
 In Pantrix's demo the Data Table page, sixteen tables in one column, held 1585 nodes; the other pages between 107 and 205. On an iPhone simulator, in a Debug build, while its tree was read, that page stalled for about 400 ms every half second.
-
-:::sketch semantics-tree
-:::
 
 ## 2. The solution {#fix}
 
@@ -160,7 +159,7 @@ On the iPhone 18 Pro Max simulator (iOS 27.0), in the demo's Debug build, on the
 *   `PageScaffoldTest.what_takes_the_focus_in_a_list_s_page_is_shown_above_the_bar_at_its_foot`: a list's page gives its rows its room, and a row that takes the focus stands above the bottom bar.
 *   `DemoPagesTest`: every page of the demo is drawn in the lazy list, each example brought onto the screen in turn, in two languages and with the measures of three platforms.
 
-### Read in the source
+### Read in the sources
 
 Compose Multiplatform 1.12.2, the source of `ui-iosarm64`, `androidx/compose/ui/platform/Accessibility.ios.kt`:
 

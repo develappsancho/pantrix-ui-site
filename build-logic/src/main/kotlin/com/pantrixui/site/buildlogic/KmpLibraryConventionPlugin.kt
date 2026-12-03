@@ -27,7 +27,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
         extensions.configure<KotlinMultiplatformExtension> {
             (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension> {
                 namespace = siteNamespace
-                compileSdk = libs.versions.android.compileSdk.get().toInt()
+                compileSdk {
+                    version = release(libs.versions.android.compileSdk.get().toInt()) {
+                        minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+                    }
+                }
                 minSdk = libs.versions.android.minSdk.get().toInt()
                 // Android's host tests are a source-set tree of their own: on the common tree, every commonTest
                 // test would run a second time under plain JUnit, where a UI test has no Android to draw on. The

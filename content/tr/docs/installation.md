@@ -7,10 +7,10 @@ section: Başlarken
 ## Ne gerekir {#requirements}
 
 :::facts
-- Kotlin: 2.4.21 ya da daha yeni
-- Compose Multiplatform: 1.12.2 ya da daha yeni
+- Kotlin: 2.5.0 ya da daha yeni
+- Compose Multiplatform: 1.13.0 ya da daha yeni
 - Android: API 30, Android 11
-- Android derlemesi: paketlerin istediği compileSdk 37; AGP 9.5.1 ile derlendi
+- Android derlemesi: Compose 1.13.0'ın istediği compileSdk 37.1; AGP 9.5.3 ile derlendi
 - iOS: Arm64, simülatör
 - Masaüstü ve web: JVM, Wasm, JS
 - Yalnızca Android, Jetpack Compose'la: Pantrix UI Android, com.pantrixui.android, API 24, Android 7.0
@@ -73,10 +73,10 @@ Ortak kaynak kümesinde tek bir satır. Gradle her hedefin derlemesini kendisi s
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:0.2.1")
+            implementation("com.pantrixui:components:0.3.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.2.1")
+            implementation("com.pantrixui:testing:0.3.0")
             implementation(kotlin("test"))
         }
         jvmTest.dependencies {
@@ -91,7 +91,7 @@ kotlin {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "0.2.1"
+pantrix = "0.3.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }

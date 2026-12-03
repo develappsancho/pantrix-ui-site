@@ -5,9 +5,8 @@
 // node's tag as its id, at the node's place, and with no size where the node is out of view. A press is the mouse's,
 // on the canvas at the element's middle; words are typed as a keyboard's.
 //
-// Compose 1.12.2 writes that copy from the newest of a window's layers: a menu, a sheet or a dialog takes it over, and
-// once one has closed the copy stays as the layer left it. After such a layer a test reads the page by its address,
-// its title and its language, or opens the page again.
+// Compose writes that copy from the newest of a window's layers: a menu, a sheet or a dialog takes it over. Since
+// Compose Multiplatform 1.13.0 the page's own comes back once the layer has closed; 1.12.2 kept it as the layer left it.
 //
 // SITE_DIST is the built site's folder, and CHROME the browser, where it is not at its usual place on a Mac. Without
 // either the tests are skipped, and say so.

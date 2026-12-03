@@ -38,10 +38,8 @@ class KmpComposeConventionPlugin : Plugin<Project> {
             commonTest.dependencies {
                 implementation(libs.compose.uiTest)
             }
-            // runComposeUiTest draws for real: the test JVM needs Skiko's native binary for this machine.
-            jvmTest.dependencies {
-                implementation(composeDesktopCurrentOs)
-            }
+            // runComposeUiTest draws for real on the JVM, with Skiko's native binary: since Compose Multiplatform 1.13
+            // `ui` brings every operating system's itself, and the deprecated `currentOs` is no longer added.
         }
 
         // The resources' accessors live in the module's own package, not in one derived from the build's name.

@@ -105,7 +105,9 @@ fun DeleteDraft(onDelete: () -> Unit) {
   and a second line under the label with `supportingText`, which a search finds too;
   `onRun` closes the palette before the command does its work. A `PantrixShortcut` is bound with `Modifier.onShortcut`,
   and every command's at once with `Modifier.commandShortcuts`; `Modifier.shortcutRoot()` on the window's root hears
-  them while nothing has the focus.
+  them while nothing has the focus. Commands an app searches for itself, such as on its server, come from reading
+  the hoisted `query` (`snapshotFlow { query.text }`): they are given with `alwaysListed = true`, which the palette
+  lists whatever is typed, and `searching = true` puts a spinner in the field until the search answers.
 
 ## Snackbars
 

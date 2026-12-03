@@ -6,7 +6,6 @@ import org.gradle.api.artifacts.dsl.DependencyHandler
 import org.gradle.api.plugins.PluginManager
 import org.gradle.api.provider.Provider
 import org.gradle.plugin.use.PluginDependency
-import org.jetbrains.compose.ComposeExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 
@@ -68,9 +67,5 @@ internal val KotlinMultiplatformExtension.commonTest: KotlinSourceSet
 
 internal val KotlinMultiplatformExtension.jvmTest: KotlinSourceSet
     get() = sourceSets.getByName("jvmTest")
-
-/** Compose's desktop runtime for the machine the build runs on: what a JVM that draws needs. */
-internal val Project.composeDesktopCurrentOs: String
-    get() = extensions.getByType(ComposeExtension::class.java).dependencies.desktop.currentOs
 
 internal fun DependencyHandler.siteProject(path: String) = project(mapOf("path" to path))

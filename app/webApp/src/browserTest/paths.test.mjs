@@ -12,8 +12,6 @@ import { DRAWN, SKIP, open, serve } from './chrome.mjs';
 const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 834, height: 1194 };
 const DESKTOP = { width: 1440, height: 900 };
-// How long a test that holds a fault still there waits for it to be gone.
-const TODO_WAIT = 10_000;
 
 let site;
 
@@ -118,13 +116,12 @@ test('an address opened afresh draws its own page, its examples in view as the p
         await page.click('SegmentButton_exampleplatform.Segment_ios');
     }));
 
-test('once a menu has closed, what a screen reader reads is the page again', {
-    skip: SKIP,
-    todo: 'Compose 1.12.2 keeps the copy of the semantics as the closed layer left it (ComposeWebSemanticsListener)'
-}, () =>
+test('once a menu has closed, what a screen reader reads is the page again', { skip: SKIP }, () =>
     onPage('/', PHONE, async (page) => {
         await page.click('IconButton_openmenu');
         await page.click('Site_nav_installation');
         await page.waitFor('the Installation page', async () => (await page.path()) === '/docs/installation');
-        await page.shown('Button_codetab0', TODO_WAIT);
+        // The page's code tabs are below the fold on a phone: the copy is asked what it holds, not what is in view.
+        await page.waitFor('the page in the copy, and nothing of the menu', async () =>
+            (await page.has('Button_codetab0')) && !(await page.has('Site_nav_installation')));
     }));

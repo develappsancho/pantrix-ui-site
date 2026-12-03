@@ -29,8 +29,9 @@ kotlin {
             implementation(projects.feature.download)
             implementation(projects.feature.search)
             implementation(projects.core.base)
-            implementation(projects.core.navigation)
-            implementation(projects.core.model)
+            // SiteApp's parameters are of these two: an entry point that leaves them to their defaults needs them too.
+            api(projects.core.navigation)
+            api(projects.core.model)
             implementation(projects.core.routing)
             implementation(projects.core.i18n)
             implementation(projects.core.designsystem)

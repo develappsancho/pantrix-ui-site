@@ -63,8 +63,8 @@ class CheckoutScreenTest {
   for the charts drawn on `PantrixChart`. [components.md](components.md) lists each one's tags.
 - **Experimental API.** `runComposeUiTest` is `@ExperimentalTestApi` in Compose's ui-test, and so are the helpers that
   take a `ComposeUiTest`: `onEachPlatform` and `assertNoFindings`.
-- **v2's runner.** `runComposeUiTest` comes from `androidx.compose.ui.test.v2`: Compose Multiplatform 1.12.2 deprecates
-  the one in `androidx.compose.ui.test`. Pantrix's helpers take either's `ComposeUiTest`.
+- **v2's runner.** `runComposeUiTest` comes from `androidx.compose.ui.test.v2`: Compose Multiplatform deprecates, since
+  1.12, the one in `androidx.compose.ui.test`. Pantrix's helpers take either's `ComposeUiTest`.
 - **`setContent` is called once** in a test; a value that changes is given as a `mutableStateOf`.
 
 ## The same screen on every machine

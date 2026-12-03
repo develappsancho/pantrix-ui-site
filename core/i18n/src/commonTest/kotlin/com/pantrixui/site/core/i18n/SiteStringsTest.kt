@@ -34,6 +34,6 @@ class SiteStringsTest {
         assertEquals("Masaüstü ve iOS'ta görülür", SiteStrings.Turkish.seenOn(two))
         assertEquals("6 min read", SiteStrings.English.minutesToRead(6))
         assertEquals("6 dk okuma", SiteStrings.Turkish.minutesToRead(6))
-        assertEquals("Compose Multiplatform 1.12.2 ile denetlendi", SiteStrings.Turkish.checkedWith("1.12.2"))
+        assertEquals("Compose Multiplatform 1.13.0 ile denetlendi", SiteStrings.Turkish.checkedWith("1.13.0"))
     }
 }

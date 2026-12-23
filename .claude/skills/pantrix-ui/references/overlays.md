@@ -107,7 +107,15 @@ fun DeleteDraft(onDelete: () -> Unit) {
   and every command's at once with `Modifier.commandShortcuts`; `Modifier.shortcutRoot()` on the window's root hears
   them while nothing has the focus. Commands an app searches for itself, such as on its server, come from reading
   the hoisted `query` (`snapshotFlow { query.text }`): they are given with `alwaysListed = true`, which the palette
-  lists whatever is typed, and `searching = true` puts a spinner in the field until the search answers.
+  lists whatever is typed, and `searching = true` puts a spinner in the field until the search answers. A row's tag or
+  short value is `PantrixCommand(trailing = …)`, a method before the label `leading`, an id `monospace = true`; a
+  group's count, placeholders and note are `groups = listOf(CommandGroup(name, note, loading, count, noteLeading))`, a
+  group with a note shown without commands; the keys'
+  hints go in `footer`, an empty place with a Clear search button in `empty = { query -> … }`, and a phone's palette
+  over the whole screen is `presentation = CommandPalettePresentation.Adaptive`.
+- **A menu row that keeps the menu open.** `PantrixMenuItem(closes = false)`, as a "Change role ›" row whose action
+  draws the roles in the menu's place with a way back.
+- **A popover's room and shadow** are `PopoverStyle(padding = …, shadow = …)`, as a menu's and a sheet's style.
 
 ## Snackbars
 

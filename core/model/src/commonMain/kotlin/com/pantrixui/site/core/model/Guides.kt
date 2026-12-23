@@ -124,6 +124,16 @@ object GuideCatalogue {
             )
         ),
         GuideEntry(
+            key = "adaptive-rules",
+            topic = GuideTopic.Layout,
+            title = Words("The rules of an adaptive interface", "Uyarlanabilir arayüzün kuralları"),
+            summary = Words(
+                "What changes with the window and what stays: its classes, a page’s margins and columns, folds and " +
+                    "touch.",
+                "Pencereyle ne değişir, ne aynı kalır: sınıfları, sayfanın kenarları ve sütunları, katlar ve dokunma."
+            )
+        ),
+        GuideEntry(
             key = "window-title",
             topic = GuideTopic.Layout,
             title = Words("The window’s title", "Pencerenin başlığı"),

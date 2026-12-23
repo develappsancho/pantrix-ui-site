@@ -85,19 +85,19 @@ What is not a number is written `NaN`, and what has no end `∞` and `-∞`. A n
 For a language with no pack, the app gives the signs; a field not given stays English:
 
 ```kotlin
-val german = PantrixStrings(
-    decimalSeparator = ",",
-    groupSeparator = ".",
-    percentTemplate = "{number} %",
-    thousandsTemplate = "{number} Tsd.",
-    millionsTemplate = "{number} Mio.",
-    billionsTemplate = "{number} Mrd.",
+val german = PantrixStrings.English.copy {
+    decimalSeparator = ","
+    groupSeparator = "."
+    percentTemplate = "{number} %"
+    thousandsTemplate = "{number} Tsd."
+    millionsTemplate = "{number} Mio."
+    billionsTemplate = "{number} Mrd."
     trillionsTemplate = "{number} Bio."
-)
+}
 PantrixTheme(strings = german) { … }
 ```
 
-A pack that could not be read is turned down as it is built: where the decimal sign is empty or the same as the group sign, or where a pattern has no `{number}`. A language that writes its digits in one piece gives `groupSeparator = ""`.
+A pack that could not be read is turned down as it is built: where the decimal sign is empty or the same as the group sign, or where a pattern has no `{number}`. A language that writes its digits in one piece gives `groupSeparator = ""`; one that writes its minus with another sign gives `minusSign`.
 
 ### In a chart
 
@@ -229,7 +229,7 @@ A screen's test says itself which language comes: `PantrixTheme(strings = Pantri
 ## 7. Pitfalls {#pitfalls}
 
 *   **An invisible space.** In the Turkish and Arabic short forms, the space between the number and the abbreviation is a no-break space (U+00A0): `1,2 B` is not split in two at a line's end. Comparing with a plain space in a test fails; write the expectation with ` `.
-*   **Arabic signs.** The decimal sign is `٫` (U+066B), the group sign `٬` (U+066C), the percent sign `٪` (U+066A) followed by an invisible mark of direction (U+061C): it keeps the sign beside the number even where the text around it flows the other way. The Arabic pack writes its digits in Arabic's digits; a screen that wants English digits gives the pack `digits = PantrixStrings.English.digits`.
+*   **Arabic signs.** The decimal sign is `٫` (U+066B), the group sign `٬` (U+066C), the percent sign `٪` (U+066A) followed by an invisible mark of direction (U+061C): it keeps the sign beside the number even where the text around it flows the other way. The minus (`minusSign`) is written with the same mark before it. The Arabic pack writes its digits in Arabic's digits; a screen that wants English digits gives the pack `digits = PantrixStrings.English.digits`.
 *   **The minus sign.** In Turkish the minus stands before the percent sign: `-%5`. Code that puts the minus into the pattern with the number writes `%-5`.
 *   **`Float`.** `0.1f` turned into a `Double` is `0.10000000149011612`. `decimal` writes it `0.1`, since it rounds to the places asked for; where fifteen places are asked for, the `Float`'s slip shows.
 *   **Asking for many places.** `fractionDigits = 20` is no error, but what lies past the fifteen reliable digits is not written.
@@ -249,13 +249,13 @@ A screen's test says itself which language comes: `PantrixTheme(strings = Pantri
 
 The arithmetic of the rounding was also tried, before it went into the code, on ten million hundredths and two million halves (in Python, with the same `Double`s): none came out wrong.
 
-### Known from the documentation
+### The platforms' differences
 
-The platforms' differences in section 1 (the default rounding rules, which platform has the short form) are what those platforms' own documentation says. **They were not run side by side and compared in this repository.**
+The rounding of a half was measured by running them side by side (2026-12-23): `DecimalFormat` of JDK 21 and `NumberFormatter` of macOS wrote `0.5`, `1.5` and `2.5` as `0`, `2` and `2`; `Intl.NumberFormat` of Node as `1`, `2` and `3`. It was not run on Android and on iOS themselves. Which platform has the short form is what those platforms' own documentation says.
 
 ### Not verified
 
-*   **Arabic writing being read by an Arabic reader.** The signs and abbreviations are the forms of Unicode's language data (CLDR); no native speaker looked at them.
+*   **Arabic writing being read by an Arabic reader.** The signs and abbreviations are the forms of Unicode's language data (CLDR), and a test (`NumbersAgainstCldrTest`) compares the three packs with the data a JDK carries; no native speaker looked at them.
 *   **The drawing on the screen.** Which side of the number the Arabic percent sign and the minus stand on, in a line that flows from right to left, is held in the test only as a string of characters.
 *   **Arabic's regions of Latin digits** (the Maghreb, part of the Gulf): the ready pack writes in Arabic digits.
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pantrixui.components.data.listitem.ListItemColors
+import com.pantrixui.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.components.data.listitem.ListItemStyle
 import com.pantrixui.components.data.listitem.PantrixListItem
 import com.pantrixui.components.elements.icon.PantrixIcon
@@ -54,6 +55,7 @@ import com.pantrixui.components.inputs.textfield.TextFieldColors
 import com.pantrixui.components.inputs.textfield.TextFieldStyle
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.foundation.token.shape.ShapeSpec
 import com.pantrixui.foundation.token.typography.TypeRole
 import com.pantrixui.site.core.base.LoadState
@@ -489,8 +491,7 @@ private fun ResultRow(
         onClick = onOpen,
         supportingMaxLines = 1,
         style = ListItemStyle(
-            oneLineHeight = minHeightOf(layout),
-            twoLineHeight = minHeightOf(layout),
+            medium = ListItemSizeStyle(oneLineHeight = minHeightOf(layout), twoLineHeight = minHeightOf(layout)),
             horizontalPadding = if (phone) 8.dp else 10.dp,
             verticalPadding = when (layout) {
                 SiteLayout.Desktop -> 9.dp
@@ -499,7 +500,7 @@ private fun ResultRow(
             },
             gap = 12.dp,
             shape = ShapeSpec.Fixed(RoundedCornerShape(10.dp)),
-            chevronSize = 18.dp
+            chevronSize = IconSizeSpec.Fixed(18.dp)
         ),
         // The row the arrows are on is tinted, not chosen: its words keep their colours.
         colors = ListItemColors(

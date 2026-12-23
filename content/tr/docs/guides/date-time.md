@@ -97,7 +97,7 @@ strings.longMonthYear(day.month, day.year)       // "October 2026", "Ekim 2026"
 strings.weekday(day.dayOfWeek)                   // "Saturday", "Cumartesi"
 ```
 
-Bir uygulamanın kendi paketi bu alanları kendi diliyle verir: `PantrixStrings(longMonthNames = …, weekdayNames = …)`. On iki ay ve yedi gün olmayan bir paket reddedilir. Haftanın başladığı gün bir sözcük değil, dilin bir alışkanlığıdır: `PantrixLocale.firstDayOfWeek`'tedir (Türkçede Pazartesi, Arapçada Cumartesi, İngilizcede ve öteki dillerde Pazar) ve bir yerel ayar onu kendi de verebilir: `PantrixLocale("de", LayoutDirection.Ltr, firstDayOfWeek = 1)`.
+Bir uygulamanın kendi paketi bu alanları kendi diliyle verir: `PantrixStrings.English.copy { longMonthNames = …; weekdayNames = … }`. On iki ay ve yedi gün olmayan bir paket reddedilir. Haftanın başladığı gün bir sözcük değil, dilin bir alışkanlığıdır: `PantrixLocale.firstDayOfWeek`'tedir (Türkçede Pazartesi, Arapçada Cumartesi, İngilizcede ve öteki dillerde Pazar) ve bir yerel ayar onu kendi de verebilir: `PantrixLocale("de", LayoutDirection.Ltr, firstDayOfWeek = 1)`.
 
 ### 3.4. Bugün
 

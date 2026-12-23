@@ -1,5 +1,6 @@
 package com.pantrixui.site.tools.content
 
+import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.LibraryFacts
 import kotlin.test.Test
@@ -116,6 +117,31 @@ class GuidePagesTest {
         assertTrue("`[not a link](../guides/nowhere.md)` stays code." in page, page)
     }
 
+    @Test
+    fun a_link_that_calls_a_guide_by_its_file_is_given_the_site_s_title_of_it() {
+        val named = english.replace("[the files guide]", "[FILES_GUIDE.en.md]")
+        val title = GuideCatalogue.entries.single { it.key == "files" }.title
+        val inEnglish = pages.page("clipboard", Language.English, named, named, "Copying")
+        assertTrue("See [${title.english}](/docs/guides/files), " in inEnglish, inEnglish)
+        val inTurkish = pages.page("clipboard", Language.Turkish, named, named, "Kopyalama")
+        assertTrue("See [${title.turkish}](/docs/guides/files), " in inTurkish, inTurkish)
+    }
+
+    /** The documents hold no pictures: the guide's own is left out with what says where it is made from. */
+    @Test
+    fun a_guide_s_byline_its_picture_and_the_lines_between_its_sections_are_left_out() {
+        val title = "# Guide to Copying Text\n"
+        val problem = "## 1. The Problem\n"
+        val picture = "![Copying](copying.en.png)\n\nIts source is [a file](copying.html).\n\n---\n\n"
+        val pictured = english
+            .replace(title, "$title\n**Compose Multiplatform** · 1 May\n")
+            .replace(problem, picture + problem)
+        assertEquals(
+            pages.page("clipboard", Language.English, english, english, "Copying"),
+            pages.page("clipboard", Language.English, pictured, pictured, "Copying")
+        )
+    }
+
     /** The repository is private: a file the site holds a copy of is read there, any other is named alone. */
     @Test
     fun a_link_into_the_repository_leads_to_the_site_s_copy_or_is_left_as_its_words() {
@@ -124,12 +150,12 @@ class GuidePagesTest {
             "*   A button says \"copied\" when nothing was.",
             "*   A button says \"copied\" when nothing was. See " +
                 "[`detekt.yml`]($repository/config/detekt/detekt.yml), " +
-                "[the rules]($repository/docs/guide/adaptive/adaptive-rules.md) and " +
+                "[`demo.yml`]($repository/config/detekt/demo.yml) and " +
                 "[`Clipboard.kt`]($repository/ui/foundation/Clipboard.kt)."
         )
         val page = pages.page("clipboard", Language.English, linked, linked, "Copying")
         assertTrue("See [`detekt.yml`](/docs/detekt-settings#detekt-yml), " in page, page)
-        assertTrue("[the rules](/docs/adaptive-rules) and " in page, page)
+        assertTrue("[`demo.yml`](/docs/detekt-settings#demo-yml) and " in page, page)
         val source = if (LibraryFacts.REPOSITORY_IS_OPEN) {
             "[`Clipboard.kt`]($repository/ui/foundation/Clipboard.kt)"
         } else {

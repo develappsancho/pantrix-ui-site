@@ -85,6 +85,11 @@ check "/components/button is a component's page" eval 'is "$(status)" 200 && has
 fetch GET /download
 check "/download is the desktop app's page, which leads to the latest release's disk image" \
     eval 'is "$(status)" 200 && has "<title>" && has "releases/latest"'
+for language in "" /tr; do
+    fetch GET "$language/docs/adaptive-rules"
+    check "$language/docs/adaptive-rules, which has moved, leads for good to its guide" \
+        eval 'is "$(status)" 301 && is "$(header Location)" "$BASE$language/docs/guides/adaptive-rules"'
+done
 fetch GET /404.html
 missing_title="$(grep -o '<title>[^<]*</title>' "$WORK/body" | head -1)"
 fetch GET /no/page/here
@@ -151,8 +156,8 @@ print("sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).dec
 ' "$WORK/body")"
 case "$BASE" in
     https://*)
-        check "a browser is told to come back over HTTPS alone" \
-            eval 'contains "$(header Strict-Transport-Security)" "max-age="'
+        check "a browser is told to come back over HTTPS alone, for a week" \
+            eval 'is "$(header Strict-Transport-Security)" "max-age=604800"'
         ;;
     *)
         check "over plain HTTP no browser is told to keep to HTTPS" eval '[ -z "$(header Strict-Transport-Security)" ]'

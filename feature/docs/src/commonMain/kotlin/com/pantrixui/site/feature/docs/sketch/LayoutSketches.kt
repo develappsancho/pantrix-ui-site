@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -187,6 +188,80 @@ private fun SignIn(
     }
 }
 
+/**
+ * The adaptive rules' sketch: the measures the rules give a page in a window of the size chosen, read from the theme:
+ * its navigation at the foot of a narrow window and at the side of a wider one, its margins, and its columns with the
+ * gutter between them.
+ */
+@Composable
+internal fun AdaptiveRulesSketch() {
+    val language = LocalLanguage.current
+    var size by rememberSaveable { mutableStateOf(SketchWidth.Tablet) }
+    SketchFigure(caption = LayoutSay.RulesCaption.of(language)) {
+        WindowFrame(
+            title = "${size.width.value.toInt()} × ${size.height.value.toInt()}",
+            modifier = Modifier.widthIn(max = size.width).fillMaxWidth(),
+            height = null
+        ) {
+            ScaledWindow(size.width, size.height) { window -> PageGrid(window, language) }
+        }
+        SketchControls {
+            SketchChoice(
+                options = SketchWidth.entries.map { it to it.label.of(language) },
+                selected = size,
+                onSelect = { size = it },
+                tag = "sketch_window"
+            )
+            SketchNote(LayoutSay.RulesNote.of(language))
+        }
+    }
+}
+
+/** A page of [window] as its rules lay it out: what it is measured by, over its columns, beside its navigation. */
+@Composable
+private fun PageGrid(
+    window: PantrixWindow,
+    language: Language
+) {
+    val layout = PantrixTheme.layout(window)
+    val measures: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.fillMaxWidth().padding(layout.margin), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            PantrixText(
+                text = "${window.widthClass.name} · margin ${layout.margin.value.toInt()} · " +
+                    "gutter ${layout.gutter.value.toInt()} · columns ${layout.columns}",
+                style = PantrixTheme.typography.code,
+                color = PantrixTheme.colors.primary.onContainer
+            )
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(layout.gutter)) {
+                repeat(layout.columns) {
+                    Box(Modifier.weight(1f).fillMaxHeight().background(PantrixTheme.colors.primary.container))
+                }
+            }
+        }
+    }
+    val navigation: @Composable (Modifier) -> Unit = { modifier ->
+        Box(modifier.background(PantrixTheme.colors.neutral.container), contentAlignment = Alignment.Center) {
+            PantrixText(
+                text = LayoutSay.Navigation.of(language),
+                style = PantrixTheme.typography.footnote,
+                color = PantrixTheme.colors.textSecondary
+            )
+        }
+    }
+    val page = Modifier.fillMaxSize().background(PantrixTheme.colors.background)
+    if (window.isNarrow) {
+        Column(page) {
+            measures(Modifier.weight(1f))
+            navigation(Modifier.fillMaxWidth().height(64.dp))
+        }
+    } else {
+        Row(page) {
+            navigation(Modifier.width(96.dp).fillMaxHeight())
+            measures(Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
 /** The orders the sketch lists, by their numbers. */
 private val ORDERS = (1..8).toList()
 
@@ -210,6 +285,15 @@ private object LayoutSay {
     val NarrowNote = Words(
         "The screen asks window.isNarrow: the brand’s panel stands beside the form only where there is room.",
         "Ekran window.isNarrow'a soruyor: markanın paneli formun yanında yalnızca yer olduğunda duruyor."
+    )
+    val Navigation = Words("Navigation", "Navigasyon")
+    val RulesNote = Words(
+        "The width’s class picks where the navigation stands, the margin, the gutter and the number of columns.",
+        "Navigasyonun yerini, kenar boşluğunu, sütun arasını ve sütun sayısını genişliğin sınıfı seçiyor."
+    )
+    val RulesCaption = Words(
+        "The measures PantrixTheme.layout gives in a window of the size chosen, as the theme has them.",
+        "PantrixTheme.layout'un seçilen boyutta bir pencerede verdiği ölçüler, temadaki hâlleriyle."
     )
     val Brand = Words("Harbor", "Harbor")
     val SignIn = Words("Sign in", "Giriş yap")

@@ -27,6 +27,8 @@ const TYPES = {
 // How long a page is given to reach what a test waits for, and how often it is asked meanwhile.
 const WAIT = 90_000;
 const POLL = 100;
+// How long Chrome is given to end once it is told to.
+const CLOSE = 5_000;
 
 // The app has drawn its first frame: it takes the loading mark away (main.kt).
 export const DRAWN = '!document.getElementById("loading")';
@@ -133,11 +135,14 @@ export async function open({
         for (const start = Date.now(); Date.now() - start < WAIT; await sleep(POLL)) if (await ask(expression)) return true;
         return false;
     };
+    // Chrome writes to its profile until it has ended, and its helpers a moment longer: the folder goes once it has
+    // ended, tried again while something still writes there, so that a busy machine fails no test as its page closes.
     const close = async () => {
+        const ended = new Promise((resolve) => chrome.once('exit', resolve));
         socket.close();
         chrome.kill();
-        await sleep(300);
-        rmSync(profile, { recursive: true, force: true });
+        await within(ended, CLOSE);
+        rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     };
     const report = () => `loaded ${loaded.join(', ')}; problems: ${problems.join(' | ').slice(0, 1500) || 'none'}`;
 

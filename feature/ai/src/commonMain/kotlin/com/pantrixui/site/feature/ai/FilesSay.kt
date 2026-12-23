@@ -32,7 +32,7 @@ internal object FilesSay {
             FileRow(
                 title = Words("The skill", "Beceri"),
                 name = LibraryFacts.SKILL_ZIP,
-                size = Words("about 53 KB", "yaklaşık 53 KB"),
+                size = Words("about 56 KB", "yaklaşık 56 KB"),
                 how = Words(
                     "Unzipped into the project, where the team gets it through git: ",
                     "Projeye açılır, ekip onu git'ten alır: "
@@ -74,7 +74,7 @@ internal object FilesSay {
             FileRow(
                 title = Words("The library as data", "Veri olarak kütüphane"),
                 name = "pantrix-ui.json",
-                size = Words("about 5.8 MB", "yaklaşık 5,8 MB"),
+                size = Words("about 6.2 MB", "yaklaşık 6,2 MB"),
                 how = Words(
                     "Its pages, its components and every public declaration, for tools and code generators.",
                     "Sayfaları, bileşenleri ve her genel bildirimi; araçlar ve kod üreticileri için."

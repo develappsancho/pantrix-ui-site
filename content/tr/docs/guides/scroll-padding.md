@@ -201,6 +201,7 @@ Bu yalın hâlde iki kullanım iki ayrı modifier'dır (sınırında kesen ve ke
 *   **Ekran okuyucunun odağı klavye odağı değildir.** TalkBack ve VoiceOver bir öğeye gelince kaydırmayı kendi eylemleriyle yapar. Dinlenmedi.
 *   **Yeri pikseline söz vermez.** Compose, uzun bir yoldan getirdiğini hedefinden birkaç piksel öteye taşır ve orada bırakır: öğe bar'dan boşluk kadar **ya da biraz daha** uzakta durur.
 *   **Lazy listede fazlasını isteyebilir.** Listenin `contentPadding`'i söylenenden azsa (3.2).
+*   **Lazy listeye bir kez söylenemez.** Listenin kendisine verilen bir modifier kaydırıcının dışında durur: öğenin isteğini, liste kaydırmaya başlarken duyar ve yapabileceği tek şey aynı listeyi ikinci kez kaydırıp ilkini kesmektir. İçeride listeye ait tek yer öğelerdir; Compose'un listeye verilen bir ayarı yoktur, `LocalBringIntoViewSpec` ise içindeki her kaydırıcıya ulaşır (2. bölüm). Öğeleri saran bir kapsam da yazılmadı: araya giren kutu `animateItem`'ı ve birkaç köklü öğeleri bozar, ızgaraların kapsamı ise dışarıdan yazılamaz.
 
 ## 6. Test etmek {#testing}
 
@@ -235,6 +236,7 @@ Compose Multiplatform 1.12.1, `foundation` ve `ui`:
 *   `LazyList` ve `LazyGrid`: `LocalBringIntoViewSpec`'i kompozisyonda okur ve yapışan başlıklar için sarar (`StickyHeaderBringIntoViewSpec`); içerik boşluğu hesapta yoktur. Testte de görüldü: `contentPadding`'i olan bir `LazyColumn` öğeyi kendi kenarına getirir.
 *   `LocalBringIntoViewSpec`: Android'deki ve Skiko hedeflerindeki bildirimi `@ExperimentalFoundationApi` taşır; kuralı elle verilmeyen her kaydırıcı onu kendi düğümünden okur (`ContentInViewNode.requireBringIntoViewSpec`).
 *   `BringIntoViewModifierNode` ve `DelegatableNode.bringIntoView`: deneysel işaret taşımaz.
+*   Compose Multiplatform 1.13.0'da `LazyList`: çağıranın modifier'ı kaydırıcıdan (`scrollableArea`) önce, yani onun dışındadır; kaydırıcının kuralı (`bringIntoViewSpec`) kompozisyondaki local'dan okunur ve `LazyColumn`'un onu alan bir parametresi yoktur. `BringIntoViewResponderNode`, isteği kaydırıcıya ve üstündekine aynı anda verir. `LazyListScope` açık, `LazyGridScope` ve `LazyStaggeredGridScope` kapalı (`sealed`) arayüzlerdir.
 *   `FocusTargetModifierNode.getFocusedRect` ve `TextFieldDecoratorModifier`: alan küçülünce tutulan, odak hedefinin kendi söylediği dikdörtgendir; metin alanı imlecinkini söyler (`focusProperties.focusRect`).
 
 ### Doğrulanmayanlar

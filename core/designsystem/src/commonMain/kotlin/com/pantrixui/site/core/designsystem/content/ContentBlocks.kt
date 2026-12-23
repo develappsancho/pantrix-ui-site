@@ -55,6 +55,7 @@ import com.pantrixui.components.elements.icon.PantrixIcon
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.foundation.token.shape.ShapeSpec
 import com.pantrixui.foundation.token.style.ProvidePantrixStyles
 import com.pantrixui.foundation.token.style.pantrixStyles
@@ -704,7 +705,7 @@ private val CALLOUT_STYLE = AlertStyle(
 )
 
 /** A callout's icon, smaller than the theme's. */
-private val CALLOUT_ICON = pantrixStyles(IconStyle.override(all = IconStyle(size = 18.dp)))
+private val CALLOUT_ICON = pantrixStyles(IconStyle.override(all = IconStyle(size = IconSizeSpec.Fixed(18.dp))))
 
 @Composable
 private fun BorderedList(

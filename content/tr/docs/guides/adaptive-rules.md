@@ -1,10 +1,7 @@
 ---
 title: Uyarlanabilir arayüzün kuralları
-description: Pantrix ile yazılan bir arayüzün pencereye nasıl uyacağının kuralları; bir ekran ya da bileşen yazarken neye bakılır, ne değişir, ne aynı kalır, ve kütüphanenin bugün ne yaptığı.
-section: Rehberler
+description: Pantrix ile yazılan bir arayüzün pencereye nasıl uyacağının kuralları: bir ekran ya da bileşen yazarken neye bakılır, ne değişir, ne aynı kalır ve kütüphanenin bugün ne yaptığı.
 ---
-
-Pantrix ile yazılan bir arayüz Android, iOS, masaüstü ve web'de aynı koddur. Bu belge, o arayüzün pencereye nasıl uyacağının **kurallarını** söyler: bir ekran ya da bileşen yazarken neye bakılır, ne değişir, ne aynı kalır. Her kuralın yanında kütüphanenin bugün ne yaptığı yazar.
 
 Üç belge birbirini tamamlar:
 
@@ -12,8 +9,8 @@ Pantrix ile yazılan bir arayüz Android, iOS, masaüstü ve web'de aynı koddur
 | Belge | Ne söyler |
 | :--- | :--- |
 | Bu belge | Kurallar: ne yapılmalı |
-| [Uyarlanabilir arayüz rehberi](/docs/guides/adaptive) | Kütüphanenin verdikleri: API nasıl çalışır |
-| [Uyarlanabilir yardımcıların kullanımı](/docs/guides/adaptive-usage) | Örnek vakalar: giriş ekranı, tablo, göstermek ve gizlemek |
+| [Pencereye uyum](/docs/guides/adaptive) | Kütüphanenin verdikleri: API nasıl çalışır |
+| [Hangi pencere yardımcısı, ne zaman](/docs/guides/adaptive-usage) | Örnek vakalar: giriş ekranı, tablo, göstermek ve gizlemek |
 :::
 
 ## 1. İlkeler {#principles}
@@ -23,6 +20,9 @@ Pantrix ile yazılan bir arayüz Android, iOS, masaüstü ve web'de aynı koddur
 3. **Ekran pencereye, bileşen kendi kutusuna bakar.** Ekran `PantrixTheme.window`'a sorar. Bileşen nereye konacağını bilmez: kendisine verilen yere sorar (`BoxWithPantrixWindow`).
 4. **Parmak mı, fare mi: platforma değil girdiye sorulur.** Telefondaki tarayıcı da bir web'dir, dokunmatik bir kiosk da bir masaüstü.
 5. **İçerik tek yerden çağrılır.** Pencere değişince çevresindeki düzen değişir; içerik aynı yerde durur ve durumu (seçim, kaydırma, yazılan metin) korunur.
+
+:::sketch adaptive-rules
+:::
 
 ## 2. Pencere sınıfları {#window-classes}
 
@@ -63,17 +63,17 @@ Yatay tutulan telefon genişliğiyle Expanded çıkar (iPhone 17: 874 × 402 dp)
 
 **Bugün:** `heightClass`, `byHeight(...)`, `isShort`. `PantrixScaffold` navigasyonu genişliğe göre yana alır, yani yatay telefonda yandadır. Menü, tarih seçici ve destek paneli de genişliğe bakar: yatay telefon genişliğiyle Expanded olduğundan orada menü popover, destek paneli yanda bir paneldir (10. bölüm). Yüksekliğe ayrıca bakmazlar: hem kısa hem Compact genişlikte bir pencere menüyü yine alttan sheet olarak açar.
 
-## 3. Düzen ölçüleri {#layout}
+## 3. Düzen ölçüleri {#layout-measures}
 
 *   **Kural:** sayfa içeriğini yanlardan `PantrixTheme.layout.margin` ile içeri alır. Değer elle seçilmez.
 *   **Kural:** sütunların ve yan yana panellerin arası `PantrixTheme.layout.gutter`'dır.
 *   **Kural:** yoğunluk (`Compact`, `Spacious`) yalnızca boşluğu ölçekler: kenar boşluğu, sütun arası, dolgu, yükseklik. Köşe, çizgi kalınlığı ve sınıf sınırları ölçeklenmez.
 *   **Kural:** bir panelin içindeki bileşen pencerenin değil kendi kutusunun ölçüsünü alır: `PantrixTheme.layout(box)`.
 *   **Kural:** sayfanın ızgarası `PantrixTheme.layout.columns` sütundur: 4, Medium'dan itibaren 8, Expanded'dan itibaren 12. Bir parçanın genişliği `layout.spanWidth(available, span)`'dir.
-*   **Kural:** içerik `PantrixTheme.layout.maxContentWidth`'ten geniş olmaz: Large'dan itibaren 1040 dp, daha dar sınıflarda sınırsız. `Modifier.maxContentWidth()` içeriği o genişlikte tutar.
+*   **Kural:** okunan metin `PantrixTheme.layout.maxContentWidth`'ten geniş olmaz: Large'dan itibaren 1040 dp, daha dar sınıflarda sınırsız. `Modifier.maxContentWidth()` içeriği o genişlikte tutar. Kartların, tabloların ve panoların sayfası bütün genişliği alır: `PantrixPageScaffold`'un varsayılanı (`PageWidth.Full`) budur; okunan bir sayfa `PageWidth.Content` ile sınırlanır.
 *   **Bugün:** dört ölçü de var: kenar boşluğu, sütun arası, sütun sayısı, en fazla içerik genişliği.
 
-## 4. Katlanabilir duruşlar {#postures}
+## 4. Katlanabilir duruşlar {#foldable-postures}
 
 :::table
 | Duruş | Nasıl anlaşılır | Kural |
@@ -137,7 +137,7 @@ Menteşeyi kendi okuyan bir uygulama duruşu temaya verir: `rememberPantrixWindo
 *   **Kural:** yer yüzünden gizlenen şey kaybolmaz, başka bir yere taşınır: menüye, ikinci satıra, ayrı bir sayfaya.
 *   **Kural:** gizlemek yerine değiştirmek çoğu zaman daha iyidir: etiketli düğme dar yerde ikon olur.
 
-## 8. Süreklilik ve durum {#continuity}
+## 8. Süreklilik ve durum {#continuity-and-state}
 
 *   **Kural:** pencere büyüyüp küçülünce, cihaz katlanıp açılınca kullanıcı aynı ekranda kalır. Seçili öğe, kaydırma konumu ve formdaki kaydedilmemiş metin korunur.
 *   **Kural:** içerik düzenin her kolundan ayrı ayrı çağrılmaz. Ayrı çağrılan içerik Compose için ayrı içeriktir ve durumu sıfırlanır.
@@ -151,7 +151,7 @@ Menteşeyi kendi okuyan bir uygulama duruşu temaya verir: `rememberPantrixWindo
 *   **Kural:** ekranın bir bölümü farklı görünecekse (koyu bir panel, sıkışık bir tablo) içine ikinci bir tema açılır ve yalnızca değişen şey verilir: `PantrixTheme(darkTheme = true) { … }`. İçteki tema, verilmeyen her ayarı dıştakinden alır; koyu bölümün renkleri, görünüm bir preset ile kurulduysa o preset'in koyu setidir.
 *   **Kural:** test ve önizleme pencereyi sabitler: `PantrixTheme(window = PantrixWindow(DpSize(…)))`. Sınıfa bağlı bir davranışı sınayan test penceresini kendisi verir; test ortamının penceresi platforma göre değişir.
 
-## 10. Boyuta göre ne değişir {#by-size}
+## 10. Boyuta göre ne değişir {#what-changes-with-the-size}
 
 Tablo, kütüphanenin bileşenlerinin bugünkü varsayılanıdır. İskeletler pencereye değil kendi yerlerine bakar; bir menü ve bir tarih seçici, açıldıkları pencereye.
 
@@ -172,7 +172,7 @@ Tablo, kütüphanenin bileşenlerinin bugünkü varsayılanıdır. İskeletler p
 *   **Popover ve seçim kutuları:** `PantrixPopover`, `PantrixSelect` ve `PantrixMultiSelect` her genişlikte popover'dır; `presentation = OverlayPresentation.Adaptive` onları da menü gibi yapar.
 *   **Pencereyle değişmeyenler:** onay her genişlikte ortada bir dialog'dur, ana aksiyon dar pencerede de başlıktadır. Dar pencerede alttan açılan bir onay ya da altta sabit bir aksiyon isteyen ekran onu kendisi kurar: `PantrixSheet` ve `PantrixScaffold`'ın `bottomBar`'ı.
 
-## 11. Bugün ne var {#today}
+## 11. Bugün ne var {#what-there-is-today}
 
 :::table
 | Konu | Durum |
@@ -191,7 +191,7 @@ Tablo, kütüphanenin bileşenlerinin bugünkü varsayılanıdır. İskeletler p
 | Sistemin dikey bar'ı (iPhone Duo'nun dış ekranı): gezinme ve üst bar'ın düğmeleri sütunda | Var |
 :::
 
-## Kaynaklar {#sources}
+## Kaynaklar
 
 *   [Adaptive layouts | Kotlin Multiplatform Documentation](https://kotlinlang.org/docs/multiplatform/compose-adaptive-layouts.html)
 *   [Use window size classes | Android Developers](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes)

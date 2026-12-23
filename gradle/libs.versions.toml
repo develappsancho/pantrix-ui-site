@@ -1,16 +1,16 @@
 [versions]
 agp = "9.5.3"
 android-compileSdk = "37"
-# Compose 1.13.0 asks for Android 37.1: the platform's minor version beside its major one.
-android-compileSdkMinor = "1"
+# Pantrix UI 1.0.0 asks for Android 37.2: the platform's minor version beside its major one.
+android-compileSdkMinor = "2"
 android-minSdk = "30"
 android-targetSdk = "37"
 kotlin = "2.5.0"
 composeMultiplatform = "1.13.0"
 # The Pantrix UI library: a release from GitHub Packages, a -SNAPSHOT from the local Maven repository
 # (./gradlew publishToMavenLocal in pantrix-ui-cmp), as settings.gradle.kts says.
-pantrix = "0.3.0"
-androidx-activity = "1.13.0"
+pantrix = "1.0.0"
+androidx-activity = "1.13.1"
 androidx-lifecycle = "2.11.0"
 navigation3 = "1.2.0"
 koin = "4.2.2"
@@ -20,12 +20,12 @@ kotlinx-serialization = "1.13.0"
 # on the JVM.
 markdown = "0.7.18"
 junit = "4.13.2"
-roborazzi = "1.80.0"
+roborazzi = "1.82.0"
 detekt = "1.23.8"
-kotlinter = "5.7.0"
+kotlinter = "6.0.0"
 kover = "0.9.11"
 # The site's server, which serves Pantrix UI's MCP server over HTTP: Spring Boot, on the JVM.
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }

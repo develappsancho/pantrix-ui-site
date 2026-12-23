@@ -43,7 +43,7 @@ A component asks for a colour by its job, never by its name: the light and the d
 
 ## Type {#type}
 
-Nine styles: `display`, `headline` and `title` for headings; `callout`, `body`, `label`, `footnote` and `caption` for text; `code` for monospace. Text given no style is `label`. A style is a look, not a role: a heading is one to a screen reader with `role = TextRole.Heading(level)`. The sizes are in sp, so text grows with the system's font size: [Typography](/docs/guides/typography).
+Nine styles: `display`, `headline` and `title` for headings; `callout`, `body`, `label`, `footnote` and `caption` for text; `code` for monospace. Text given no style is `label`, and `body` in a card, a dialog or a popover. A style is a look, not a role: a heading is one to a screen reader with `role = TextRole.Heading(level)`. The sizes are in sp, so text grows with the system's font size: [Typography](/docs/guides/typography).
 
 :::steps
 ## Name the brand's typeface {#typeface toc="The typeface"}

@@ -309,8 +309,8 @@ class SiteStrings(
             guidesForAssistants = "Every guide reaches your assistant too",
             guidesForAssistantsText =
                 "The MCP server gives them to Claude, Copilot or Cursor, in English and in Turkish.",
-            semverBefore = "The versions follow Semantic Versioning: until 1.0.0 a minor version may break the API, " +
-                "and a change that does is marked ",
+            semverBefore = "The versions follow Semantic Versioning: an app that compiles with one version of 1.x " +
+                "compiles with every later one as it is. A change that breaks the API is marked ",
             breaking = "Breaking",
             semverAfter = ".",
             module = "Module",
@@ -414,8 +414,8 @@ class SiteStrings(
             guidesForAssistants = "Her rehber asistanına da ulaşır",
             guidesForAssistantsText =
                 "MCP sunucusu onları Claude'a, Copilot'a ya da Cursor'a İngilizce ve Türkçe verir.",
-            semverBefore = "Sürümler Anlamsal Sürümlemeyi izler: 1.0.0'a dek bir ara sürüm API'yi kırabilir; kıran " +
-                "değişiklik ",
+            semverBefore = "Sürümler Anlamsal Sürümlemeyi izler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin " +
+                "hepsiyle olduğu gibi derlenir. API'yi kıran değişiklik ",
             breaking = "Kırıcı",
             semverAfter = " diye işaretlenir.",
             module = "Modül",

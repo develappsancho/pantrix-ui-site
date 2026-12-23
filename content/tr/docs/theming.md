@@ -43,7 +43,7 @@ Bir bileşen bir rengi adıyla değil işiyle ister: açık ve koyu tema kodu de
 
 ## Yazı {#type}
 
-Dokuz stil: başlıklar için `display`, `headline` ve `title`; yazı için `callout`, `body`, `label`, `footnote` ve `caption`; eş aralıklı yazı için `code`. Stil verilmeyen yazı `label`'dır. Bir stil bir rol değil bir görünüştür: bir başlık ekran okuyucu için `role = TextRole.Heading(level)` ile başlıktır. Boyutlar sp'dir; yazı sistemin yazı boyutuyla büyür: [Tipografi](/docs/guides/typography).
+Dokuz stil: başlıklar için `display`, `headline` ve `title`; yazı için `callout`, `body`, `label`, `footnote` ve `caption`; eş aralıklı yazı için `code`. Stil verilmeyen yazı `label`'dır; kartta, iletişim kutusunda ve popover'da `body`. Bir stil bir rol değil bir görünüştür: bir başlık ekran okuyucu için `role = TextRole.Heading(level)` ile başlıktır. Boyutlar sp'dir; yazı sistemin yazı boyutuyla büyür: [Tipografi](/docs/guides/typography).
 
 :::steps
 ## Markanın yazı tipini adlandır {#typeface toc="Yazı tipi"}

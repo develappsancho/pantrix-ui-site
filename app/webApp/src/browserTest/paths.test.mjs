@@ -52,6 +52,12 @@ test('the header\'s links lead to their parts on a desktop', { skip: SKIP }, () 
         assert.equal(await page.path(), '/');
     }));
 
+test('the download page asks GitHub for the desktop app\'s latest release', { skip: SKIP }, () =>
+    // Whether GitHub answers is not the site's: the request itself was once refused by the browser before it was sent.
+    onPage('/download', DESKTOP, async (page) => {
+        await page.waitFor('the request', async () => page.loaded.some((path) => path.endsWith('/releases/latest')));
+    }));
+
 test('a tablet\'s header opens the search from its box', { skip: SKIP }, () =>
     onPage('/', TABLET, async (page) => {
         await page.click('Site_search');

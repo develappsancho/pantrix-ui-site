@@ -134,6 +134,16 @@ class ComponentsTest {
     }
 
     @Test
+    fun an_icon_s_size_is_its_step_of_the_theme_s_scale_or_the_size_it_is() {
+        val fields = StyleValues.of(
+            "IconButtonStyle(small=IconButtonSizeStyle(size=32.0.dp, iconSize=Large), " +
+                "large=IconButtonSizeStyle(size=48.0.dp, iconSize=IconSizeSpec.Fixed(28.0.dp)))"
+        )
+        assertEquals("Large", fields["small.iconSize"])
+        assertEquals("28dp", fields["large.iconSize"])
+    }
+
+    @Test
     fun the_site_knows_every_style_of_the_library_and_reads_each_on_every_platform() {
         STYLE_KEYS.keys.forEach { name ->
             val values = presetValues(name)

@@ -29,7 +29,7 @@ object LibraryFacts {
      * raised with each release. The site's server needs `PantrixMcp.http()`, which came in 0.1.0-alpha03, so the site
      * goes online with that release or a later one.
      */
-    const val RELEASE: String = "0.3.0"
+    const val RELEASE: String = "1.0.0"
 
     /** The repository the library is distributed from: its packages, its releases and Claude Code's plugin for it. */
     const val PACKAGES_REPOSITORY: String = "develappsancho/pantrix-ui-cmp-package"
@@ -46,8 +46,8 @@ object LibraryFacts {
     /** Where [file], one attached to the [RELEASE] such as [MCP_JAR], is downloaded from. */
     fun releaseFile(file: String): String = "https://github.com/$PACKAGES_REPOSITORY/releases/download/v$RELEASE/$file"
 
-    /** The version the roadmap plans after the first, which the changelog's foot leads to. */
-    const val PLANNED_VERSION: String = "0.4.0"
+    /** The version the roadmap plans next, which the changelog's foot leads to: a minor one of 1.x, not yet chosen. */
+    const val PLANNED_VERSION: String = "1.x"
 
     /** The library's repository, where its sources and guides are read and its problems reported. */
     const val REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-cmp"

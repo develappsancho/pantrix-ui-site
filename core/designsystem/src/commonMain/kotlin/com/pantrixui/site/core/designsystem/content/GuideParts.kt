@@ -39,6 +39,7 @@ import com.pantrixui.components.container.card.CardVariant
 import com.pantrixui.components.container.card.PantrixCard
 import com.pantrixui.components.data.tag.PantrixTag
 import com.pantrixui.components.data.tag.TagColors
+import com.pantrixui.components.data.tag.TagSizeStyle
 import com.pantrixui.components.data.tag.TagStyle
 import com.pantrixui.components.elements.button.ButtonColors
 import com.pantrixui.components.elements.button.ButtonSize
@@ -125,7 +126,10 @@ fun RoundTag(
     val height = with(LocalDensity.current) { textStyle.lineHeight.toDp() } + verticalPadding * 2
     PantrixTag(
         text = text,
-        style = TagStyle(shape = ShapeRole.Full, height = height, horizontalPadding = horizontalPadding),
+        style = TagStyle(
+            medium = TagSizeStyle(height = height, horizontalPadding = horizontalPadding),
+            shape = ShapeRole.Full
+        ),
         colors = TagColors(container = container, content = content),
         textStyle = textStyle
     )

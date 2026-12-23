@@ -30,7 +30,7 @@ Compose Multiplatform'da bir font dosyası `Font(Res.font.…)` ile okunur. Bu f
 Web'de `Font(…)`, dosya gelene dek bir **yedek** döndürür: Skiko'nun içinde taşıdığı Roboto (`FontResources.skiko.kt`, `defaultFont`). Dosya gelince döndürdüğü değer değişir, onu okuyan her şey yeniden kurulur ve her metin yeniden yerleşir. Üç ayrıntı sorunu büyütür:
 
 1.  **Okuma geç başlar.** `Font(…)` bir composable'dır: indirme ancak uygulama ilk kez kurulurken, yani Wasm indirilip derlendikten sonra başlar.
-2.  **Her ağırlık ayrı bir fonttur.** Önbelleğin anahtarı dosyanın yolu, ağırlığı, stili ve eksen ayarıdır. Yedi ağırlıkta kaydedilen tek bir değişken font yedi kez okunur ve yedi ayrı anda gelebilir: tema birkaç kez baştan kurulur.
+2.  **Her ağırlık ayrı bir fonttur.** Önbelleğin anahtarı dosyanın yolu, ağırlığı, stili ve eksen ayarıdır. Yedi ağırlıkta kaydedilen tek bir değişken font yedi kez okunur, bellekte yedi kopyası durur ve ağırlıkları yedi ayrı anda gelebilir: tema birkaç kez baştan kurulur. Pantrix'te dosya bir kez okunur ve ağırlıkları birlikte gelir (3. bölüm).
 3.  **Her yüklemede yeniden istenir.** Kaynakların tarayıcıdaki önbelleği (Cache API) her sayfa yüklemesinde sıfırlanır (`ResourceWebCache.web.kt`); dosyayı tarayıcının kendi HTTP önbelleği verir.
 
 ### Ölçüm
@@ -70,7 +70,7 @@ Kütüphane dört parçanın Kotlin tarafını verir (`com.pantrixui.foundation.
 | API | Ne yapar |
 | :--- | :--- |
 | `PantrixFont(resource, weight, style, variationSettings)` | Bir font: kaynaklardaki dosya ve ailenin onu kaydettiği ağırlık ile stil. `variationSettings` değişken bir fontun eksenlerindeki yeridir; verilmezse ağırlık ile stilin söylediğidir. Önden okuma da aynı ayarla sorar |
-| `PantrixTypeface(vararg fonts)` | Bir yazı tipi, font dosyalarıyla. `PantrixTypeface.Default` kütüphanenin kendi yazı tipidir |
+| `PantrixTypeface(vararg fonts)` | Bir yazı tipi, font dosyalarıyla. Birkaç ağırlıkta kaydedilen bir dosya tarayıcıda bir kez okunur ve ağırlıkları birlikte gelir. `PantrixTypeface.Default` kütüphanenin kendi yazı tipidir |
 | `rememberPantrixTypography(typeface)` | Pantrix'in ölçeği, o yazı tipiyle. Yazı tipi değişirken eskisinde kalır, yenisi gelince bir kez değişir |
 | `rememberPantrixFontFamily(typeface)` | Yalnızca aile (`FontFamily`) |
 | `areTypefacesLoaded(vararg typefaces)` | Verilen yazı tiplerinin bütün fontları okundu mu. Sormak okumayı başlatır |
@@ -174,7 +174,7 @@ Seçim ile değişim arasında dosyaların inmesi kadar bir süre geçer. O da i
 PantrixTypefaceGate(loaded = areTypefacesLoaded(PantrixTypeface.Default, PlusJakartaSans, Poppins)) { App() }
 ```
 
-Bedeli indirilen bayttır: örnek uygulamada on beş dosya, 2,0 MB. Bir ürün için doğru olan çoğunlukla yalnızca ilk ekranın yazı tipini önden okumak, ötekileri değişime bırakmaktır.
+Bedeli indirilen bayttır: örnek uygulamada yirmi dosya, 2,9 MB. Bir ürün için doğru olan çoğunlukla yalnızca ilk ekranın yazı tipini önden okumak, ötekileri değişime bırakmaktır.
 
 ### 3.5. Fontlarda olmayan karakterler
 
@@ -356,7 +356,8 @@ Kapıya fontlarla birlikte verilir: `FontGate(loaded = areFontsLoaded(Brand) && 
 | **Eski `index.html`** | Tarayıcı eski sayfayı saklamışsa kutu yoktur; kutuyu arayan uygulama hiç açılmaz | Kutu yoksa gövdeye kur |
 | **Elle yazılan adresler** | Modülün ya da dosyanın adı değişince ön yükleme boşa iner; hiçbir şey bozulmaz, yalnızca geç iner | Adresleri font klasörleriyle karşılaştıran bir test (bizde `WebFontPreloadTest`) |
 | **Gizli sekme** | Tarayıcı gizli sekmeye kare vermez; uygulama görünür olana dek kurulmaz | Bir hata değildir; ölçerken sekmenin görünür olduğuna bak |
-| **Tarayıcı testleri** | Karma kaynakları sunmaz: testlerde font hiç gelmez ve soru hep "okunmadı" der | Teste kendi okuyucunu ver (`LocalResourceReader`) |
+| **Bir dosya, birkaç ağırlık** | Compose her ağırlık için dosyayı yeniden okur; bir kare araya girerse ağırlıkların yarısı yeni, yarısı yedek yazı tipiyle çizilir | Fontları, dosyayı bir kez okuyan bir okuyucunun içinde iste (`LocalResourceReader`, deneysel; bizde `SharedReader`) |
+| **Tarayıcı testleri** | Karma kaynakları kendiliğinden sunmaz: testlerde font hiç gelmez ve soru hep "okunmadı" der | Karma'ya kaynakların klasörünü ve sayfadaki adresini söyle (bizde `config/karma/*/compose-resources.js`). Fontun ne zaman geldiğini sınayan teste kendi okuyucunu ver (`LocalResourceReader`) |
 | **Her şeyi önden okumak** | Hiç kullanılmayacak yazı tipleri de her ziyaretçiye iner | Yalnızca ilk ekranın yazı tipini önden oku; ötekileri değişime bırak |
 | **`webMain`'de dizi** | `js` ile `wasmJs`'in ortak kaynak kümesinde editör bir dizinin uzantısını çözemez: `vararg` bir parametrede `flatMap`, "Cannot access 'kotlin.Cloneable' which is a supertype of 'Array'" uyarısı verir. Derleme geçer, uyarı yalnızca editördedir | `vararg`'ı ortak kodda listeye çevir; platform karşılığı liste alsın (4.1'deki `areFontsLoaded` gibi) |
 | **Eş aralıklı yazı tipi verilmemesi** | `FontFamily.Monospace` tarayıcıda bir yazı tipine çözülmez (Compose web'de sistemin yazı tiplerine ulaşmaz): `typography.code`, kod blokları ve JSON görünümü orantılı bir yedek yazıyla çizilir, sütunlar hizalanmaz | Eş aralıklı bir yazı tipini kaynaklara koy ve `rememberPantrixTypography(typeface, codeTypeface = …)` ile ver; onu da önden oku |
@@ -397,7 +398,8 @@ Beklenen sıra: fontlar uygulamanın ilk uzun karesinden **önce** okunmuştur, 
 :::table
 | Test | Neye bakar |
 | :--- | :--- |
-| `ui/foundation`, `PantrixTypefaceWebTest` (tarayıcıda) | Bir yazı tipi bütün fontları okununca okunmuştur; birlikte sorulanlar birlikte okunur; okunan, sonraki ilk kurulumda hazırdır; ölçek, yeni yazı tipi gelene dek eskisinde kalır |
+| `ui/foundation`, `PantrixTypefaceWebTest` (tarayıcıda) | Bir yazı tipi bütün fontları okununca okunmuştur; birlikte sorulanlar birlikte okunur; okunan, sonraki ilk kurulumda hazırdır; bir dosyanın bütün ağırlıkları tek okumadır ve birlikte gelir; ölçek, yeni yazı tipi gelene dek eskisinde kalır |
+| `ui/foundation`, `PantrixTypefaceMeasureTest` (her hedefte) | Kütüphanenin yazı tipi gerçekten gelir: bir metin, fontun söylediği genişliktedir |
 | `ui/foundation`, `PantrixTypefaceTest` | Web dışında yazı tipi baştan okunmuştur; yolda olan verilmez, en son okunan verilir |
 | `ui/foundation`, `PantrixTypefaceGateTest` | Kapı yazı tipi gelince açılır, bir kez açılınca açık kalır, sayfaya içerik çizildikten sonra haber verir, bir süre sonra beklemekten vazgeçer |
 | `app/shared`, `WebFontPreloadTest` | Sayfanın önden indirdiği dosyalar, font klasörlerindeki dosyalarla aynıdır; her satır `as="fetch"` ve `crossorigin` taşır |
@@ -411,7 +413,8 @@ Beklenen sıra: fontlar uygulamanın ilk uzun karesinden **önce** okunmuştur, 
 | Dosya | Ne |
 | :--- | :--- |
 | `ui/foundation/src/commonMain/kotlin/com/pantrixui/foundation/token/typography/PantrixTypeface.kt` | `PantrixFont`, `PantrixTypeface`, `rememberPantrixFontFamily`, `areTypefacesLoaded`, `isPantrixTypefaceLoaded` |
-| `ui/foundation/src/webMain/…/PantrixTypeface.web.kt` | `areTypefacesLoaded`'ın tarayıcıdaki parçası: `areFontsLoaded` (`preloadFont`). Yazı tiplerinin fontları ortak kodda tek listeye toplanır, burası yalnızca listeyi alır |
+| `ui/foundation/src/webMain/…/PantrixTypeface.web.kt` | `areTypefacesLoaded`'ın tarayıcıdaki parçası: `areFontsLoaded` (`preloadFont`). Yazı tiplerinin fontları ortak kodda tek listeye toplanır, burası yalnızca listeyi alır. Ailenin fontlarını da burası okur (`readFonts`) |
+| `ui/foundation/src/webMain/…/SharedReader.kt` | Bir dosyayı, onu kaç font isterse istesin, bir kez okur |
 | `ui/foundation/src/commonMain/…/PantrixTypography.kt` | `rememberPantrixTypography(typeface)`: yeni yazı tipi gelene dek eskisinde kalır |
 | `ui/foundation/src/commonMain/…/PantrixTypefaceGate.kt` | Kapı |
 | `app/shared/src/commonMain/kotlin/com/pantrixui/cmp/demo/theme/Typefaces.kt` | Örnek uygulamanın kendi iki yazı tipi |
@@ -425,7 +428,7 @@ Beklenen sıra: fontlar uygulamanın ilk uzun karesinden **önce** okunmuştur, 
 
 Bu işte görülen ve dokunulmayan maddeler `docs/OPEN_ITEMS.md`'dedir. Başlıcaları:
 
-*   Kütüphanenin yazı tipi tek dosyadır ama tarayıcıda yedi kez okunur; yazı tipini beklemeyen bir uygulamada ağırlıklar ayrı ayrı gelir.
-*   `preloadFont` deneyseldir (`@ExperimentalResourceApi`); Compose Multiplatform'un sonraki bir sürümünde değişebilir.
+*   Dosya bir kez okunur, ama Skia her ağırlık için kendi belleğine bir kopya alır: bunu Compose yapar (`LoadedFont`).
+*   `preloadFont` ve `LocalResourceReader` deneyseldir (`@ExperimentalResourceApi`); Compose Multiplatform'un sonraki bir sürümünde değişebilir.
 *   Yalnızca yerleşik tarayıcıda ve Wasm hedefinde görüldü; gerçek tarayıcılarda ve yavaş bir ağda bakılmadı.
 *   Yükleme işareti Wasm derlenirken takılır ve koyu temalı bir cihazda da beyaz zeminde açılır.

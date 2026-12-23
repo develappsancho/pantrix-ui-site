@@ -42,6 +42,8 @@ import com.pantrixui.components.elements.button.ButtonStyle
 import com.pantrixui.components.elements.button.ButtonVariant
 import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.elements.icon.PantrixIcon
+import com.pantrixui.components.elements.iconbutton.IconButtonSizeStyle
+import com.pantrixui.components.elements.iconbutton.IconButtonStyle
 import com.pantrixui.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.components.overlay.menu.PantrixMenu
@@ -49,6 +51,7 @@ import com.pantrixui.components.overlay.menu.PantrixMenuItem
 import com.pantrixui.components.overlay.popover.PopoverAlignment
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.foundation.token.iconsize.IconSizeSpec
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
@@ -382,7 +385,12 @@ private fun HeaderIconButton(
         size = ButtonSize.Medium,
         shape = RoundedCornerShape(if (desktop) 10.dp else 12.dp),
         colors = ButtonColors(container = Color.Transparent, content = tint),
-        style = ButtonStyle(medium = ButtonSizeStyle(height = if (desktop) 38.dp else 44.dp, iconSize = iconSize)),
+        style = IconButtonStyle(
+            medium = IconButtonSizeStyle(
+                size = if (desktop) 38.dp else 44.dp,
+                iconSize = IconSizeSpec.Fixed(iconSize)
+            )
+        ),
         tagKey = tag
     )
 }

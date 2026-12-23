@@ -10,10 +10,9 @@ section: Getting started
 - Kotlin: 2.5.0 or newer
 - Compose Multiplatform: 1.13.0 or newer
 - Android: API 30, Android 11
-- Android build: compileSdk 37.1, which Compose 1.13.0 asks for; built with AGP 9.5.3
+- Android build: compileSdk 37.2, which Pantrix UI 1.0.0 asks for; built with AGP 9.5.3
 - iOS: Arm64, simulator
 - Desktop and web: JVM, Wasm, JS
-- Android alone, with Jetpack Compose: Pantrix UI Android, com.pantrixui.android, API 24, Android 7.0
 :::
 
 :::steps
@@ -73,10 +72,10 @@ One line in the common source set. Gradle picks each target's build, and `founda
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:0.3.0")
+            implementation("com.pantrixui:components:1.0.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("com.pantrixui:testing:1.0.0")
             implementation(kotlin("test"))
         }
         jvmTest.dependencies {
@@ -91,7 +90,7 @@ kotlin {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "0.3.0"
+pantrix = "1.0.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }
@@ -115,25 +114,6 @@ kotlin {
     }
 }
 ```
-
-### Jetpack Compose
-
-An Android app on Jetpack Compose alone takes Pantrix UI Android: the same components, tokens and tags, written for Android, from Android 7.0 (API 24). Its tests run on Robolectric.
-
-```kotlin app/build.gradle.kts
-dependencies {
-    implementation("com.pantrixui.android:components:0.1.0")
-    testImplementation("com.pantrixui.android:testing:0.1.0")
-    testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation("androidx.compose.ui:ui-test-junit4")
-}
-
-android {
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
-    }
-}
-```
 :::
 
 :::table The other modules
@@ -146,9 +126,6 @@ android {
 ## Wrap the app in the theme {#theme toc="The theme"}
 
 The theme reads the platform, the system's dark mode, its reduced motion and its language. Every component under it follows them.
-
-:::tabs
-### Compose Multiplatform
 
 ```kotlin App.kt
 import androidx.compose.runtime.Composable
@@ -172,39 +149,6 @@ fun App() {
     <string name="save">Save</string>
 </resources>
 ```
-
-### Jetpack Compose
-
-The theme stands at the root of what the activity draws, once, and the app draws edge to edge.
-
-```kotlin MainActivity.kt
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.res.stringResource
-import com.pantrixui.android.components.elements.button.PantrixButton
-import com.pantrixui.android.foundation.theme.PantrixTheme
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            PantrixTheme {
-                PantrixButton(text = stringResource(R.string.save), onClick = { /* … */ }, tagKey = "save")
-            }
-        }
-    }
-}
-```
-
-```xml res/values/strings.xml
-<resources>
-    <string name="save">Save</string>
-</resources>
-```
-:::
 
 :::callout
 **A project from Android Studio's wizard starts with Material:** its `App.kt` draws `MaterialTheme`, `Button` and `Text`, and `app/shared` depends on `compose-material3`. Take that line out of its dependencies, or keep it beside `com.pantrixui:material3` to move a screen at a time ([the bridge](/docs/guides/material3)); write `App.kt` as above; and delete the wizard's `Greeting.kt` and its `compose_multiplatform` image.

@@ -97,7 +97,7 @@ strings.longMonthYear(day.month, day.year)       // "October 2026", "Ekim 2026"
 strings.weekday(day.dayOfWeek)                   // "Saturday", "Cumartesi"
 ```
 
-An app's own pack gives these fields in its own language: `PantrixStrings(longMonthNames = …, weekdayNames = …)`. A pack without twelve months and seven days is refused. The day the week starts on is not a word but a habit of the language: it is in `PantrixLocale.firstDayOfWeek` (Monday in Turkish, Saturday in Arabic, Sunday in English and in the other languages), and a locale can give it itself too: `PantrixLocale("de", LayoutDirection.Ltr, firstDayOfWeek = 1)`.
+An app's own pack gives these fields in its own language: `PantrixStrings.English.copy { longMonthNames = …; weekdayNames = … }`. A pack without twelve months and seven days is refused. The day the week starts on is not a word but a habit of the language: it is in `PantrixLocale.firstDayOfWeek` (Monday in Turkish, Saturday in Arabic, Sunday in English and in the other languages), and a locale can give it itself too: `PantrixLocale("de", LayoutDirection.Ltr, firstDayOfWeek = 1)`.
 
 ### 3.4. Today
 

@@ -3,7 +3,7 @@ title: Bir ekranı test etmek
 description: Compose Multiplatform'da yazılmış bir ekranın testinin neden makineden makineye değiştiği, bir bileşenin otomasyon etiketiyle nasıl bulunduğu, platform hizmetlerinin yerine neyin konduğu ve aynı etiketlerin cihaz otomasyonuna (Maestro) nasıl ulaştığı. Sorun Pantrix'e özgü değildir: otomasyon etiketi, tema, pano, dosya seçici ya da saat kullanan her Compose Multiplatform projesinde aynı şekilde görülür.
 ---
 
-Compose hakkında söylenen her şey Compose Multiplatform 1.12.2'nin ve compose ui-test 1.12.2'nin kaynaklarında okunmuş ya da bu depoda koşan bir testte görülmüştür; Maestro hakkında söylenenler Maestro 2.10.0 ile Android emülatörlerinde (API 34 tablet, Pixel 7 Pro API 33, Pixel 9 Pro Fold API 35), iPhone 18 Pro Max simülatöründe (iOS 27.0) ve Maestro'nun Chromium'unda görülmüştür. Hangisinin nerede görüldüğü 7. ve 8. bölümlerde yazılıdır.
+Compose hakkında söylenen her şey Compose Multiplatform 1.12.2'nin ve compose ui-test 1.12.2'nin kaynaklarında okunmuş ya da bu depoda koşan bir testte görülmüştür, 1.13.0'ın değiştirdikleri de (3.1, 3.6, 3.8, 3.9) 1.13.0'da; Maestro hakkında söylenenler Maestro 2.10.0 ile Android emülatörlerinde (API 34 tablet, Pixel 7 Pro API 33, Pixel 9 Pro Fold API 35), iPhone 18 Pro Max simülatöründe (iOS 27.0) ve Maestro'nun Chromium'unda görülmüştür. Hangisinin nerede görüldüğü 7. ve 8. bölümlerde yazılıdır.
 
 ## 1. Sorun {#problem}
 
@@ -53,7 +53,7 @@ Test modülü `ui/testing`, `com.pantrixui:testing` olarak yayınlanır; paketi 
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("com.pantrixui:testing:1.0.0")
             implementation(kotlin("test"))
         }
     }
@@ -62,9 +62,9 @@ kotlin {
 
 *   **Yalnızca test kaynak kümelerine.** Modülün Android tarafı `androidx.activity.ComponentActivity`'yi kendi manifest'inde bildirir; bir uygulamanın kendi derlemesine girerse bu etkinliği de taşır.
 *   **Android'in host testleri.** Kotlin Multiplatform'un Android eklentisinde `withHostTest {}` host testlerini ortak kaynak kümesi ağacına koyar: her `commonTest` testi orada, altında Android olmayan düz JUnit ile ikinci kez derlenir ve koşar; aralarındaki her UI testi düşer (Pantrix'inkiler boş bir `Build.FINGERPRINT`'te düştü). Kendi ağaçları onları ayırır: `withHostTestBuilder { sourceSetTreeName = "androidScreenshot" }.configure { isIncludeAndroidResources = true }`; ad `test`'ten başka herhangi biri olabilir. Modül o zaman `androidHostTest`'e de eklenir. Bağımlı olunca etkinlik testin manifest'ine birleşir; testin kendi `AndroidManifest.xml`'ine gerek kalmaz (`TestingOnAndroidTest` bu yüzden manifest'sizdir).
-*   **Robolectric'te Android 17.** Pantrix'in kendi host testleri API 34'te koşar (`@Config(sdk = [34])`). Host testleri API 37'de koşan bir uygulamaya iki şey daha gerekir; bunlar bu depoda değil, bir uygulamanın testlerinde görüldü: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), çünkü Compose Multiplatform 1.12.2'nin ui-test'inin getirdiği 3.5.0 Android 17'den artık olmayan bir `InputManager.getInstance()` ister; ve JDK 21'de host testinin görevine `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")`, Robolectric 4.17'nin Android 17'si bunu ister.
+*   **Robolectric'te Android 17.** Pantrix'in kendi host testleri API 34'te koşar (`@Config(sdk = [34])`). Compose Multiplatform 1.13.0 ve Robolectric 4.18.1 ile API 37'de koşan host testleri başka bir şey istemez: 1.13.0'ın ui-test'i Espresso 3.7.0'ı kendisi getirir. 1.12.2'de iki şey daha gerekiyordu; bunlar bir uygulamanın testlerinde görüldü: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), çünkü 1.12.2'nin ui-test'inin getirdiği 3.5.0 Android 17'den artık olmayan bir `InputManager.getInstance()` ister; ve JDK 21'de host testinin görevine `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")`, Robolectric 4.17'nin Android 17'si bunu ister. İkisine de geçen bir uygulama bu iki satırı siler.
 *   **Deneysel API.** `ComposeUiTest` ve `runComposeUiTest` compose ui-test'te `@ExperimentalTestApi`'dir. Onu alan yardımcılar (`onEachPlatform`, `assertNoFindings`) da öyledir; bulma yardımcıları değildir.
-*   **Testin koşucusu v2'ninkidir.** `runComposeUiTest` `androidx.compose.ui.test.v2`'den içe aktarılır: Compose Multiplatform 1.12.2 `androidx.compose.ui.test`'tekini kullanımdan kalkmış sayar, v2 ekranın eşyordamlarını bir `StandardTestDispatcher`'da koşar. Pantrix'in yardımcıları ikisinin `ComposeUiTest`'ini de alır; Pantrix'in kendi testleri v2'yi kullanır.
+*   **Testin koşucusu v2'ninkidir.** `runComposeUiTest` `androidx.compose.ui.test.v2`'den içe aktarılır: Compose Multiplatform 1.12.2'den beri `androidx.compose.ui.test`'tekini kullanımdan kalkmış sayar, v2 ekranın eşyordamlarını bir `StandardTestDispatcher`'da koşar. Pantrix'in yardımcıları ikisinin `ComposeUiTest`'ini de alır; Pantrix'in kendi testleri v2'yi kullanır.
 *   **Masaüstünde Skiko.** `runComposeUiTest` masaüstünde gerçekten çizer ve Skiko'nun ikilisini ister. Compose Multiplatform 1.13'ten beri `ui` her işletim sisteminin ikililerini kendisi getirir (`skiko-awt-runtime-all`): `jvmTest`'e ayrı bir satır gerekmez. 1.13'te kullanımdan kalkan `compose.desktop.currentOs` artık eklenmez.
 
 ### 3.2. Bir bileşeni bulmak
@@ -198,20 +198,20 @@ Ekran görüntüsü testleri için modülde bir yardımcı yoktur ve modül Robo
 ```kotlin
 // Ortak modülün build.gradle.kts'i.
 plugins {
-    id("io.github.takahirom.roborazzi") version "1.77.0"
+    id("io.github.takahirom.roborazzi") version "1.82.0"
 }
 
 kotlin {
     sourceSets {
-        jvmTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-desktop:1.77.0") }
-        iosTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-ios:1.77.0") }
+        jvmTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-desktop:1.82.0") }
+        iosTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-ios:1.82.0") }
         // Kendi ağacında (3.1) commonTest'ten hiçbir şey onunla gelmez.
         getByName("androidHostTest").dependencies {
-            implementation("io.github.takahirom.roborazzi:roborazzi:1.77.0")
-            implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.77.0")
-            implementation("org.robolectric:robolectric:4.17")
-            implementation("org.jetbrains.compose.ui:ui-test:1.12.2")
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
+            implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+            implementation("org.robolectric:robolectric:4.18.1")
+            implementation("org.jetbrains.compose.ui:ui-test:1.13.0")
+            implementation("com.pantrixui:testing:1.0.0")
         }
     }
 }
@@ -408,10 +408,10 @@ save.getBoundingClientRect();    // sayfada nerede durduğu: ortasına basmak i�
 save.click();                    // düğümün basışını işaretçisiz çalıştırır
 ```
 
-*   **Kopya.** Compose 1.12.2 anlam ağacını `#cmp_a11y_root`'un altındaki gizli öğelere yazar: bir öğenin `id`'si Pantrix etiketidir, bu yüzden bir seçici onu tırnak içine alır (`[id="SegmentButton_sort.Segment_newest"]`, nokta için); adı `aria-label`, sözleri metni, rolü `role`'dür.
+*   **Kopya.** Compose anlam ağacını `#cmp_a11y_root`'un altındaki gizli öğelere yazar: bir öğenin `id`'si Pantrix etiketidir, bu yüzden bir seçici onu tırnak içine alır (`[id="SegmentButton_sort.Segment_newest"]`, nokta için); adı `aria-label`, sözleri metni, rolü `role`'dür.
 *   **Nerede ve nasıl basılır.** Ekrandaki bir öğe düğümünün yerinde ve boyunda durur (`position: fixed`); ekran dışındakinin boyu yoktur. Ortasına tarayıcının kendi fare olayıyla (DevTools'un `Input.dispatchMouseEvent`'i) basmak Compose'a gerçek bir basış olarak gider; bir uygulamanın testlerinde görüldü. Öğenin `click()`'i düğümün kendi basışını işaretçisiz çalıştırır.
 *   **Ne zaman.** Kopya ekran durulduktan 100 ms sonra yazılır, değişmeyi sürdürürken de en çok bir saniye geç: test öğeyi okumadan önce onu bekler.
-*   **Bir katmandan sonra.** Compose 1.12.2'de kopya en son açılan katmanı izler: bir menü, sheet ya da dialog kapandıktan sonra, sayfa yeniden yüklenene kadar o katmanın hâlinde kalır ([web uyumluluğu rehberi](/docs/guides/web-compatibility), 7. bölüm). Bir test sayfayı bir katman açmadan önce okur ya da sayfayı yeniden yükler.
+*   **Bir katmandan sonra.** Kopyayı pencerenin en yeni katmanı yazar: bir menü, sheet ya da dialog açılınca kopya onun öğeleri olur. Compose Multiplatform 1.13.0'dan beri katman kapanınca sayfanınki geri gelir; 1.12.2'de kopya, sayfa yeniden yüklenene kadar katmanın bıraktığı hâlde kalıyordu ([web uyumluluğu rehberi](/docs/guides/web-compatibility), 7. bölüm). Ekranın dışındaki bir öğe kopyadadır ama boyu yoktur: sayfanın döndüğünü sınayan bir test öğenin kopyada olup olmadığını sorar, görünmesini beklemez.
 
 ## 4. Pantrix olmadan {#without}
 
@@ -469,7 +469,7 @@ iOS'ta gerek yoktur: Compose `testTag`'i `accessibilityIdentifier` olarak verir.
 *   **Piksel ve renk yardımcıları.** Pantrix'in kendi testlerinde kalır.
 *   **Pencereyi ve saati kendiliğinden sabitlemek.** `window` verilmezse ekran testin çizdiği pencerededir (masaüstünde 1024×768, Robolectric'te 320dp genişlik); `clock` verilmezse cihazın saatidir.
 *   **Web'de cihaz otomasyonu.** Maestro 2.10'un Chromium'u Compose'un anlam ağacını göremiyor (8. bölüm); sayfada JavaScript koşan bir araç etiketlere ulaşır (3.9), modül bunun için bir yardımcı vermez.
-*   **Android'de metin alanının menüsü.** Compose Android'de, fareyle sağ tıklanınca ya da seçim çubuğu açılırken, yapıştırılacak bir şey olup olmadığını yalnızca kendi panosuna (`AndroidClipboard`) sorar. Testin panosuyla bir metin alanına sağ tıklayan bir test `IllegalArgumentException` ile düşer (Robolectric'te görüldü); odaklanmak, yazmak ve kopyalamak sormaz. Çubuk Robolectric'te açılamadı: dokunarak seçim, pano ne olursa olsun, büyüteçte düşüyor (açık madde).
+*   **Android'de metin alanının menüsü.** Compose Android'de, fareyle sağ tıklanınca ya da seçim çubuğu açılırken, yapıştırılacak bir şey olup olmadığını yalnızca kendi panosuna (`AndroidClipboard`) sorar. Testin panosuyla bir metin alanına sağ tıklayan bir test `IllegalArgumentException` ile düşer (Robolectric'te görüldü); odaklanmak, yazmak ve kopyalamak sormaz. Menüyü açan bir test Compose'un kendi panosunu geri verir: `LocalClipboard.current` temanın dışında okunur, içinde `CompositionLocalProvider(LocalClipboard provides …)` ile verilir; o test cihazın panosuna yazar. Çubuk Robolectric'te açılamadı: dokunarak seçim, pano ne olursa olsun, büyüteçte düşüyor (açık madde).
 *   **Bir bileşenin içini bilmek.** Modül bileşenleri adlarıyla tanır; bir bileşenin parçalarının adı (`Segment`, `Day_2026_10_24`) o bileşenin KDoc'undadır.
 
 ## 6. Test etmek {#testing}
@@ -548,15 +548,17 @@ Her davranış bir kez bozulup testin kırmızıya döndüğü görüldü (8. b�
 *   **Manifest'in birleşmesi:** foundation'ın ve bileşenlerin Android host testlerinin kendi manifest'i silindi; testleri (40 ve 193) modülün manifest'iyle geçiyor.
 *   **Web'de demo'nun üç yeni örneği:** "Ekranın saati" Kiritimati'de 24 Ekim'i, Pago Pago'da 23 Ekim'i gösteriyor; "Örnek dosyalarla bir ekran" iki örnek dosyayı yazıyor; "Testin aradığı etiket" aranan ve taşınan etiketi aynı yazıyor.
 
-*   **Web'de uçtan uca (2026-11-10), sayfanın JavaScript'iyle sürülen bir tarayıcıda:** demo'nun Wasm derlemesinde 3.9'daki işlev `#cmp_a11y_root`'u tuvalin gölge kökünün içinde buldu; `id`'ler Pantrix etiketleriydi; `Button_show_with_close`'un `click()`'i snackbar'ı gösterdi, onun öğesi iletisini ve kapatma düğmesini tutuyordu. Görünüş menüsü açılıp kapatılınca kopyada menünün 11 öğesi kaldı, sayfadan hiçbir şey yoktu.
+*   **Web'de uçtan uca (2026-11-10), sayfanın JavaScript'iyle sürülen bir tarayıcıda:** demo'nun Wasm derlemesinde 3.9'daki işlev `#cmp_a11y_root`'u tuvalin gölge kökünün içinde buldu; `id`'ler Pantrix etiketleriydi; `Button_show_with_close`'un `click()`'i snackbar'ı gösterdi, onun öğesi iletisini ve kapatma düğmesini tutuyordu. Compose 1.12.2'de görünüş menüsü açılıp kapatılınca kopyada menünün 11 öğesi kaldı, sayfadan hiçbir şey yoktu.
 *   **Pencere boyundaki kutu (2026-11-10, geçici bir masaüstü testinde):** 1024×768'lik yerde, yoğunluk 1'de, `wrapContentSize(Alignment.TopStart, unbounded = true).size(1440.dp, 900.dp)` kutuyu (0, 0)'da, `requiredSize(1440.dp, 900.dp)` (−208, −66)'da dizdi.
+*   **Robolectric'te Android 17 (2026-12-03, geçici bir testte):** Compose Multiplatform 1.13.0, Robolectric 4.18.1 ve JDK 21 ile `@Config(sdk = [37])`'deki bir testte bir kutuya `performClick()` onun tıklamasını çalıştırdı; Espresso'ya ve `--add-exports`'a gerek olmadı.
+*   **Bir katmandan sonra (2026-12-03, sitenin tarayıcı testinde):** Compose Multiplatform 1.13.0 ile, telefon boyundaki Chrome'da menüden Kurulum sayfasına gidilince kopyada menünün hiçbir öğesi kalmadı; sayfanın 124 öğesi, sayfa yeniden açılınca yazılanlarla aynıydı.
 
 ### Doğrulanmayanlar
 
 *   Gerçek cihazlar, Maestro Cloud ve Linux ya da Windows'ta bir CI makinesi. Bir Android telefonda iki dil: tam koşu cihazın dili olan İngilizceyle koştu; akışlar Türkçede de geçmek için yazıldı (etiketler ve iki dilin sözleri), Türkçe bir cihazda tam koşu yapılmadı.
 *   Modülün Maven'den alındığı ayrı bir proje: POM'u, modül meta verisi ve Android AAR'ının manifest'i üretildi ve okundu, yerel depoya yayınlanmadı.
 *   Web'de Playwright'ın seçicileri ve DevTools'un fare olayıyla bir basış: kopya sayfanın kendi JavaScript'iyle okundu ve basıldı (`click()`).
-*   3.6'daki ekran görüntüsü kurulumu ve 3.7'deki Maestro görevleri, bir uygulama için yazıldıkları hâliyle: bu deponun kurulumunu yeniden söylerler, bir uygulamanın derlemesinde koşturulmadılar. 3.8'deki uygulama kaynakları şartları ve Robolectric'te Android 17 (3.1) bir uygulamanın testlerinde görüldü, burada değil.
+*   3.6'daki ekran görüntüsü kurulumu ve 3.7'deki Maestro görevleri, bir uygulama için yazıldıkları hâliyle: bu deponun kurulumunu yeniden söylerler, bir uygulamanın derlemesinde koşturulmadılar. 3.8'deki uygulama kaynakları şartları ve 1.12.2'nin Robolectric'te Android 17 için istedikleri (3.1) bir uygulamanın testlerinde görüldü, burada değil.
 *   Android'de testin panosuyla açılan bir seçim çubuğu (5. bölüm): Compose'un kaynağında okundu; Robolectric'te dokunarak seçim büyüteçte düştüğü için açılamadı, cihazda koşulmadı.
 
 ## 9. Bu depoda nerede {#repository toc="9. Depoda"}

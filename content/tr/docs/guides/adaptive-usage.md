@@ -331,7 +331,7 @@ if (!platform.isTouch) KeyboardShortcutsHint()     // masaüstü, masadaki taray
 | Telefondaki tarayıcı | `Web` | evet | 48 dp |
 :::
 
-Dokunma hedefini bileşenler temadan kendileri alır; ekran yazarken bir şey yapmak gerekmez. Tarayıcıda cevap canlıdır: tablete bir trackpad takılınca değişir. Ayrıntısı [ADAPTIVE_GUIDE.md](/docs/guides/adaptive)'nin 11. bölümündedir.
+Dokunma hedefini bileşenler temadan kendileri alır; ekran yazarken bir şey yapmak gerekmez. Tarayıcıda cevap canlıdır: tablete bir trackpad takılınca değişir. Ayrıntısı [Pencereye uyum](/docs/guides/adaptive)'nin 11. bölümündedir.
 
 ### Gizlemek yerine değiştirmek
 

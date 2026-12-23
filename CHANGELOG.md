@@ -12,6 +12,46 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+### Added
+
+- **The rules of an adaptive interface:** one of the library's guides now, among the others under Guides, with a sketch
+  to try: the margin, the gutter and the columns the theme gives a window of the size chosen.
+- **A component's page:** fifty more examples, running live with their code: groups in a select, a tooltip a press
+  keeps open, a step funnel with its losses, sizes of tags and list items, and more.
+- **Roadmap:** 0.4.0 and 1.0.0 among what shipped and among the versions.
+
+### Changed
+
+- **Pantrix UI 1.0.0:** the lines that install the library, on the home page, in Installation and for coding
+  assistants, the AI page's files and their sizes, the skill, the guides and the MCP server at `/mcp`, which gives an
+  assistant the documents of 1.0.0; Installation asks for `compileSdk` 37.2.
+- **Changelog:** it says what 1.x promises: an app that compiles with one version of 1.x compiles with every later one.
+- **Roadmap:** the library for SwiftUI is being built; it and the library for Jetpack Compose are said to be not
+  published yet; and server-driven UI is planned for 1.x.
+
+### Removed
+
+- **Installation:** the Jetpack Compose tab, and its line among what is needed. It gave a dependency that has not been
+  published yet, `com.pantrixui.android`; it comes back with that library's first release.
+
+### Fixed
+
+- **A component's page:** the styles of nine components, the code editor, the diff view, the empty state, the graph,
+  the icon button, the keycaps, the list item, the status bar and the toolbar, are shown with their values on each
+  platform; the page left them out.
+- **Download:** the page shows the latest version of the desktop app with its size and its SHA-256 on the web; the
+  browser refused the request that asks GitHub for them.
+- **The date and time components' pages:** the link to the date and time guide opens it; it led to an address with no
+  page.
+- **Screen readers on the web:** on the AI assistants' page a screen reader reads on past the address of `llms.txt`,
+  where what it is given of the page had stopped.
+- **Guides:** the page no longer says a number of guides that had grown old.
+
+### Security
+
+- **HTTPS alone:** a browser that has been on the site comes back over HTTPS alone for a week, where it did for five
+  minutes.
+
 ## [26.12.3] - 2026-12-03
 
 Pantrix UI 0.3.0 on every page that installs it, with Kotlin 2.5.0 and Compose Multiplatform 1.13.0, a Jetpack

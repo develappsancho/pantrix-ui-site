@@ -1,6 +1,6 @@
 # Components
 
-Every component of Pantrix UI 0.3.0, under the group of its page: its composable, the package it is imported from, what it is for, the words it is also known by, the names its automation tags start with, and the key of its page. A component is imported by its package and its name: `import com.pantrixui.components.elements.button.PantrixButton`. This file is written from the library's sources at every build.
+Every component of Pantrix UI 1.0.0, under the group of its page: its composable, the package it is imported from, what it is for, the words it is also known by, the names its automation tags start with, and the key of its page. A component is imported by its package and its name: `import com.pantrixui.components.elements.button.PantrixButton`. This file is written from the library's sources at every build.
 
 Contents: Elements · Form · Date & Time · Containers · Navigation · Overlays · Data · Charts · Adaptive · Icons
 
@@ -18,9 +18,10 @@ Contents: Elements · Form · Date & Time · Containers · Navigation · Overlay
 - **`PantrixBadge`**, `com.pantrixui.components.elements.badge`: A count or a status dot for another element, hidden from screen readers unless it is described. Also known as: count, notification dot, status dot, indicator, unread, counter. Tags: `Badge_<tagKey>`. Page: `badge`.
 - **`PantrixBadgedBox`**, `com.pantrixui.components.elements.badge`: Puts a badge on a corner of its content, on the box around it or on the circle in it, without changing the content's size. Also known as: badge on icon, notification badge, icon with count, corner badge, overlay badge. No tag of its own. Page: `badge`.
 - **`PantrixKeycaps`**, `com.pantrixui.components.elements.keycaps`: The keys of a keyboard shortcut, each on a cap of its own, in the order and by the names of the system the app runs on, read as one by a screen reader. Also known as: keyboard shortcut, keycap, kbd, hotkey, key combination, accelerator. Tags: `Keycaps_<tagKey>`. Page: `keycaps`.
-- **`PantrixChip`**, `com.pantrixui.components.elements.chip`: A compact action, a filter that is on or off, or an item with a remove button, in each platform's own geometry. Also known as: pill, filter chip, input chip, token, removable tag, choice chip. Tags: `Chip_<tagKey>`, `ChipRemove_<tagKey>`. Page: `chip`.
+- **`PantrixChip`**, `com.pantrixui.components.elements.chip`: A compact action, a filter that is on or off, or an item with a remove button, in each platform's own geometry. Also known as: pill, filter chip, input chip, token, removable tag, choice chip. Parts: `PantrixChoiceChip`. Tags: `Chip_<tagKey>`, `ChipRemove_<tagKey>`. Page: `chip`.
 - **`PantrixDivider`**, `com.pantrixui.components.elements.divider`: A line that separates content, across its container or down it; decorative, unless a horizontal one carries a label for a screen reader to read. Also known as: separator, line, rule, horizontal rule, hr, vertical divider. Parts: `PantrixHorizontalDivider`, `PantrixVerticalDivider`. No tag of its own. Page: `divider`.
 - **`PantrixSpinner`**, `com.pantrixui.components.elements.spinner`: A spinning arc for work in progress, announced as a polite live region; it keeps still under reduced motion. Also known as: loading, progress indicator, activity indicator, busy, indeterminate progress, loader. Tags: `Spinner_<tagKey>`. Page: `spinner`.
+- **`PantrixProgressCircle`**, `com.pantrixui.components.elements.progresscircle`: A ring that fills clockwise as a known amount of work gets done, with room in its middle for the share or an icon, read by a screen reader as a progress bar. Also known as: circular progress, progress ring, determinate progress, completion, percent. Tags: `ProgressCircle_<tagKey>`. Page: `progress-circle`.
 - **`PantrixSkeleton`**, `com.pantrixui.components.elements.skeleton`: A placeholder shaped like the content that is loading, with a shimmer that keeps still under reduced motion. Also known as: placeholder, shimmer, loading placeholder, ghost, content loader. Tags: `Skeleton_<tagKey>`. Page: `skeleton`.
 - **`PantrixSkeletonText`**, `com.pantrixui.components.elements.skeleton`: Placeholder lines for loading prose, the last one shorter so that it reads as text. Also known as: placeholder text, loading lines, shimmer text, text placeholder. Tags: `SkeletonText_<tagKey>`. Page: `skeleton`.
 
@@ -119,7 +120,6 @@ Contents: Elements · Form · Date & Time · Containers · Navigation · Overlay
 - **`PantrixCandlestickChart`**, `com.pantrixui.components.chart.candlestick`: What something opened at, closed at, and the highest and the lowest it reached between, at each place: a body with a wick, in the colour of the way it closed, or an OHLC bar. The short way to a chart of one series of candles. Also known as: ohlc, stock chart, financial chart, price chart, candles. Tags: `Chart_<tagKey>`. Page: `candlestick-chart`.
 - **`PantrixPieChart`**, `com.pantrixui.components.chart.pie`: The parts of a whole as the slices of a pie, or of a ring with a total in its middle, with a legend that takes slices out and brings them back, a tooltip for the slice pointed at, and every slice reachable by keys and by a screen reader. Also known as: donut chart, doughnut, ring chart, share, proportion, slices. Tags: `PieChart_<tagKey>`. Page: `pie-chart`.
 - **`PantrixGauge`**, `com.pantrixui.components.chart.gauge`: One reading on a scale, as an arc filled up to it or a needle that points at it, with ranges of the scale in colours of their own and the reading said to a screen reader with the range it is in. Also known as: dial, meter, speedometer, kpi, needle, arc. Tags: `Gauge_<tagKey>`. Page: `gauge`.
-- **`PantrixProgressCircle`**, `com.pantrixui.components.chart.progresscircle`: A ring that fills clockwise as a known amount of work gets done, with room in its middle for the share or an icon, read by a screen reader as a progress bar. Also known as: circular progress, progress ring, determinate progress, completion, percent. Tags: `ProgressCircle_<tagKey>`. Page: `progress-circle`.
 - **`PantrixMeterGroup`**, `com.pantrixui.components.chart.metergroup`: Several amounts of one whole, side by side on one bar, with a legend that writes each amount beside its colour. Also known as: stacked progress, usage bar, storage bar, segmented bar, quota. Tags: `MeterGroup_<tagKey>`. Page: `meter-group`.
 - **`PantrixStatusTracker`**, `com.pantrixui.components.chart.statustracker`: A run of steps as a row of coloured blocks, with the name of the block that is pointed at written under it, reachable by keys and by a screen reader. Also known as: uptime, status bar, health history, timeline blocks, incident history. Tags: `StatusTracker_<tagKey>`. Page: `status-tracker`.
 - **`PantrixSparkline`**, `com.pantrixui.components.chart.sparkline`: The run of a number in the room of a word, as a line, an area or bars, with no axes and nothing to point at. Also known as: mini chart, inline chart, trend line, microchart, word-sized chart. Tags: `Sparkline_<tagKey>`. Page: `sparkline`.
@@ -141,7 +141,7 @@ Contents: Elements · Form · Date & Time · Containers · Navigation · Overlay
 
 ## Icons
 
-`PantrixIcons`, in `com.pantrixui.foundation.icons`, has 47 icons, each drawn in one colour: `PantrixIcon(imageVector = PantrixIcons.Star, contentDescription = null)`. One marked "mirrored" is drawn the other way round in a language read from right to left. An icon the set does not have comes from the app's own resources.
+`PantrixIcons`, in `com.pantrixui.foundation.icons`, has 59 icons, each drawn in one colour: `PantrixIcon(imageVector = PantrixIcons.Star, contentDescription = null)`. One marked "mirrored" is drawn the other way round in a language read from right to left. An icon the set does not have comes from the app's own resources.
 
 - `Check`: Confirmation. Symmetrical in meaning, so it never mirrors.
 - `Close`: Closing or dismissing: a dialog, a sheet, a chip.
@@ -190,3 +190,15 @@ Contents: Elements · Form · Date & Time · Containers · Navigation · Overlay
 - `History`: What was opened or done before: a clock's hands in a face whose edge turns back, against the clock, to an arrow's head at its upper left. It never mirrors: a clock turns one way in every language.
 - `Delete`: Throwing away: a bin, its lid and its handle.
 - `Share`: Sending to another app or person: three points, the first joined to the other two. Never mirrors.
+- `Home`: A house: where an app starts.
+- `HomeFilled`: `Home` filled, its door left open: the destination an app is at.
+- `Bell`: A bell: what the app has to tell, its notifications.
+- `BellFilled`: `Bell` filled: the destination an app is at.
+- `Grid`: Four squares: everything there is, side by side.
+- `GridFilled`: `Grid` filled: the destination an app is at.
+- `InboxFilled`: `Inbox` with its tray filled: the destination an app is at.
+- `StarFilled`: `Star` filled: what is marked already, or the destination an app is at.
+- `FolderFilled`: `Folder` filled: the destination an app is at.
+- `PersonFilled`: `Person` filled: the destination an app is at.
+- `CalendarFilled`: `Calendar` with its days filled: the destination an app is at.
+- `SettingsFilled`: `Settings` filled, its hole left open: the destination an app is at.

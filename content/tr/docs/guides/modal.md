@@ -86,6 +86,21 @@ Boşluksuz bir `margin`, kendini dolduran içerik ve temanın zemini olan bir pe
 
 `dismissOnScrimClick = false` ve `dismissOnBack = false` modalı yalnızca içindeki bir düğmeyle kapanır yapar; perde o zaman ekran okuyucunun atladığı bir dolgudur.
 
+### 3.4. Basışı alttakine bırakan
+
+Modalın tersi: yan yana birkaç popover açan bir süzgeç satırında dışarı basış hem popover'ı kapatsın hem bastığı şeye ulaşsın istenir, tek basışta birinden ötekine geçilir. Odağı alan bir `Popup` bu basışı yutar: ilk basış yalnızca kapatır. `PantrixPopover(passesPresses = true)` basışı geçirir, klavye yine popover'dadır:
+
+```kotlin
+PantrixPopover(
+    visible = open == "date",
+    onDismissRequest = { if (open == "date") open = null },
+    anchor = { PantrixButton(text = stringResource(Res.string.date), onClick = { open = "date" }) },
+    passesPresses = true
+) { DateChoices() }
+```
+
+Kütüphanesiz bir projede bunun ayarı platforma göredir: iOS'ta, masaüstünde ve web'de `PopupProperties(focusable = true, consumePointerInputOutside = false)` (deneysel, `@ExperimentalComposeUiApi`), Android'de `PopupProperties(flags = FLAG_WATCH_OUTSIDE_TOUCH or FLAG_NOT_TOUCH_MODAL, …)`. Kapanmayı isteyen geri çağrı alttaki basıştan sonra gelebilir: `onDismissRequest` yalnızca kendi popover'ı açıksa kapatmalıdır, yoksa yeni açılanı kapatır.
+
 ## 4. Pantrix olmadan {#without}
 
 Aşağıdaki, kütüphanesiz bir projeye kopyalanabilecek en kısa hâldir; perdeyi, Escape'i ve hareketi verir, odak tuzağını ve katlanmayı vermez. Pantrix'in kodu (`ui/components/src/*Main/kotlin/com/pantrixui/components/overlay/modal/`) aynı şeyi testleri ve kenar durumlarıyla yapar.

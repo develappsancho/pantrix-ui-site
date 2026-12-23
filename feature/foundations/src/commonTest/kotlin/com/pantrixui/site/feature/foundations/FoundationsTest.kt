@@ -27,9 +27,9 @@ class FoundationsTest {
 
     @Test
     fun a_contrast_is_graded_as_text_is_read_and_written_as_the_language_writes_a_number() {
-        assertEquals("4.6:1 AA", grade(4.62f, PantrixStrings(), Language.English))
+        assertEquals("4.6:1 AA", grade(4.62f, PantrixStrings.English, Language.English))
         assertEquals("3,4:1 AA büyük", grade(3.4f, PantrixStrings.Turkish, Language.Turkish))
-        assertEquals("2.0:1 fails", grade(2f, PantrixStrings(), Language.English))
+        assertEquals("2.0:1 fails", grade(2f, PantrixStrings.English, Language.English))
     }
 
     @Test

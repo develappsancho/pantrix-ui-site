@@ -3,7 +3,7 @@ title: Material 3 köprüsü
 description: Material 3 kullanan bir uygulamanın Pantrix'e nasıl geçebileceği ya da ikisini bir arada nasıl kullanabileceği: iki temanın aynı renkleri, yazıları ve şekilleri konuşması. Sorun Pantrix'e özgü değildir.
 ---
 
-Kütüphanenin kendisi Material'sız kalır: köprü Material'ı kullanan tek modüldür ve hiçbir kütüphane modülü ona bağlanmaz. Burada Material 3 hakkında söylenen her şey Material 3 1.9.0'ın ve 1.11.0-alpha07'nin kaynaklarında okunmuş ya da bu depoda koşan bir testte görülmüştür (11. bölüm).
+Kütüphanenin kendisi Material'sız kalır: köprü Material'ı kullanan tek modüldür ve hiçbir kütüphane modülü ona bağlanmaz. Burada Material 3 hakkında söylenen her şey Material 3 1.13.0'ın kaynaklarında okunmuş ya da bu depoda koşan bir testte görülmüştür (11. bölüm).
 
 ## 1. Sorun {#problem}
 
@@ -18,11 +18,11 @@ Kütüphanenin kendisi Material'sız kalır: köprü Material'ı kullanan tek mo
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.pantrixui:material3:0.3.0")
+    implementation("com.pantrixui:material3:1.0.0")
 }
 ```
 
-Modül Material 3'ün son kararlı sürümüne, `1.9.0`'a göre derlenir. Bu bir alt sınırdır: uygulamada daha yeni bir Material 3 varsa Gradle onu seçer ve köprü onunla çalışır. Material 3'ün CMP'deki sürümleri 1.9.0'dan sonra yalnızca alfa ve beta olarak çıktı; köprü kullanıcısına bir alfa dayatmamak için kararlı olana bağlanır. Tema API'si 1.9.0 ile 1.11.0-alpha07'de aynıdır: 48 renk, 15 yazı stili, 5 şekil.
+Modül Material 3 `1.13.0`'a göre derlenir. Bu bir alt sınırdır: uygulamada daha yeni bir Material 3 varsa Gradle onu seçer, daha eskisi varsa onu 1.13.0'a yükseltir. Tema API'si 48 renk, her birinin vurgulusuyla 15 yazı stili ve 8 şekildir; köprü renklerin hepsini, 15 düz stili ve temel 5 şekli kurar.
 
 ## 3. İki yön {#two-directions}
 
@@ -125,7 +125,7 @@ PantrixTheme {
 | `primaryFixed`, `primaryFixedDim`, `onPrimaryFixed`, `onPrimaryFixedVariant` ve `secondary`, `tertiary` için eşleri | Rolün `container`'ı ve `onContainer`'ı |
 :::
 
-`outlineVariant` Pantrix'in bölücüsünden değil kutunun kenarından gelir. Material 3 1.9.0 çerçeveli düğmeyi, seçilmemiş çipi ve çerçeveli kartı bu renkle çizer. Pantrix'in bölücüsüyle bu kenar yüzeye karşı açıkta da koyuda da 1,24:1'de kalıyor, zor seçiliyordu. Pantrix'in kendi alan ve çip kenarıyla (`border`) açıkta 1,47:1, koyuda 1,62:1'dir; Material'ın temel şemasında aynı kenar 1,57:1 ve 1,82:1'dir. Bedeli: Material'ın bölücüleri (`HorizontalDivider` da bu rengi kullanır) Pantrix'inkilerden bir ton koyu çizilir.
+`outlineVariant` Pantrix'in bölücüsünden değil kutunun kenarından gelir. Material 3 çerçeveli düğmeyi, seçilmemiş çipi ve çerçeveli kartı bu renkle çizer. Pantrix'in bölücüsüyle bu kenar yüzeye karşı açıkta da koyuda da 1,24:1'de kalıyor, zor seçiliyordu. Pantrix'in kendi alan ve çip kenarıyla (`border`) açıkta 1,47:1, koyuda 1,62:1'dir; Material'ın temel şemasında aynı kenar 1,57:1 ve 1,82:1'dir. Bedeli: Material'ın bölücüleri (`HorizontalDivider` da bu rengi kullanır) Pantrix'inkilerden bir ton koyu çizilir.
 
 ### Yazı
 
@@ -145,7 +145,7 @@ Her stil boyca karşılığı olanı alır. Pantrix'in ölçeği: display 36, he
 | `code` | `base`'in code'u | — |
 :::
 
-Material'ın vurgulu stilleri (`…Emphasized`) düz stilleriyle aynıdır. 1.9.0'da vurgulu stilleri ayrıca veren kurucu `internal`'dır; açık kurucu bir uygulamanın ölçeğini böyle kurar.
+Material'ın vurgulu stilleri (`…Emphasized`) düz stilleriyle aynıdır. Bir uygulamanın 15 stil verdiği kurucu ölçeği böyle kurar ve köprü onu kullanır. Material 3 1.13.0'da vurgulu stilleri ayrıca alan genel bir kurucu da vardır; kendi vurgulularını isteyen bir uygulama köprünün verdiği ölçeği `copy` ile değiştirir.
 
 ### Şekiller
 
@@ -237,15 +237,14 @@ fun pantrix_s_screen_takes_the_app_s_colours() = runComposeUiTest {
 
 ### Doğrulananlar
 
-*   Material 3'ün CMP'deki sürümleri Maven Central'ın listesinden okundu: son kararlı sürüm 1.9.0.
-*   1.9.0'ın ve 1.11.0-alpha07'nin `ColorScheme`'i, `Typography`'si, `Shapes`'i ve `MaterialTheme`'i Gradle önbelleğindeki kaynaklardan okundu. Vurgulu yazı stillerini ayrıca veren kurucunun 1.9.0'da `internal` olduğu oradan görüldü.
-*   Köprü Compose Multiplatform 1.12.2 ile derleniyor: Material 3 1.9.0, Compose'un 1.12.2'sine yükseltilerek çözülüyor. Testleri JVM'de, Android'de (Robolectric), iOS simülatöründe, JS'te ve Wasm'da geçti.
-*   **Daha yeni bir Material 3:** köprü 1.9.0'a göre derlenmişken JVM testleri çalışma zamanında 1.11.0-alpha07 ile koşturuldu ve 24 testin hepsi geçti. Yayımlanan köprü, uygulamanın daha yeni Material 3'üyle ikili olarak uyumlu (en azından bu sürümle).
+*   1.13.0'ın `ColorScheme`'i, `Typography`'si ve `Shapes`'i, ve çerçeveli düğmenin, kartın ve çipin kenar rengi Gradle önbelleğindeki kaynaklardan okundu (2026-12-22). Köprü ondan önce 1.9.0'a göre derleniyordu: renkler, düz stiller ve temel şekiller ikisinde aynıdır.
+*   Köprünün testleri Material 3 1.13.0 ve Compose Multiplatform 1.13.0 ile JVM'de, Android'de (Robolectric), iOS simülatöründe, JS'te ve Wasm'da geçti (2026-12-22).
+*   **Daha yeni bir Material 3:** 1.9.0'a göre derlenmiş köprünün JVM testleri çalışma zamanında 1.11.0-alpha07 ile koşturulmuş ve hepsi geçmişti (2026-10-24): derlenmiş köprü uygulamanın daha yeni Material 3'üyle çalıştı.
 *   **Örnek uygulama:** iOS simülatöründe, Android emülatöründe, web'de (Wasm) ve masaüstünde (ekran dışında çizilerek) çalıştırıldı, iki tema açıkta ve koyuda resimlerle karşılaştırıldı. Testleri JVM'de, iOS'ta, JS'te, Wasm'da ve Android emülatöründe geçti. Resimler şekil eşlemesindeki kusuru gösterdi (4. bölümdeki "Şekiller").
 *   detekt'in `NoMaterialImport` kuralı köprüde kapalı, `ui/components`'ta bir Material import'unu yine yakalıyor.
 
 ### Doğrulanmayanlar
 
-*   Köprü 1.11.0-alpha07'den yeni bir Material 3 ile (1.12.0-alpha03, 1.13.0-beta01) çalıştırılmadı; 1.11.0-alpha07 ile de yalnızca JVM'de çalıştırıldı.
+*   Köprü 1.13.0'dan yeni bir Material 3 ile çalıştırılmadı. Örnek uygulamanın resimleri Material 3 1.9.0 ile karşılaştırıldı, 1.13.0 ile yeniden bakılmadı.
 *   Örnek uygulamanın iOS'u Android Studio'nun çalıştırma yapılandırmasından denenmedi: Xcode projesi `xcodebuild` ile derlenip simülatörde açıldı.
 *   Material'ın deneysel API'leri (vurgulu stiller, genişletilmiş şekiller, `MotionScheme`) köprüde yok; onlarla birlikte kullanım denenmedi.

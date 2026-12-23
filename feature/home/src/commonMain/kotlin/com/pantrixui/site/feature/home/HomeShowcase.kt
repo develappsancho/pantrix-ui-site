@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pantrixui.components.chart.bar.PantrixBarChart
 import com.pantrixui.components.chart.cartesian.ChartAxis
+import com.pantrixui.components.chart.cartesian.ChartStacking
 import com.pantrixui.components.chart.cartesian.ChartValue
 import com.pantrixui.components.chart.common.ChartStyle
 import com.pantrixui.components.data.tag.PantrixTag
@@ -224,7 +225,7 @@ private fun WeekCard(modifier: Modifier) {
                 }
             ),
             modifier = Modifier.fillMaxWidth().height(if (SiteTheme.layout == SiteLayout.Desktop) 72.dp else 64.dp),
-            stacked = true,
+            stacking = ChartStacking.Normal,
             xAxis = null,
             // No axis is drawn; its top only sets the best day's bar at the design's height.
             yAxis = ChartAxis(labels = false, line = false, grid = false, min = 0.0, max = WEEK_TOP),

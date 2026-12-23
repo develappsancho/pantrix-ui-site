@@ -70,16 +70,24 @@ fun OrdersScreen(onNewOrder: () -> Unit, onExport: () -> Unit) {
 - **The title's place.** `PageTitlePlacement.Adaptive` writes the title, the subtitle and the actions as a heading in
   the content from Expanded on, by the page's own width; `largeTitle` gives the bar a title that collapses.
   `PageTitlePlacement.Content` keeps the heading in the content at every width, for a page inside a shell that draws
-  its own bar, and `titleStyle` and `subtitleStyle` set the heading's type: a start screen's large title.
-- **Headers.** `header` scrolls with the content: a breadcrumb, a notice. `stickyHeader` stays under the bar: tabs,
-  filters.
+  its own bar, and `titleStyle` and `subtitleStyle` set the heading's type: a start screen's large title. A heading
+  that is more than words, a mark before the name or a status beside it, is the page's own `heading`, drawn in the
+  place of the title and the subtitle; `title` still names the page, and the heading marks its name with
+  `TextRole.Heading`. `colors = PageScaffoldColors(head = …)` grounds what stands still at the top, a heading and
+  tabs over content that scrolls itself, from edge to edge.
+- **Headers.** `overline` stands over a heading in the content, and leads the content under a bar: the way back to
+  where the page was opened, a `PantrixBreadcrumb` (its `BreadcrumbStyle` can mark it with slashes and keep it as low
+  as a line). `header` scrolls with the content under the title: a notice, a line of what the page is for.
+  `stickyHeader` stays under the bar: tabs, filters.
 - **Scroll and width.** The page scrolls. `scroll = PageScroll.None` leaves a table or a map to scroll itself, given
   `contentPadding`; a list's page is `PantrixLazyPageScaffold`, whose content is a `LazyPageScope`: a `LazyListScope`
   with the list's `contentPadding`, which each row says with `Modifier.scrollPadding`, read before the rows, so that a
   row that takes the focus is shown above a bar at the bottom. The page takes its whole width by default
   (`PageWidth.Full`), in a wide window too; `PageWidth.Content` keeps a page that is read to the theme's content width,
   and `PageWidth.Centered` keeps it there in the middle of the page with its heading: a start screen, whose heading's
-  gap and line width come from `PageScaffoldStyle(headingGap, subtitleMaxWidth)`.
+  gap and line width come from `PageScaffoldStyle(headingGap, subtitleMaxWidth)`. A page whose design draws a column of
+  its own width, as a form's, gives it as `PageScaffoldStyle(maxContentWidth = …)`, rather than measuring the page
+  itself.
 - **A scroll bar.** A column of the screen's own that scrolls takes `Modifier.pantrixVerticalScroll(state)` in place of
   `verticalScroll`, and a `LazyColumn` takes `Modifier.pantrixScrollBar(listState)`: Pantrix's bar, drawn over the
   content, which a mouse can drag and which shows under a finger while the content moves.
@@ -212,9 +220,15 @@ fun MailShell() {
   in the column, and parts it with a line in the rail.
 - **The top bar.** `PantrixTopBar(title, navigationIcon, actions, …)`: its title stands at the start, and in the
   middle on iOS. `PantrixBackButton` draws each platform's back icon. A collapsing title takes a
-  `rememberPantrixTopBarState()` and the content's `Modifier.topBarScroll(state)`.
+  `rememberPantrixTopBarState()` and the content's `Modifier.topBarScroll(state)`. A logo or a search in the title's
+  place is the overload whose `title` is a slot: `PantrixTopBar(title = { Logo() }, actions = { … })`.
 - **Tabs** inside a screen are `PantrixTabs`: the row only, with `selectedIndex` and `onSelect`; the screen draws the
-  selected view under it.
+  selected view under it. An underline as wide as the label is `TabsStyle(indicatorWidth = TabIndicatorWidth.Content)`,
+  and the labels' type and weights are `labelRole`, `labelWeight` and `selectedLabelWeight`; labels that start at the
+  row's edge and stand apart are `horizontalPadding = 0.dp`, `edgePadding = 0.dp` and `gap = …`.
+- **A count on a sidebar's row** is `SidebarItem(badge = ItemBadge(…))`, not words in its `detail`. A live state's
+  dot is `PantrixTag(dot = true, pulse = true)` or `PantrixBadge(pulse = true)`; a tag's own mark, a workspace's
+  initials, is `PantrixTag(leading = …)`.
 
 ## The window
 
@@ -292,8 +306,10 @@ fun Inbox(mails: List<Mail>) {
 - **List and detail.** One pane in a `Compact` or `Medium` room, two from `Expanded` on, three from `Large` on where
   an `extra` pane is given. In one pane, back, Escape and the edge swipe of iOS call `back()`; in two, back is the
   app's.
-- **Supporting pane.** Beside the main content from `Expanded` on; in a narrower room `show()` opens it in a sheet, or
-  in the main content's place with `SupportingPanePresentation.Pane`.
+- **Supporting pane.** Beside the main content from `Expanded` on, at its end; in a narrower room `show()` opens it in
+  a sheet, or in the main content's place with `SupportingPanePresentation.Pane`. A list the main content shows, as a
+  chat's conversations, stands at the start beside it from `Medium` on with
+  `SupportingPaneScaffoldStyle(side = SupportingPaneSide.Start, besideFrom = WindowWidthClass.Medium)`.
 - **Each pane is a window.** Inside a pane, `PantrixTheme.window` and `PantrixTheme.layout` answer for the pane.
 - **`resizable = true`** puts a handle between the panes, which a keyboard and a screen reader can move too. Its bar takes colours of its own with `handleColors = PaneHandleColors(…)`, as `PantrixTwoPane`'s does; on a phone its strip may lie over the panes' edges, and a tap there is still the pane's.
 

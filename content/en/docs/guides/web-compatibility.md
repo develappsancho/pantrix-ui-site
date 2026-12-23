@@ -165,7 +165,7 @@ config.plugins.push({
 ## 4. The code {#the-code}
 
 *   **`wasmJsMain` → `webMain`.** In Kotlin 2.4, most code that speaks to the browser (`JsAny`, `JsString`, `toJsString`, `js("...")`, `kotlinx.browser.window`) is shared by the two web targets and moves to `webMain` as it is. The resources too (`index.html`, styles, icons) go to `webMain/resources`.
-*   **Something only Wasm has** becomes an `expect`/`actual`. For example, the code that gives Compose's resource reader the Wasm memory (`kotlin.wasm.unsafe.wasmMemory`): its real form in `wasmJsMain`, an empty `actual` in `jsMain`.
+*   **Something the two targets do apart** becomes an `expect`/`actual`: the `expect` in `webMain`, an `actual` each in `wasmJsMain` and `jsMain`. For example, the bytes of a file the browser read: Kotlin/Wasm's bytes live in its own memory and are copied there one by one, while in Kotlin/JS a byte array is the browser's `Int8Array` and is taken as it is (`bytesOf` in the library's `files/PantrixFile.web.kt`).
 *   **`fetch`:** JavaScript's declaration of `window.fetch` has no default for its second parameter: `window.fetch(url, RequestInit())`.
 *   **`JsException` is an alias of `Throwable` in JavaScript.** `catch (e: JsException)` catches the coroutine's cancellation too in JS; the cancellation is sent up first:
 
@@ -295,7 +295,7 @@ map $uri $site_cache {
 | The klibs' source paths | Kotlin writes into each module's klib the full path its source files have on the machine that builds it; they reach the Wasm (`/Users/…/src/commonMain/…`): a user name and folders in a public file. The library's klibs write the paths relative to the repository's root from 0.1.1 on | In each of the app's modules that builds for the web, `tasks.withType<Kotlin2JsCompile>().configureEach { compilerOptions.freeCompilerArgs.add("-Xklib-relative-path-base=${rootDir.absolutePath}") }`; `/Users/` is searched for in the Wasm with `strings` (section 8) |
 | WebKit 27.2's Wasm compiler | The app draws its first frame, then stops on a `NullPointerException` in `SkiaParagraph.getBoundingBox`; the page stays blank, and the loader does not go over to JS | WebKit is given the JS build (5.2). Any text with a link (`LinkAnnotation`, `PantrixLink`) can set it off; the JS build has none of it |
 | The page's language | Where the language changes inside the app, the page's `<html lang>` stays the one it was opened in: a screen reader reads Turkish words with English sounds, and the browser offers to translate from the wrong language | With the library: the outermost `PantrixTheme` writes its `locale`'s language and follows it. Without it: `document.documentElement.setAttribute("lang", tag)` as the language changes |
-| The screen reader's copy | Compose 1.12.2 writes the semantics tree into a hidden copy in the DOM (`#cmp_a11y_root`, whose root is `aria-live="polite"`), but from one layer: when a menu, a sheet or a dialog opens the copy turns into its nodes, and when the layer closes it stays so. A snackbar shown after that, and every change of the page, never reaches a screen reader | Compose 1.13.0 keeps every layer; the library upgrades once it is stable. Until then a browser test reads the copy before any layer opens; where none has, a snackbar's message stands in the copy as text and is said |
+| The screen reader's copy | Compose writes the semantics tree into a hidden copy in the DOM (`#cmp_a11y_root`, whose root is `aria-live="polite"`), but from the window's newest layer: when a menu, a sheet or a dialog opens the copy turns into its nodes. In Compose Multiplatform 1.12.2 it stayed so when the layer closed: a snackbar shown after that, and every change of the page, never reached a screen reader | Move to Compose Multiplatform 1.13.0: once the layer closes the page's copy comes back (the library has been on 1.13.0 since 0.3.0). A browser test looks for the page's elements in the copy after a layer; those off the screen are in the copy but have no size |
 | A shortcut pressed in a field | While a text field has the focus, Cmd+F, Ctrl+H or F3 that the app answers opens the browser's find bar, its history or its next match as well: Compose handles a key in a field after the browser, and keeps only Tab | With the library: `onShortcut` keeps its own shortcut, and the keys answered otherwise are given to `Modifier.keepFromBrowser(shortcuts)` ([keyboard shortcuts guide](/docs/guides/keyboard-shortcuts), 3.4). Without it: `preventDefault()` for those keys in the window's `keydown`, in the capturing phase, while the focus is in the field |
 | `adb screencap` | On an emulator with more than one screen (a foldable), it warns and takes the first | The screen is chosen with `-d <screen>` |
 :::
@@ -316,6 +316,7 @@ What was seen (2026-10-31, Pantrix UI's site, on the local stack: the emulator r
 | iOS simulator, iOS 27.2 (2026-11-02) | Safari 27.2 | The Wasm build stopped after its first frame on a `NullPointerException` in `SkiaParagraph.getBoundingBox`, and the page stayed blank; the JS build, forced, drew. This repository's demo stayed blank too. With the loader giving WebKit the JS build, both drew |
 | Both ways, in report-only mode | Chrome | No violation of the content security policy |
 | The library's klibs, with relative paths (2026-11-02) | All | No absolute path is left in `foundation`'s Wasm, JS and iOS klibs, whose sources are written `ui/foundation/src/…`; 0.1.0's Wasm klib held 45 absolute paths |
+| The screen reader's copy, with Compose Multiplatform 1.13.0 (2026-12-03, the site's browser test) | Chrome | Going from the menu to the Installation page at a phone's size left nothing of the menu in the copy; the page's elements were the same as those written when the page was opened afresh |
 :::
 
 What was not seen:
@@ -335,7 +336,6 @@ Pantrix UI's site (the `pantrix-ui-site` repository):
 | `build-logic/.../KmpLibraryConventionPlugin.kt` | The `js` target in every module, its browser tests off |
 | `app/webApp/src/webMain/resources/site.js` | The loader |
 | `app/webApp/src/webMain/resources/index.html` | The `app` mark and the script that calls the loader |
-| `app/webApp/src/{webMain,wasmJsMain,jsMain}/kotlin/.../WasmMemory*.kt` | Code only Wasm has, as `expect`/`actual` |
 | `deploy/check.sh` | The live check of the loader, the two builds and the Wasm files |
 | `app/webApp/webpack.config.d/stripFilePaths.js` | The webpack plugin that takes the building machine's path out of the scripts |
 :::

@@ -51,7 +51,7 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header X-Frame-Options SAMEORIGIN always;
-    # Over HTTPS alone, for a while: empty over plain HTTP, and an empty header is not sent.
+    # Over HTTPS alone, for a week: empty over plain HTTP, and an empty header is not sent.
     add_header Strict-Transport-Security "${SITE_HSTS}" always;
     # What a page may load and run, reported and not yet enforced. Its scripts: the site's own, its WebAssembly, and
     # the one script written into every page, by its hash, which check.sh holds to the pages'. Its styles: the site's
@@ -68,6 +68,11 @@ server {
         try_files $uri $uri/index.html =404;
     }
     error_page 404 /404.html;
+
+    # A page that has moved, in both languages: the adaptive rules, which are one of the library's guides since 1.0.0.
+    location ~ ^(/tr)?/docs/adaptive-rules/?$ {
+        return 301 ${SITE_URL}$1/docs/guides/adaptive-rules;
+    }
 
     # The documents for coding assistants in Markdown, the skill and the API's references, are text a browser shows:
     # nginx knows no type for .md, and would send them as a file to save.

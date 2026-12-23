@@ -165,7 +165,7 @@ config.plugins.push({
 ## 4. Kod {#the-code}
 
 *   **`wasmJsMain` → `webMain`.** Kotlin 2.4'te tarayıcıyla konuşan kodun çoğu (`JsAny`, `JsString`, `toJsString`, `js("...")`, `kotlinx.browser.window`) iki web hedefinde ortaktır ve `webMain`'e olduğu gibi taşınır. Kaynaklar da (`index.html`, stiller, simgeler) `webMain/resources`'a.
-*   **Yalnızca Wasm'da olan** bir şey `expect`/`actual` olur. Örneğin Compose'un kaynak okuyucusuna Wasm belleğini veren kod (`kotlin.wasm.unsafe.wasmMemory`): `wasmJsMain`'de asıl hâli, `jsMain`'de boş bir `actual`.
+*   **İki hedefte ayrı olan** bir şey `expect`/`actual` olur: `webMain`'de `expect`, `wasmJsMain`'de ve `jsMain`'de birer `actual`. Örneğin tarayıcının okuduğu bir dosyanın baytları: Kotlin/Wasm'ın baytları kendi belleğindedir ve tek tek oraya kopyalanır, Kotlin/JS'te bir bayt dizisi tarayıcının `Int8Array`'idir ve olduğu gibi alınır (kütüphanede `files/PantrixFile.web.kt`'deki `bytesOf`).
 *   **`fetch`:** JavaScript'in `window.fetch` bildiriminde ikinci parametrenin varsayılanı yoktur: `window.fetch(url, RequestInit())`.
 *   **`JsException`, JavaScript'te `Throwable`'ın takma adıdır.** `catch (e: JsException)` JS'te coroutine'in iptalini de yakalar; iptal önce yukarı gönderilir:
 
@@ -295,7 +295,7 @@ map $uri $site_cache {
 | Klib'lerin kaynak yolları | Kotlin her modülün klib'ine kaynak dosyalarının derleyen makinedeki tam yolunu yazar; Wasm'a girerler (`/Users/…/src/commonMain/…`): herkese açık bir dosyada kullanıcı adı ve klasörler. Kütüphanenin klib'leri 0.1.1'den beri yolları deponun köküne göre yazar | Uygulamanın web için derlenen her modülünde `tasks.withType<Kotlin2JsCompile>().configureEach { compilerOptions.freeCompilerArgs.add("-Xklib-relative-path-base=${rootDir.absolutePath}") }`; Wasm'da `strings` ile `/Users/` aranır (8. bölüm) |
 | WebKit 27.2'nin Wasm derleyicisi | Uygulama ilk karesini çizer, sonra `SkiaParagraph.getBoundingBox`'ta `NullPointerException` ile durur; sayfa boş kalır, yükleyici JS'e geçmez | WebKit'e JS sürümü verilir (5.2). Bağlantılı her metin (`LinkAnnotation`, `PantrixLink`) tetikleyebilir; JS sürümünde yoktur |
 | Sayfanın dili | Uygulama içinde dil değiştirilince sayfanın `<html lang>`'ı açıldığı dilde kalır: ekran okuyucu Türkçe metni İngilizce telaffuzla okur, tarayıcı yanlış dilden çeviri önerir | Kütüphaneyle: en dıştaki `PantrixTheme` `locale`'inin dilini yazar ve izler. Kütüphanesiz: dil değiştikçe `document.documentElement.setAttribute("lang", etiket)` |
-| Ekran okuyucunun kopyası | Compose 1.12.2 anlam ağacını gizli bir DOM kopyasına yazar (`#cmp_a11y_root`, kökü `aria-live="polite"`), ama tek bir katmandan: bir menü, sheet ya da diyalog açılınca kopya onun öğeleriyle değişir, katman kapanınca o hâlde kalır. Sonra gösterilen bir snackbar'ın iletisi de sayfanın değişiklikleri de ekran okuyucuya gitmez | Compose 1.13.0 her katmanı tutar; kütüphane o kararlı olunca yükselir. O zamana kadar bir tarayıcı testi kopyaya bir katman açılmadan önce bakar; katman açılmamışsa snackbar'ın iletisi kopyada metin olarak durur ve söylenir |
+| Ekran okuyucunun kopyası | Compose anlam ağacını gizli bir DOM kopyasına yazar (`#cmp_a11y_root`, kökü `aria-live="polite"`), ama pencerenin en yeni katmanından: bir menü, sheet ya da diyalog açılınca kopya onun öğeleriyle değişir. Compose Multiplatform 1.12.2'de katman kapanınca kopya o hâlde kalıyordu: sonra gösterilen bir snackbar'ın iletisi de sayfanın değişiklikleri de ekran okuyucuya gitmiyordu | Compose Multiplatform 1.13.0'a geçilir: katman kapanınca sayfanın kopyası geri gelir (kütüphane 0.3.0'dan beri 1.13.0'dadır). Bir tarayıcı testi katmandan sonra kopyada sayfanın öğelerini arar; ekranın dışındakiler kopyadadır ama boyları yoktur |
 | Alanda basılan kısayol | Bir metin alanı odaktayken uygulamanın karşıladığı Cmd+F, Ctrl+H ya da F3 tarayıcının bul çubuğunu, geçmişini ya da sonraki eşleşmesini de açar: Compose alandaki tuşu tarayıcıdan sonra işler ve yalnızca Tab'ı tutar | Kütüphaneyle: `onShortcut` kendi kısayolunu tutar, kendi karşılanan tuşlar `Modifier.keepFromBrowser(shortcuts)`'a verilir ([klavye kısayolları rehberi](/docs/guides/keyboard-shortcuts), 3.4). Kütüphanesiz: odak alandayken pencerenin `keydown`'unda, yakalama aşamasında, o tuşlar için `preventDefault()` |
 | `adb screencap` | Birden çok ekranı olan bir emülatörde (katlanabilir) uyarı verir ve ilk ekranı alır | `-d <ekran>` ile ekran seçilir |
 :::
@@ -316,6 +316,7 @@ Görülenler (2026-10-31, Pantrix UI'ın sitesi, yerel yığında: emülatör on
 | iOS simülatörü, iOS 27.2 (2026-11-02) | Safari 27.2 | Wasm sürümü ilk kareden sonra `SkiaParagraph.getBoundingBox`'ta `NullPointerException` ile durdu, sayfa boş kaldı; zorla açılan JS sürümü çizdi. Bu deponun demosu da boş kaldı. Yükleyici WebKit'e JS sürümünü verince ikisi de çizdi |
 | İki yol da, rapor modunda | Chrome | İçerik güvenliği politikasına hiçbir ihlal yok |
 | Kütüphanenin klib'leri, göreli yollarla (2026-11-02) | Hepsi | `foundation`'ın Wasm, JS ve iOS klib'lerinde mutlak yol kalmadı, kaynaklar `ui/foundation/src/…` diye yazılı; 0.1.0'ın Wasm klib'inde 45 mutlak yol vardı |
+| Ekran okuyucunun kopyası, Compose Multiplatform 1.13.0 ile (2026-12-03, sitenin tarayıcı testi) | Chrome | Telefon boyunda menüden Kurulum sayfasına gidilince kopyada menüden hiçbir şey kalmadı; sayfanın öğeleri, sayfa yeniden açılınca yazılanlarla aynıydı |
 :::
 
 Görülmeyenler:
@@ -335,7 +336,6 @@ Pantrix UI'ın sitesi (`pantrix-ui-site` deposu):
 | `build-logic/.../KmpLibraryConventionPlugin.kt` | Her modülde `js` hedefi, tarayıcı testleri kapalı |
 | `app/webApp/src/webMain/resources/site.js` | Yükleyici |
 | `app/webApp/src/webMain/resources/index.html` | `app` işareti ve yükleyiciyi çağıran betik |
-| `app/webApp/src/{webMain,wasmJsMain,jsMain}/kotlin/.../WasmMemory*.kt` | Yalnızca Wasm'da olan kod, `expect`/`actual` |
 | `deploy/check.sh` | Yükleyicinin, iki sürümün ve Wasm dosyalarının canlıdaki denetimi |
 | `app/webApp/webpack.config.d/stripFilePaths.js` | Paketlerden derleyen makinenin yolunu çıkaran webpack eklentisi |
 :::

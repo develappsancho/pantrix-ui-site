@@ -6,11 +6,12 @@ depends on it, and the library itself has no Material.
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.pantrixui:material3:0.3.0")
+    implementation("com.pantrixui:material3:1.0.0")
 }
 ```
 
-It is built against Material 3 1.9.0, the latest stable one: an app with a newer Material 3 keeps its own.
+It is built against Material 3 1.13.0: an app with a newer Material 3 keeps its own, and one with an older is raised to
+it.
 
 ## Pantrix's components in a Material app
 

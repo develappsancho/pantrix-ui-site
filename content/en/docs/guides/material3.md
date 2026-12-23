@@ -3,7 +3,7 @@ title: The Material 3 bridge
 description: How an app that uses Material 3 can move to Pantrix, or use the two together: the two themes speaking the same colours, type and shapes. The problem is not Pantrix's own.
 ---
 
-The library itself stays free of Material: the bridge is the one module that uses Material, and no library module depends on it. Everything said here about Material 3 was read in the sources of Material 3 1.9.0 and 1.11.0-alpha07, or seen in a test that runs in this repository (section 11).
+The library itself stays free of Material: the bridge is the one module that uses Material, and no library module depends on it. Everything said here about Material 3 was read in the sources of Material 3 1.13.0, or seen in a test that runs in this repository (section 11).
 
 ## 1. The problem {#problem}
 
@@ -18,11 +18,11 @@ The library itself stays free of Material: the bridge is the one module that use
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.pantrixui:material3:0.3.0")
+    implementation("com.pantrixui:material3:1.0.0")
 }
 ```
 
-The module is compiled against Material 3's latest stable version, `1.9.0`. This is a lower bound: if the app has a newer Material 3, Gradle picks it and the bridge works with it. After 1.9.0, Material 3's versions for CMP came out only as alphas and betas; the bridge depends on the stable one so as not to force an alpha on its user. The theme API is the same in 1.9.0 and 1.11.0-alpha07: 48 colours, 15 text styles, 5 shapes.
+The module is compiled against Material 3 `1.13.0`. This is a lower bound: if the app has a newer Material 3, Gradle picks it, and an older one is raised to 1.13.0. The theme API is 48 colours, 15 text styles each with its emphasized one, and 8 shapes; the bridge sets all the colours, the 15 plain styles and the 5 basic shapes.
 
 ## 3. Two directions {#two-directions}
 
@@ -125,7 +125,7 @@ Two of the mappings were chosen on purpose:
 | `primaryFixed`, `primaryFixedDim`, `onPrimaryFixed`, `onPrimaryFixedVariant`, and their partners for `secondary` and `tertiary` | The role's `container` and `onContainer` |
 :::
 
-`outlineVariant` comes from the box's edge, not from Pantrix's divider. Material 3 1.9.0 draws the outlined button, the unselected chip and the outlined card in this colour. With Pantrix's divider this edge stayed at 1.24:1 against the surface in both light and dark, and was hard to make out. With Pantrix's own field and chip edge (`border`) it is 1.47:1 in light and 1.62:1 in dark; in Material's baseline scheme the same edge is 1.57:1 and 1.82:1. The price: Material's dividers (`HorizontalDivider` uses this colour too) are drawn a shade darker than Pantrix's.
+`outlineVariant` comes from the box's edge, not from Pantrix's divider. Material 3 draws the outlined button, the unselected chip and the outlined card in this colour. With Pantrix's divider this edge stayed at 1.24:1 against the surface in both light and dark, and was hard to make out. With Pantrix's own field and chip edge (`border`) it is 1.47:1 in light and 1.62:1 in dark; in Material's baseline scheme the same edge is 1.57:1 and 1.82:1. The price: Material's dividers (`HorizontalDivider` uses this colour too) are drawn a shade darker than Pantrix's.
 
 ### Type
 
@@ -145,7 +145,7 @@ Each style takes its counterpart by size. Pantrix's scale: display 36, headline 
 | `code` | The code of `base` | — |
 :::
 
-Material's emphasized styles (`…Emphasized`) are the same as their plain styles. In 1.9.0 the constructor that gives the emphasized styles separately is `internal`; the public constructor sets up an app's scale this way.
+Material's emphasized styles (`…Emphasized`) are the same as their plain styles. The constructor an app gives 15 styles to sets up its scale this way, and the bridge uses it. Material 3 1.13.0 also has a public constructor that takes the emphasized styles separately; an app that wants its own changes the scale the bridge gives with `copy`.
 
 ### Shapes
 
@@ -237,15 +237,14 @@ fun pantrix_s_screen_takes_the_app_s_colours() = runComposeUiTest {
 
 ### Verified
 
-*   Material 3's versions for CMP were read from Maven Central's list: the latest stable version is 1.9.0.
-*   The `ColorScheme`, `Typography`, `Shapes` and `MaterialTheme` of 1.9.0 and of 1.11.0-alpha07 were read in the sources in the Gradle cache. That the constructor that gives the emphasized text styles separately is `internal` in 1.9.0 was seen there.
-*   The bridge compiles with Compose Multiplatform 1.12.2: Material 3 1.9.0 resolves raised to Compose's 1.12.2. Its tests passed on the JVM, on Android (Robolectric), in the iOS simulator, on JS and on Wasm.
-*   **A newer Material 3:** with the bridge compiled against 1.9.0, the JVM tests were run with 1.11.0-alpha07 at run time, and all 24 tests passed. The published bridge is binary-compatible with the app's newer Material 3 (at least with this version).
+*   The `ColorScheme`, `Typography` and `Shapes` of 1.13.0, and the edge colour of the outlined button, card and chip, were read in the sources in the Gradle cache (2026-12-22). Before that the bridge was compiled against 1.9.0: the colours, the plain styles and the basic shapes are the same in both.
+*   The bridge's tests passed with Material 3 1.13.0 and Compose Multiplatform 1.13.0 on the JVM, on Android (Robolectric), in the iOS simulator, on JS and on Wasm (2026-12-22).
+*   **A newer Material 3:** the JVM tests of the bridge compiled against 1.9.0 were run with 1.11.0-alpha07 at run time, and all of them passed (2026-10-24): the compiled bridge worked with the app's newer Material 3.
 *   **The sample app:** it was run in the iOS simulator, in the Android emulator, on the web (Wasm) and on the desktop (drawn off screen), and the two themes were compared in pictures, in light and in dark. Its tests passed on the JVM, on iOS, on JS, on Wasm and in the Android emulator. The pictures showed the flaw in the shape mapping ("Shapes" in section 4).
 *   detekt's `NoMaterialImport` rule is off in the bridge, and still catches a Material import in `ui/components`.
 
 ### Not verified
 
-*   The bridge was not run with a Material 3 newer than 1.11.0-alpha07 (1.12.0-alpha03, 1.13.0-beta01); with 1.11.0-alpha07, too, it was run only on the JVM.
+*   The bridge was not run with a Material 3 newer than 1.13.0. The sample app's pictures were compared with Material 3 1.9.0, and were not looked at again with 1.13.0.
 *   The sample app's iOS was not tried from Android Studio's run configuration: the Xcode project was built with `xcodebuild` and opened in the simulator.
 *   Material's experimental APIs (emphasized styles, increased shapes, `MotionScheme`) are not in the bridge; using them together was not tried.

@@ -16,6 +16,7 @@ A composable reads the nearest theme's values from `PantrixTheme`:
 | `PantrixTheme.colors` | The colour roles: `primary.color`, `surface`, `textSecondary`, `divider`… |
 | `PantrixTheme.typography` | The type scale: `title`, `body`, `caption`… |
 | `PantrixTheme.spacing` | The gaps and paddings: `none` 0, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32dp, scaled by the density |
+| `PantrixTheme.iconSizes` | The icon sizes: `xs` 12, `sm` 14, `md` 16, `lg` 20, `xl` 24dp, which the density does not scale. A style asks for a step with an `IconSizeRole` (`IconStyle(size = IconSizeRole.Large)`) or for a size off the scale with `IconSizeSpec.Fixed`, and every component's icons follow a theme given another scale |
 | `PantrixTheme.shapes` | The corners: `xs` 2, `sm` 4, `md` 8, `lg` 12, `xl` 16dp, and `none` and `full` |
 | `PantrixTheme.elevation` | The shadows: `none` 0, `sm` 1, `md` 2, `lg` 4, `xl` 8dp |
 | `PantrixTheme.motion` | The durations, `fast` 100, `normal` 200 and `slow` 350ms, and the easings |
@@ -171,10 +172,12 @@ own `style` parameter. A style names only the fields it changes.
 ```kotlin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import com.pantrixui.components.elements.button.ButtonSizeStyle
 import com.pantrixui.components.elements.button.ButtonStyle
 import com.pantrixui.components.elements.icon.IconStyle
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.foundation.token.iconsize.IconSizeRole
 import com.pantrixui.foundation.token.shape.ShapeRole
 import com.pantrixui.foundation.token.style.pantrixStyles
 
@@ -183,10 +186,10 @@ fun StyledApp(content: @Composable () -> Unit) {
     val styles = remember {
         pantrixStyles(
             ButtonStyle.override(
-                all = ButtonStyle(shape = ShapeRole.Small),
+                all = ButtonStyle(shape = ShapeRole.Small, medium = ButtonSizeStyle(labelWeight = FontWeight.Bold)),
                 ios = ButtonStyle(shape = ShapeRole.Large)
             ),
-            IconStyle.override(all = IconStyle(size = 28.dp))
+            IconStyle.override(all = IconStyle(size = IconSizeRole.ExtraLarge))
         )
     }
     PantrixTheme(styles = styles, content = content)
@@ -197,6 +200,10 @@ fun StyledApp(content: @Composable () -> Unit) {
 - `ProvidePantrixStyles(styles) { … }` gives styles to one section alone.
 - A shape in a style is a step of the brand's scale, `ShapeRole` (`ExtraSmall`, `Small`, `Medium`, `Large`, `Full`),
   or `ShapeSpec.Fixed(shape)` off the scale.
+- A style's words take a step of the type scale, a `TypeRole`, and a weight where it has them: `ButtonSizeStyle`'s
+  `labelRole` and `labelWeight`, `TagSizeStyle`'s `textRole` and `textWeight`, `EmptyStateStyle`'s `titleRole`,
+  `titleWeight`, `descriptionRole` and `descriptionWeight`, `AvatarStyle`'s `initialsWeight`. A brand whose buttons or
+  tags are bold sets it once in its theme, not on each call.
 - An app's own component takes part in the same order with a `PantrixStyle` and its `PantrixStyleKey`: the page
   `component-styles` has one.
 

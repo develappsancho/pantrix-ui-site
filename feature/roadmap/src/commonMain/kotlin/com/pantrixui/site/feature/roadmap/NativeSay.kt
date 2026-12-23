@@ -75,7 +75,7 @@ internal object NativeSay {
                 "The same library written again in Swift, as SwiftUI views.",
                 "Swift'te, SwiftUI görünümleri olarak yeniden yazılan aynı kütüphane."
             ),
-            availability = Availability.Later,
+            availability = Availability.Building,
             targets = listOf(Words("iOS", "iOS")),
             file = "Checkout.swift · Swift",
             code = { label -> swift(label) }
@@ -203,6 +203,5 @@ internal enum class Availability(
         Words("Available · ${LibraryFacts.RELEASE}", "Kullanılabilir · ${LibraryFacts.RELEASE}"),
         Words("Today", "Bugün")
     ),
-    Building(Words("Being built", "Yapılıyor"), Words("A sketch", "Bir taslak")),
-    Later(Words("Later", "Sonra"), Words("A sketch", "Bir taslak"))
+    Building(Words("Being built", "Yapılıyor"), Words("A sketch", "Bir taslak"))
 }

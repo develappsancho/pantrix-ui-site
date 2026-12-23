@@ -3,7 +3,7 @@ title: Testing a screen
 description: Why the test of a screen written in Compose Multiplatform changes from machine to machine, how a component is found by its automation tag, what is put in place of the platform's services, and how the same tags reach device automation (Maestro). The problem is not Pantrix's own: it is seen the same way in every Compose Multiplatform project that uses automation tags, a theme, the clipboard, a file picker or the clock.
 ---
 
-Everything said about Compose was read in the sources of Compose Multiplatform 1.12.2 and of compose ui-test 1.12.2, or seen in a test that runs in this repository; what is said about Maestro was seen with Maestro 2.10.0 on Android emulators (an API 34 tablet, a Pixel 7 Pro on API 33, a Pixel 9 Pro Fold on API 35), in the iPhone 18 Pro Max simulator (iOS 27.0) and in Maestro's Chromium. Which was seen where is written in sections 7 and 8.
+Everything said about Compose was read in the sources of Compose Multiplatform 1.12.2 and of compose ui-test 1.12.2, or seen in a test that runs in this repository, and what 1.13.0 changed (3.1, 3.6, 3.8, 3.9) in 1.13.0; what is said about Maestro was seen with Maestro 2.10.0 on Android emulators (an API 34 tablet, a Pixel 7 Pro on API 33, a Pixel 9 Pro Fold on API 35), in the iPhone 18 Pro Max simulator (iOS 27.0) and in Maestro's Chromium. Which was seen where is written in sections 7 and 8.
 
 ## 1. The problem {#problem}
 
@@ -53,7 +53,7 @@ The test module `ui/testing` is published as `com.pantrixui:testing`; its packag
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("com.pantrixui:testing:1.0.0")
             implementation(kotlin("test"))
         }
     }
@@ -62,9 +62,9 @@ kotlin {
 
 *   **Only to the test source sets.** The module's Android side declares `androidx.activity.ComponentActivity` in its own manifest; if it goes into an app's own build, it carries this activity too.
 *   **Android's host tests.** With the Android plugin for Kotlin Multiplatform, `withHostTest {}` puts the host tests on the common tree of source sets: every `commonTest` test is compiled and run there a second time, under plain JUnit with no Android beneath it, and each UI test among them fails (Pantrix's own died on a null `Build.FINGERPRINT`). A tree of their own keeps them apart: `withHostTestBuilder { sourceSetTreeName = "androidScreenshot" }.configure { isIncludeAndroidResources = true }`, the name being any but `test`. The module is then added to `androidHostTest` too. Once it is depended on, the activity merges into the test's manifest, and the test's own `AndroidManifest.xml` is not needed (`TestingOnAndroidTest` is therefore without a manifest).
-*   **Android 17 under Robolectric.** Pantrix's own host tests run on API 34 (`@Config(sdk = [34])`). An app whose host tests run on API 37 needs two things more, seen in an app's tests and not in this repository's: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), since the 3.5.0 that Compose Multiplatform 1.12.2's ui-test brings asks Android 17 for an `InputManager.getInstance()` it no longer has; and on JDK 21, `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")` on the host test task, which Robolectric 4.17's Android 17 needs.
+*   **Android 17 under Robolectric.** Pantrix's own host tests run on API 34 (`@Config(sdk = [34])`). With Compose Multiplatform 1.13.0 and Robolectric 4.18.1, host tests that run on API 37 need nothing more: 1.13.0's ui-test brings Espresso 3.7.0 itself. 1.12.2 needed two things more, seen in an app's tests: Espresso 3.7.0 (`androidx.test.espresso:espresso-core:3.7.0`), since the 3.5.0 that 1.12.2's ui-test brings asks Android 17 for an `InputManager.getInstance()` it no longer has; and on JDK 21, `jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")` on the host test task, which Robolectric 4.17's Android 17 needs. An app that moves to both drops these two lines.
 *   **An experimental API.** `ComposeUiTest` and `runComposeUiTest` are `@ExperimentalTestApi` in compose ui-test. The helpers that take it (`onEachPlatform`, `assertNoFindings`) are too; the finding helpers are not.
-*   **The test's runner is v2's.** `runComposeUiTest` is imported from `androidx.compose.ui.test.v2`: Compose Multiplatform 1.12.2 marks the one in `androidx.compose.ui.test` deprecated, and v2 runs the screen's coroutines on a `StandardTestDispatcher`. Pantrix's helpers take the `ComposeUiTest` of either; Pantrix's own tests use v2.
+*   **The test's runner is v2's.** `runComposeUiTest` is imported from `androidx.compose.ui.test.v2`: since Compose Multiplatform 1.12.2 it has marked the one in `androidx.compose.ui.test` deprecated, and v2 runs the screen's coroutines on a `StandardTestDispatcher`. Pantrix's helpers take the `ComposeUiTest` of either; Pantrix's own tests use v2.
 *   **Skiko on the desktop.** `runComposeUiTest` really draws on the desktop and needs Skiko's binary. Since Compose Multiplatform 1.13, `ui` brings the binaries of every operating system itself (`skiko-awt-runtime-all`): `jvmTest` needs no line of its own. `compose.desktop.currentOs`, deprecated in 1.13, is no longer added.
 
 ### 3.2. Finding a component
@@ -198,20 +198,20 @@ There is no helper in the module for screenshot tests, and the module is not bou
 ```kotlin
 // The shared module's build.gradle.kts.
 plugins {
-    id("io.github.takahirom.roborazzi") version "1.77.0"
+    id("io.github.takahirom.roborazzi") version "1.82.0"
 }
 
 kotlin {
     sourceSets {
-        jvmTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-desktop:1.77.0") }
-        iosTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-ios:1.77.0") }
+        jvmTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-desktop:1.82.0") }
+        iosTest.dependencies { implementation("io.github.takahirom.roborazzi:roborazzi-compose-ios:1.82.0") }
         // On a tree of its own (3.1), nothing of commonTest comes with it.
         getByName("androidHostTest").dependencies {
-            implementation("io.github.takahirom.roborazzi:roborazzi:1.77.0")
-            implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.77.0")
-            implementation("org.robolectric:robolectric:4.17")
-            implementation("org.jetbrains.compose.ui:ui-test:1.12.2")
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
+            implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+            implementation("org.robolectric:robolectric:4.18.1")
+            implementation("org.jetbrains.compose.ui:ui-test:1.13.0")
+            implementation("com.pantrixui:testing:1.0.0")
         }
     }
 }
@@ -408,10 +408,10 @@ save.getBoundingClientRect();    // where it stands on the page, to press its mi
 save.click();                    // runs the node's press, with no pointer
 ```
 
-*   **The copy.** Compose 1.12.2 writes the semantics tree into hidden elements under `#cmp_a11y_root`: an element's `id` is the Pantrix tag, so a selector quotes it (`[id="SegmentButton_sort.Segment_newest"]`, for the dot); its name is `aria-label`, its words its text, its role `role`.
+*   **The copy.** Compose writes the semantics tree into hidden elements under `#cmp_a11y_root`: an element's `id` is the Pantrix tag, so a selector quotes it (`[id="SegmentButton_sort.Segment_newest"]`, for the dot); its name is `aria-label`, its words its text, its role `role`.
 *   **Where and how it is pressed.** An element on the screen stands at its node's place and size (`position: fixed`); one off the screen has no size. A press at its middle with the browser's own mouse event (DevTools' `Input.dispatchMouseEvent`) reaches Compose as a real press, seen in an app's tests. `click()` on the element runs the node's own press, with no pointer.
 *   **When.** The copy is written 100 ms after the screen settles, and a second late at the most while it keeps changing: the test waits for the element before it reads it.
-*   **After a layer.** In Compose 1.12.2 the copy follows the last layer opened: after a menu, a sheet or a dialog closes, it stays as that layer was until the page is loaded again ([the web compatibility guide](/docs/guides/web-compatibility), section 7). A test reads the page before it opens a layer, or loads the page again.
+*   **After a layer.** The window's newest layer writes the copy: when a menu, a sheet or a dialog opens, the copy turns into its elements. Since Compose Multiplatform 1.13.0 the page's own comes back once the layer has closed; in 1.12.2 the copy stayed as the layer left it until the page was loaded again ([the web compatibility guide](/docs/guides/web-compatibility), section 7). An element off the screen is in the copy but has no size: a test that checks the page is back asks whether the element is in the copy, and does not wait for it to show.
 
 ## 4. Without Pantrix {#without}
 
@@ -469,7 +469,7 @@ It is not needed on iOS: Compose gives `testTag` as `accessibilityIdentifier`.
 *   **Pixel and colour helpers.** They stay in Pantrix's own tests.
 *   **Fixing the window and the clock by itself.** If `window` is not given, the screen is in the window the test draws (1024×768 on the desktop, 320dp wide in Robolectric); if `clock` is not given, it is the device's clock.
 *   **Device automation on the web.** Maestro 2.10's Chromium cannot see Compose's semantics tree (section 8); a tool that runs JavaScript in the page reaches the tags (3.9), and the module gives no helper for it.
-*   **A text field's menu on Android.** On Android, when the field is right-clicked with a mouse or while the selection toolbar opens, Compose asks only its own clipboard (`AndroidClipboard`) whether there is something to paste. A test that right-clicks a text field with the test's clipboard fails with `IllegalArgumentException` (seen in Robolectric); focusing, typing and copying do not ask. The toolbar could not be opened in Robolectric: selection by touch fails in the magnifier, whatever the clipboard (an open item).
+*   **A text field's menu on Android.** On Android, when the field is right-clicked with a mouse or while the selection toolbar opens, Compose asks only its own clipboard (`AndroidClipboard`) whether there is something to paste. A test that right-clicks a text field with the test's clipboard fails with `IllegalArgumentException` (seen in Robolectric); focusing, typing and copying do not ask. A test that opens the menu gives Compose's own clipboard back: `LocalClipboard.current` is read outside the theme and given inside it with `CompositionLocalProvider(LocalClipboard provides …)`; that test writes to the device's clipboard. The toolbar could not be opened in Robolectric: selection by touch fails in the magnifier, whatever the clipboard (an open item).
 *   **Knowing a component's inside.** The module knows components by their names; the names of a component's parts (`Segment`, `Day_2026_10_24`) are in that component's KDoc.
 
 ## 6. Testing {#testing}
@@ -548,15 +548,17 @@ Each behaviour was broken once, and the test was seen to turn red (section 8). T
 *   **The manifest merge:** the own manifests of foundation's and the components' Android host tests were deleted; their tests (40 and 193) pass with the module's manifest.
 *   **The demo's three new examples on the web:** "The screen's clock" shows 24 October in Kiritimati and 23 October in Pago Pago; "A screen with sample files" writes the two sample files; "The tag a test looks for" writes the tag looked for and the tag carried the same.
 
-*   **End to end on the web (2026-11-10), in a browser driven with the page's JavaScript:** in the demo's Wasm build, the function of 3.9 found `#cmp_a11y_root` inside the canvas's shadow root; `id`s were Pantrix tags; `click()` on `Button_show_with_close` showed the snackbar, whose element held its message and its close button. After the appearance menu was opened and closed, the copy held the menu's 11 elements and nothing of the page.
+*   **End to end on the web (2026-11-10), in a browser driven with the page's JavaScript:** in the demo's Wasm build, the function of 3.9 found `#cmp_a11y_root` inside the canvas's shadow root; `id`s were Pantrix tags; `click()` on `Button_show_with_close` showed the snackbar, whose element held its message and its close button. In Compose 1.12.2, after the appearance menu was opened and closed, the copy held the menu's 11 elements and nothing of the page.
 *   **The window-size box (2026-11-10, in a scratch desktop test):** in the room of 1024×768, at a density of 1, `wrapContentSize(Alignment.TopStart, unbounded = true).size(1440.dp, 900.dp)` placed the box at (0, 0) and `requiredSize(1440.dp, 900.dp)` at (−208, −66).
+*   **Android 17 under Robolectric (2026-12-03, in a scratch test):** with Compose Multiplatform 1.13.0, Robolectric 4.18.1 and JDK 21, `performClick()` on a box ran its click in a test under `@Config(sdk = [37])`; neither Espresso nor `--add-exports` was needed.
+*   **After a layer (2026-12-03, in the site's browser test):** with Compose Multiplatform 1.13.0, in a phone-sized Chrome, going from the menu to the Installation page left none of the menu's elements in the copy; the page's 124 elements were the same as those written when the page was opened afresh.
 
 ### Not verified
 
 *   Real devices, Maestro Cloud, and a CI machine on Linux or Windows. Two languages on an Android phone: the full run ran in English, the device's language; the flows are written to pass in Turkish too (tags, and the words of both languages), and no full run was made on a Turkish device.
 *   A separate project that takes the module from Maven: its POM, its module metadata and the Android AAR's manifest were generated and read, but not published to the local repository.
 *   Playwright's selectors on the web, and a press by DevTools' mouse event: the copy was read and pressed with the page's own JavaScript (`click()`).
-*   The screenshot setup of 3.6 and the Maestro tasks of 3.7 as written for an app: they restate this repository's setup and were not run in an app's build. The conditions of 3.8 for an app's own resources and for Android 17 under Robolectric (3.1) were seen in an app's tests, not here.
+*   The screenshot setup of 3.6 and the Maestro tasks of 3.7 as written for an app: they restate this repository's setup and were not run in an app's build. The conditions of 3.8 for an app's own resources and what 1.12.2 needed for Android 17 under Robolectric (3.1) were seen in an app's tests, not here.
 *   On Android, a selection toolbar opened with the test's clipboard (section 5): read in Compose's source; it could not be opened in Robolectric, since selection by touch fails in the magnifier, and it was not run on a device.
 
 ## 9. Where it is in this repository {#repository toc="9. In the repository"}

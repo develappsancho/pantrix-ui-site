@@ -47,6 +47,51 @@ internal object RoadmapSay {
             ),
             listOf(
                 Item(
+                    Area.Library,
+                    BySize(
+                        Words("The first stable version", "İlk kararlı sürüm"),
+                        phone = Words("The stable version", "Kararlı sürüm")
+                    ),
+                    BySize(
+                        Words(
+                            "An app that compiles with one version of 1.x compiles with every later one as it is.",
+                            "1.x'in bir sürümüyle derlenen uygulama, sonrakilerin hepsiyle olduğu gibi derlenir."
+                        ),
+                        tablet = Words(
+                            "What compiles with one version of 1.x compiles with every later one.",
+                            "1.x'in bir sürümüyle derlenen, sonrakilerin hepsiyle derlenir."
+                        ),
+                        phone = Words("Within 1.x no version breaks an app’s code.", "1.x'te sürümler kodu kırmaz.")
+                    ),
+                    STABLE,
+                    link = Link.Page(Route.Changelog)
+                ),
+                Item(
+                    Area.Components,
+                    BySize(
+                        Words(
+                            "Sizes and slots for a product’s screens",
+                            "Bir ürünün ekranları için boyutlar ve yuvalar"
+                        ),
+                        phone = Words("Sizes and slots", "Boyutlar ve yuvalar")
+                    ),
+                    BySize(
+                        Words(
+                            "Icon sizes and shadows of the theme’s own, sizes for tags and list items, slots on " +
+                                "chips, segments and menus.",
+                            "Temanın kendi ikon boyutları ve gölgeleri, etiketlere ve liste satırlarına boyutlar, " +
+                                "çiplere, segmentlere ve menülere yuvalar."
+                        ),
+                        tablet = Words(
+                            "Icon sizes and shadows of the theme’s, and slots on chips and menus.",
+                            "Temanın ikon boyutları ve gölgeleri, çiplere ve menülere yuvalar."
+                        ),
+                        phone = Words("Icon sizes, shadows and new slots.", "İkon boyutları, gölgeler, yeni yuvalar.")
+                    ),
+                    FOURTH,
+                    link = Link.Page(Route.Components)
+                ),
+                Item(
                     Area.Components,
                     BySize(Words("Components for documents and code", "Belgeler ve kod için bileşenler")),
                     BySize(
@@ -242,7 +287,7 @@ internal object RoadmapSay {
         Column(
             Stage.Building,
             Words("Building", "Yapılıyor"),
-            Words("Being made now.", "Şu an yapılıyor."),
+            Words("Being made now, and not published yet.", "Şu an yapılıyor, henüz yayımlanmadı."),
             listOf(
                 Item(
                     Area.Native,
@@ -260,6 +305,27 @@ internal object RoadmapSay {
                     OWN_FIRST,
                     link = Link.Section(NATIVE),
                     progress = Progress(ANDROID_PROGRESS, Words("11 of 12 steps", "12 adımdan 11'i"))
+                ),
+                Item(
+                    Area.Native,
+                    BySize(Words("Pantrix for SwiftUI", "SwiftUI için Pantrix")),
+                    BySize(
+                        Words(
+                            "For a native iOS project: the same library, written in Swift as SwiftUI views.",
+                            "Yerel bir iOS projesi için: aynı kütüphane, Swift'te SwiftUI görünümleri olarak."
+                        ),
+                        tablet = Words(
+                            "For a native iOS project: the same library, in Swift and SwiftUI.",
+                            "Yerel bir iOS projesi için: aynı kütüphane, Swift ve SwiftUI'da."
+                        ),
+                        phone = Words(
+                            "For a native iOS project, in Swift and SwiftUI.",
+                            "Yerel bir iOS projesi için, Swift ve SwiftUI'da."
+                        )
+                    ),
+                    OWN_FIRST,
+                    link = Link.Section(NATIVE),
+                    progress = Progress(IOS_PROGRESS, Words("3 of 8 steps", "8 adımdan 3'ü"))
                 )
             )
         ),
@@ -294,30 +360,10 @@ internal object RoadmapSay {
             Stage.Later,
             Words("Later", "Sonra"),
             Words(
-                "Decided, or being weighed; no version number yet.",
-                "Karar verildi ya da tartılıyor; henüz sürüm yok."
+                "Being weighed; no version number yet.",
+                "Tartılıyor; henüz sürüm yok."
             ),
             listOf(
-                Item(
-                    Area.Native,
-                    BySize(Words("Pantrix for SwiftUI", "SwiftUI için Pantrix")),
-                    BySize(
-                        Words(
-                            "For a native iOS project: the same library, written in Swift as SwiftUI views.",
-                            "Yerel bir iOS projesi için: aynı kütüphane, Swift'te SwiftUI görünümleri olarak."
-                        ),
-                        tablet = Words(
-                            "For a native iOS project: the same library, in Swift and SwiftUI.",
-                            "Yerel bir iOS projesi için: aynı kütüphane, Swift ve SwiftUI'da."
-                        ),
-                        phone = Words(
-                            "For a native iOS project, in Swift and SwiftUI.",
-                            "Yerel bir iOS projesi için, Swift ve SwiftUI'da."
-                        )
-                    ),
-                    LATER,
-                    link = Link.Section(NATIVE)
-                ),
                 Item(
                     Area.Tooling,
                     BySize(Words("Design tokens as JSON", "JSON olarak tasarım tokenları")),
@@ -463,15 +509,51 @@ internal object RoadmapSay {
             )
         ),
         Version(
+            Stage.Shipped,
+            Words("0.4.0 · sizes and slots", "0.4.0 · boyutlar ve yuvalar"),
+            Words("What a product’s screens ask for", "Bir ürünün ekranlarının istedikleri"),
+            Words(
+                "The theme’s icon sizes and shadows, four sizes of tags and list items, a chip that is one choice, a " +
+                    "chart’s tooltip held open and a step funnel with its losses.",
+                "Temanın ikon boyutları ve gölgeleri, etiketlerin ve liste satırlarının dört boyutu, tek seçimli bir " +
+                    "çip, açık tutulan grafik ipucu ve kayıplarıyla bir adım hunisi."
+            )
+        ),
+        Version(
+            Stage.Shipped,
+            Words("1.0.0 · stable", "1.0.0 · kararlı"),
+            Words("The first stable version", "İlk kararlı sürüm"),
+            Words(
+                "The API’s last breaking changes, all at once: from here on an app that compiles with one version of " +
+                    "1.x compiles with every later one. Arrow keys walk the navigation, and dense charts draw " +
+                    "several times faster.",
+                "API'nin son kırıcı değişiklikleri, hepsi bir arada: bundan sonra 1.x'in bir sürümüyle derlenen " +
+                    "uygulama sonrakilerin hepsiyle derlenir. Ok tuşları navigasyonda gezer, yoğun grafikler birkaç " +
+                    "kat hızlı çizilir."
+            )
+        ),
+        Version(
             Stage.Building,
-            Words("Jetpack Compose · its own 0.1.0", "Jetpack Compose · kendi 0.1.0'ı"),
+            Words("Jetpack Compose · its own 1.0.0", "Jetpack Compose · kendi 1.0.0'ı"),
             Words("The library for native Android", "Yerel Android için kütüphane"),
             Words(
                 "The same library for an Android-only app, on Jetpack Compose, in a project of its own and with " +
-                    "versions of its own: its skeleton, its foundation and the first of the components’ six stages " +
-                    "are done.",
+                    "versions of its own: its components, its bridge to Material 3, its demo and its documents are " +
+                    "done, and its first release is left.",
                 "Yalnızca Android'de çalışan bir uygulama için aynı kütüphane, Jetpack Compose üzerinde, kendi " +
-                    "projesinde ve kendi sürümleriyle: iskeleti, temeli ve bileşenlerin altı aşamasından ilki yapıldı."
+                    "projesinde ve kendi sürümleriyle: bileşenleri, Material 3 köprüsü, demosu ve belgeleri yapıldı, " +
+                    "geriye ilk yayını kaldı."
+            )
+        ),
+        Version(
+            Stage.Building,
+            Words("SwiftUI · its own 1.0.0", "SwiftUI · kendi 1.0.0'ı"),
+            Words("The library for native iOS", "Yerel iOS için kütüphane"),
+            Words(
+                "The same library for an iOS-only app, written in Swift as SwiftUI views, in a project of its own: " +
+                    "its skeleton and its foundation are done, and its components are being written.",
+                "Yalnızca iOS'ta çalışan bir uygulama için aynı kütüphane, Swift'te SwiftUI görünümleri olarak, " +
+                    "kendi projesinde: iskeleti ve temeli yapıldı, bileşenleri yazılıyor."
             )
         ),
         Version(
@@ -485,13 +567,13 @@ internal object RoadmapSay {
         ),
         Version(
             Stage.Later,
-            LATER,
-            Words("SwiftUI", "SwiftUI"),
+            WEIGHED,
+            Words("Design tokens as JSON", "JSON olarak tasarım tokenları"),
             Words(
-                "The library for iOS alone, in Swift and in a project of its own; design tokens as JSON are weighed " +
-                    "with it.",
-                "Yalnızca iOS için kütüphane, Swift'te ve kendi projesinde; JSON olarak tasarım tokenları onunla " +
-                    "birlikte tartılıyor."
+                "One file a brand’s look is written in, with Kotlin, Swift and CSS made from it: weighed with the " +
+                    "two native libraries.",
+                "Bir markanın görünüşünün yazıldığı tek dosya; Kotlin, Swift ve CSS ondan üretilir: iki yerel " +
+                    "kütüphaneyle birlikte tartılıyor."
             )
         )
     )
@@ -578,11 +660,14 @@ private val FIRST = Words("0.1.0", "0.1.0")
 /** The release of the components for documents and code. */
 private val SECOND = Words("0.2.0", "0.2.0")
 
-/** The first version of a library of its own, with numbers of its own, as the native libraries have. */
-private val OWN_FIRST = Words("Its own 0.1.0", "Kendi 0.1.0'ı")
+/** The release of the theme's icon sizes and shadows, and of the sizes and slots a product's screens ask for. */
+private val FOURTH = Words("0.4.0", "0.4.0")
 
-/** An item decided on, with no version yet. */
-private val LATER = Words("Later", "Sonra")
+/** The first stable release. */
+private val STABLE = Words("1.0.0", "1.0.0")
+
+/** The first version of a library of its own, with numbers of its own, as the native libraries have. */
+private val OWN_FIRST = Words("Its own 1.0.0", "Kendi 1.0.0'ı")
 
 /** An item being weighed: out of the plan until the owner asks for it (the library's ROADMAP.md, part 14). */
 private val WEIGHED = Words("Considered", "Tartılıyor")
@@ -593,6 +678,12 @@ private val WEIGHED = Words("Considered", "Tartılıyor")
  * and the documents. Its release is left.
  */
 private const val ANDROID_PROGRESS = 92
+
+/**
+ * How far the library for SwiftUI has come, out of a hundred: three of its plan's eight steps (the library's
+ * ROADMAP.md, part 13), its design, its skeleton and its foundation. Its components are being written.
+ */
+private const val IOS_PROGRESS = 38
 
 /** The part of the page about server-driven UI. */
 internal const val SDUI = "sdui"

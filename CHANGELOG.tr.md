@@ -9,6 +9,45 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- **Uyarlanabilir arayüzün kuralları:** artık kütüphanenin rehberlerinden biri, Rehberler'de ötekilerin arasında ve
+  denenecek bir çizimle: temanın seçilen boyutta bir pencereye verdiği kenar boşluğu, sütun arası ve sütunlar.
+- **Bir bileşenin sayfası:** kodlarıyla canlı çalışan elli örnek daha: bir select'te gruplar, basınca açık kalan bir
+  grafik ipucu, kayıplarıyla bir adım hunisi, etiketlerin ve liste satırlarının boyutları ve başkaları.
+- **Yol haritası:** yayımlananların ve sürümlerin arasında 0.4.0 ve 1.0.0.
+
+### Değişenler
+
+- **Pantrix UI 1.0.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ
+  sayfasının dosyaları ve boyutları, beceri, rehberler ve `/mcp`'deki MCP sunucusu; sunucu bir asistana 1.0.0'ın
+  belgelerini verir. Kurulum `compileSdk` 37.2 ister.
+- **Değişiklik günlüğü:** 1.x'in sözünü söyler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin hepsiyle derlenir.
+- **Yol haritası:** SwiftUI kütüphanesi yapılıyor; onun ve Jetpack Compose kütüphanesinin henüz yayımlanmadığı
+  yazıyor; sunucu güdümlü UI 1.x için planlandı.
+
+### Kaldırılanlar
+
+- **Kurulum:** Jetpack Compose sekmesi ve gerekenler arasındaki satırı. Henüz yayımlanmamış bir bağımlılığı,
+  `com.pantrixui.android`'i veriyordu; o kütüphanenin ilk yayınıyla geri gelir.
+
+### Düzeltilenler
+
+- **Bir bileşenin sayfası:** dokuz bileşenin stilleri, kod editörünün, fark görünümünün, boş durumun, çizgenin, ikon
+  düğmesinin, tuş kapaklarının, liste satırının, durum çubuğunun ve araç çubuğunun, her platformdaki değerleriyle
+  görünür; sayfa onları göstermiyordu.
+- **İndir:** sayfa web'de masaüstü uygulamasının son sürümünü, boyutunu ve SHA-256'sını gösterir; onları GitHub'a soran
+  isteği tarayıcı geri çeviriyordu.
+- **Tarih ve saat bileşenlerinin sayfaları:** tarih ve saat rehberine giden bağlantı onu açar; sayfası olmayan bir
+  adrese gidiyordu.
+- **Web'de ekran okuyucular:** yapay zekâ asistanları sayfasında ekran okuyucu `llms.txt`'nin adresinden sonrasını da
+  okur; ona verilen metin orada duruyordu.
+- **Rehberler:** sayfa artık eskimiş bir rehber sayısı söylemiyor.
+
+### Güvenlik
+
+- **Yalnızca HTTPS:** siteye gelmiş bir tarayıcı bir hafta boyunca yalnızca HTTPS'le döner; bu beş dakikaydı.
+
 ## [26.12.3] - 2026-12-03
 
 Kurulum yapan her sayfada Kotlin 2.5.0 ve Compose Multiplatform 1.13.0 ile Pantrix UI 0.3.0, Kurulum'da bir

@@ -212,7 +212,7 @@ input.click()                            // bir kullanıcı basışının içind
 *   **Kod ile kurulan sürükleme olaylarında konum.** Tarayıcıda JavaScript ile kurulan bir `DragEvent`'in `offsetX`'i, piksel yoğunluğu 2 olan bir ekranda `clientX`'in yarısı gelir; Compose bırakmayı yanlış yerde sanır. Gerçek bir sürüklemede bu olmaz; bir denemede `offsetX` ve `offsetY` olayın üstüne doğru değerle yazılmalıdır.
 *   **iOS'ta dışa aktarılan bir kopyadır.** Dosyalar yalnızca diskteki bir dosyayı dışa aktarır: Pantrix baytları uygulamanın geçici klasöründe, kendi klasöründe dosyanın adıyla yazar ve pencere kapanınca o klasörü siler.
 *   **Android'de yeni belge penceresi bir `ComponentActivity` ister.** Seçici gibi etkinliğin sonuç kaydını kullanır; sonuç tutmayan bir etkinlikte `save` bunu söyleyen bir hatayla durur.
-*   **Ortadan kısaltma.** `TextOverflow.MiddleEllipsis` yalnızca Android'de ortadan kısaltır; iOS'ta, masaüstünde ve web'de sondan kısaltır (CMP-6716). Dosya satırı adı kendisi ölçüp ortadan kısaltır, ekran okuyucuya tam adı söyler.
+*   **Ortadan kısaltma.** `TextOverflow.MiddleEllipsis` yalnızca Android'de ortadan kısaltır; iOS'ta, masaüstünde ve web'de sondan kısaltır (CMP-6716). Tek satırlık bir `PantrixText` metni kendisi ölçüp her platformda ortadan, `StartEllipsis` ile baştan kısaltır, ekran okuyucuya tamamını söyler; dosya satırının adı onunla yazılır.
 
 ## 8. Doğrulama {#verification}
 
@@ -230,7 +230,7 @@ input.click()                            // bir kullanıcı basışının içind
 | Android'in belge ve fotoğraf seçicisi (Robolectric), `LocalFilePicker`'ın verdiği seçicinin yerine geçmesi, bırakmanın türleri ve adresleri | `FilesOnAndroidTest` |
 | Tarayıcıda `<input>`, `DataTransfer` ile bırakma, baytların okunması | `FilesOnTheWebTest` (JS ve Wasm) |
 | Tekdüze türler, geçici klasöre kopyalama | `FilesOnIosTest` |
-| Bölge: basış ve klavye, eleme, sözler, duyuru, analitik; satır; renkler; stiller | `ui/components/src/commonTest/.../File*Test.kt`, `MiddleCutTest` |
+| Bölge: basış ve klavye, eleme, sözler, duyuru, analitik; satır; renkler; stiller | `ui/components/src/commonTest/.../File*Test.kt`, `CutTextTest` |
 :::
 
 ### Elle bakılanlar
@@ -250,7 +250,7 @@ input.click()                            // bir kullanıcı basışının içind
 ## 9. Bu depoda nerede {#repository toc="9. Depoda"}
 
 *   Foundation: `ui/foundation/src/commonMain/kotlin/com/pantrixui/foundation/files/` (`PantrixFile.kt`, `PantrixFileType.kt`, `FilePicker.kt`, `FileDropTarget.kt`, `FileSaver.kt`) ve her platformun kaynak kümesindeki karşılıkları.
-*   Bileşenler: `ui/components/src/commonMain/kotlin/com/pantrixui/components/elements/filedrop/`, ortadan kısaltma `components/common/MiddleCut.kt`.
+*   Bileşenler: `ui/components/src/commonMain/kotlin/com/pantrixui/components/elements/filedrop/`, ortadan kısaltma `components/elements/text/CutText.kt`.
 *   Metinler: `PantrixStrings`'te `dropFilesHere`, `chooseFiles`, `orChooseFiles`, `orDropHere`, `dropToAdd`, `filesAdded`, `filesRejected`, `fileSize`, `saveFile`.
 *   Demo: `app/shared/src/commonMain/kotlin/com/pantrixui/cmp/demo/samples/FileDropSamples.kt`, `FilesSamples.kt`.
 

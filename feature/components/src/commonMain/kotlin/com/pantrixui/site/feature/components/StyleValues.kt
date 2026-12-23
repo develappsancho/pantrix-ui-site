@@ -31,6 +31,7 @@ internal object StyleValues {
         value == "null" || value.endsWith("Unspecified") || value == "NaN.dp" -> NONE
         DP.matches(value) -> number(value.removeSuffix(".dp")) + "dp"
         SP.matches(value) -> number(value.removeSuffix(".sp")) + "sp"
+        value.startsWith(FIXED_ICON) -> shown(value.removePrefix(FIXED_ICON).removeSuffix(")"))
         value.startsWith("ShapeSpec.Fixed") -> FIXED
         value.startsWith("ShapeSpec.") -> value.removePrefix("ShapeSpec.")
         value.startsWith("Color(") -> value
@@ -63,6 +64,9 @@ internal object StyleValues {
     /** What the page writes for a field that is not set. */
     const val NONE = "–"
     private const val FIXED = "Fixed"
+
+    /** An icon's size off the theme's scale, which the page writes as the size it is. */
+    private const val FIXED_ICON = "IconSizeSpec.Fixed("
 
     private val DP = Regex("""-?\d+(\.\d+)?\.dp""")
     private val SP = Regex("""-?\d+(\.\d+)?\.sp""")

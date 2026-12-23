@@ -81,6 +81,7 @@ are the owner's on top of them.
 | `.claude/skills/pantrix-ui`, `.mcp.json` | The library's skill and its MCP server, as an app of the library takes them: the skill written by the library's jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), the server the same jar, which each machine names in `PANTRIX_MCP_JAR`: the jar attached to the library's release, or `~/.m2/repository/com/pantrixui/mcp/<version>/mcp-<version>-all.jar` after a local publish |
 | `content` | The pages, in English and Turkish (a page writes the library's count of components as `{{components}}`, and how many groups the site shows them in as `{{groups}}`, a word in its language); `references.json`: the apps built with Pantrix UI, an app that draws with every component writing `"components": "all"`; `examples/<language>/<key>.md`: a component's examples the site writes itself, in place of the demo's (the data table's) |
 | `deploy` | Putting the site up: two images built on this machine from Gradle's outputs, the site's files behind nginx (`web/Dockerfile`, `web/default.conf`) and the server (`server/Dockerfile`), in one Compose stack (`compose.yaml`; `compose.local.yaml` builds them here, opens port 4004 and serves the site at `http://localhost:4004`); `SITE_URL`, the address a stack is served at, is written into the files as the web container starts (`web/05-site-address.envsh`, `web/40-site-address.sh`) and allowed by the server; `deploy.sh local` builds, runs and checks it, `check.sh` checks any address. Nothing is compiled on the host: `deploy.sh web` pushes both images to GHCR and has Coolify put them up (`CoolifyUrl`, `CoolifyToken`, `CoolifySiteUuid` in `~/.gradle/gradle.properties`), `deploy.sh desktop` makes the macOS app a signed and notarized DMG (`desktop/macos-dmg.sh`) on the release's GitHub page, `deploy.sh release` does both. A version is the date, `YY.M.D`; `--dry-run` sends nothing |
+| `docs/OPEN_ITEMS` | What is left open on the site: seen and not done, or waiting for a look or a decision, in Turkish with its English beside it (`*.en.md`) |
 | `docs/deploy` | The deploy's guides, in Turkish with their English beside them (`*.en.md`): `ARCHITECTURE_GUIDE` (what runs where and why: each diagram a picture in `images/`, `name.png` and `name.en.png`, its Mermaid source folded under it) and `DEPLOY_GUIDE` (the steps). A diagram's source changed, `node docs/deploy/draw-diagrams.mjs` draws both languages' pictures again with Mermaid in headless Chrome |
 | The root | `README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY`, `CODE_OF_CONDUCT`, each in English with its Turkish (`*.tr.md`), and `LICENSE` (Apache 2.0, as the library's) |
 
@@ -127,8 +128,10 @@ are the owner's on top of them.
   that is meant is recorded again with `recordRoborazziJvm`, and the dark images are looked at too. A plain `jvmTest`
   leaves them out (`site.screenshots`). The system's theme and the screen's clock are fixed in the test, so a picture
   changes with neither the machine nor the day.
-- When the library's version changes: `pantrix` in `gradle/libs.versions.toml`, `LibraryFacts.RELEASE` once it is
-  released, and the skill written again with the new jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), and
+- When the library's version changes: `pantrix` in `gradle/libs.versions.toml` (and `android-compileSdkMinor`, where
+  the library asks for a newer platform), `LibraryFacts.RELEASE` once it is released, the content's own lines
+  (`installation.md`, `ai-assistants.md` and the demo's download in `references.json`), the roadmap (`RoadmapSay`),
+  and the skill written again with the new jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), and
   the rough sizes of the AI page's files (`FilesSay`): the release's jar and zip, and the site's documents.
 - When the library's guides change: take its new version (a release, or a `-SNAPSHOT` published to `mavenLocal`), run
   `./gradlew :core:content:writeGuidePages`
@@ -138,8 +141,6 @@ are the owner's on top of them.
   leads no link to it. "Report a problem", "Edit this page on GitHub", the changelog's feed and file, the roadmap's
   suggestion and the foot's GitHub wait for it; a guide's link to one of its files is the file's name alone. When it
   opens, the switch is set and `writeGuidePages` is run again.
-- Three of the repository's files have a copy on the site, which a guide's link to them leads to
+- Two of the repository's files have a copy on the site, which a guide's link to them leads to
   (`GuidePages.SITE_COPIES`): `config/detekt/detekt.yml` and `demo.yml` in `content/*/docs/detekt-settings.md` (the
-  English with its comments translated), and `docs/guide/adaptive/adaptive-rules.md` in
-  `content/*/docs/adaptive-rules.md` (in English too, without its picture). When one changes in the library, its page
-  is written again by hand.
+  English with its comments translated). When one changes in the library, the page is written again by hand.

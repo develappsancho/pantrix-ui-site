@@ -112,13 +112,30 @@ The text fields, `PantrixCheckbox`, `PantrixRadioGroup`, `PantrixSwitchButton`, 
 | A date, a time | `PantrixDateTextField`, `PantrixTimeTextField` | `FormField<PantrixDate?>`, `FormField<PantrixTime?>` |
 
 Two or three options always in view, outside a form, are `PantrixSegmentButton` with `SegmentOption`s; picking files
-is `PantrixFileDrop`.
+is `PantrixFileDrop`. A select's options in groups, custom events apart from screens, take `SelectOption(group = …)`,
+each group's options given one after another; a note under the list goes in the select's `footer`, never in an option
+that cannot be chosen. An option's own mark and a line under it are `SelectOption(leading = …, supportingText = …)`,
+and the box shows the chosen one's mark; a note after the choice is `trailing`. What an empty list or search says is
+`empty = { query -> … }` (a Try again for options that could not be read), options still read are `loading = true`,
+and a sheet titled apart from the label is `sheetTitle`. A list wider than a narrow box is
+`SelectStyle(minListWidth = …)`, and a group head's type `SelectStyle(groupRole = …, groupWeight = …)`.
+
+A field's count at its label's end, or its label in a column beside the field, is the style's:
+`TextFieldStyle(countPlacement = FieldCountPlacement.Label)`, `TextFieldStyle(labelPlacement =
+FieldLabelPlacement.Start, labelWidth = …)`. A field that has to be filled says so with `required = true`, and is
+held to it by a form's rule. A radio button's help in a colour of its own is its
+`supportingTextStyle`.
 
 ## Text fields
 
 - **Three overloads.** One takes a `TextFieldState` (`rememberTextFieldState()`), which holds the text, the selection
   and what the keyboard is composing: the keyboard is never handed a text that has moved on. One takes a `value` and
   an `onValueChange`, for code that keeps a `String`. One takes a form's `field`.
+- **A view model's text takes the state.** The `value` overload wants its text back as `value` by the next frame:
+  give it a `String` held in `mutableStateOf` that the callback writes at once. A text a view model keeps, read from
+  a `StateFlow` with `collectAsStateWithLifecycle`, comes back a frame late, and the field puts its caret back at the
+  start. Keep a `TextFieldState` in the view model instead, read `state.text` there, and change it with
+  `state.setTextAndPlaceCursorAtEnd(…)`; the field takes that `state`.
 - **A password's state is remembered, not saved.** Give `PantrixSecureTextField` and `PantrixFilledSecureTextField` a
   `remember { TextFieldState() }`, or keep their state in a view model: `rememberTextFieldState()` puts what is typed
   into the saved state, which the platform holds after the app's process has gone and may write to its disk.
@@ -127,6 +144,9 @@ is `PantrixFileDrop`.
 - **Help and error.** `supportingText` is written under the box. In the overloads that are not bound, `error = true`
   draws the field in the `danger` role and `supportingText` says what to put right.
 - **Length.** `maxLength` turns down an edit that would pass it and counts under the box.
+- **Words beside the text.** `PantrixTextField`'s `prefix` and `suffix` stand in the box before the text and after it,
+  in the placeholder's colour, and are not part of it: an address's start (`"pantrix.app/w/"`), a number's unit
+  (`"events"`). A unit is never a `PantrixText` in `trailingIcon`. A field of several lines shows neither.
 - **Several lines.** `lineLimits = TextFieldLineLimits.MultiLine(…)`.
 - **Keyboards.** `keyboardOptions` chooses the keyboard and its action key; a field of numbers that has an action asks
   for its keyboard with `numberKeyboardOptions(imeAction = …, decimal = …)` from `com.pantrixui.foundation.platform`,

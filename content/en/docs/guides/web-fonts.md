@@ -30,7 +30,7 @@ In Compose Multiplatform a font file is read with `Font(Res.font.…)`. This fun
 On the web `Font(…)` returns a **fallback** until the file arrives: the Roboto that Skiko carries inside it (`FontResources.skiko.kt`, `defaultFont`). When the file arrives the value it returns changes, everything that reads it is set up again and every text is laid out again. Three details make the problem bigger:
 
 1.  **The reading starts late.** `Font(…)` is a composable: the download starts only when the app is first being set up, that is, after the Wasm has been downloaded and compiled.
-2.  **Every weight is a separate font.** The cache's key is the file's path, its weight, its style and its axis settings. A single variable font registered in seven weights is read seven times and can arrive at seven separate moments: the theme is set up from the start several times.
+2.  **Every weight is a separate font.** The cache's key is the file's path, its weight, its style and its axis settings. A single variable font registered in seven weights is read seven times, stays in memory as seven copies, and its weights can arrive at seven separate moments: the theme is set up from the start several times. In Pantrix the file is read once and its weights come together (section 3).
 3.  **It is asked for again at every load.** The resources' cache in the browser (the Cache API) is reset at every page load (`ResourceWebCache.web.kt`); the file is given by the browser's own HTTP cache.
 
 ### Measurement
@@ -70,7 +70,7 @@ The library gives the Kotlin side of the four pieces (`com.pantrixui.foundation.
 | API | What it does |
 | :--- | :--- |
 | `PantrixFont(resource, weight, style, variationSettings)` | A font: the file in the resources, and the weight and style the family registers it at. `variationSettings` is its place on a variable font's axes; if it is not given, it is what the weight and the style say. Reading ahead asks with the same settings |
-| `PantrixTypeface(vararg fonts)` | A typeface, with its font files. `PantrixTypeface.Default` is the library's own typeface |
+| `PantrixTypeface(vararg fonts)` | A typeface, with its font files. A file registered in several weights is read once in the browser, and its weights come together. `PantrixTypeface.Default` is the library's own typeface |
 | `rememberPantrixTypography(typeface)` | Pantrix's scale, in that typeface. While the typeface changes it stays with the old one, and changes once when the new one arrives |
 | `rememberPantrixFontFamily(typeface)` | Only the family (`FontFamily`) |
 | `areTypefacesLoaded(vararg typefaces)` | Whether all the fonts of the typefaces given have been read. Asking starts the reading |
@@ -174,7 +174,7 @@ Between the choice and the change, as much time passes as the files take to down
 PantrixTypefaceGate(loaded = areTypefacesLoaded(PantrixTypeface.Default, PlusJakartaSans, Poppins)) { App() }
 ```
 
-The price is the bytes downloaded: in the sample app fifteen files, 2.0 MB. For a product the right thing is mostly to read ahead only the first screen's typeface, and to leave the others to the change.
+The price is the bytes downloaded: in the sample app twenty files, 2.9 MB. For a product the right thing is mostly to read ahead only the first screen's typeface, and to leave the others to the change.
 
 ### 3.5. Characters the fonts lack
 
@@ -356,7 +356,8 @@ It is given to the gate with the fonts: `FontGate(loaded = areFontsLoaded(Brand)
 | **An old `index.html`** | If the browser kept the old page, there is no box; an app that looks for the box never opens | If there is no box, set up in the body |
 | **Addresses written by hand** | When the module's or the file's name changes, the preload downloads for nothing; nothing breaks, the file only comes down late | A test that compares the addresses with the font folders (ours is `WebFontPreloadTest`) |
 | **A hidden tab** | The browser gives no frames to a hidden tab; the app is not set up until the tab is visible | It is not a bug; while measuring, see that the tab is visible |
-| **Browser tests** | Karma does not serve the resources: in tests the font never arrives, and the question always says "not read" | Give the test your own reader (`LocalResourceReader`) |
+| **One file, several weights** | Compose reads the file again for each weight; where a frame falls in between, half of the weights are drawn in the new typeface and half in the fallback | Ask for the fonts inside a reader that reads the file once (`LocalResourceReader`, experimental; ours is `SharedReader`) |
+| **Browser tests** | Karma does not serve the resources by itself: in tests the font never arrives, and the question always says "not read" | Tell Karma the resources' folder and their address on the page (ours is `config/karma/*/compose-resources.js`). Give a test of when a font arrives your own reader (`LocalResourceReader`) |
 | **Reading everything ahead** | Typefaces that will never be used come down to every visitor too | Read ahead only the first screen's typeface; leave the others to the change |
 | **An array in `webMain`** | In the source set that `js` and `wasmJs` share, the editor cannot resolve an array's extension: `flatMap` on a `vararg` parameter gives the warning "Cannot access 'kotlin.Cloneable' which is a supertype of 'Array'". The build passes; the warning is only in the editor | Turn the `vararg` into a list in common code; let the platform counterpart take a list (like `areFontsLoaded` in 4.1) |
 | **No monospace typeface given** | `FontFamily.Monospace` resolves to no typeface in a browser (Compose on the web reaches no system font): `typography.code`, code blocks and the JSON view are drawn in a proportional fallback, and columns do not line up | Put a monospace typeface in the resources and give it with `rememberPantrixTypography(typeface, codeTypeface = …)`; read it ahead too |
@@ -397,7 +398,8 @@ The order expected: the fonts have been read **before** the app's first long fra
 :::table
 | Test | What it looks at |
 | :--- | :--- |
-| `ui/foundation`, `PantrixTypefaceWebTest` (in the browser) | A typeface has been read when all its fonts have been read; those asked for together are read together; what has been read is ready at the next first setup; the scale stays with the old typeface until the new one arrives |
+| `ui/foundation`, `PantrixTypefaceWebTest` (in the browser) | A typeface has been read when all its fonts have been read; those asked for together are read together; what has been read is ready at the next first setup; all the weights of a file are one reading and come together; the scale stays with the old typeface until the new one arrives |
+| `ui/foundation`, `PantrixTypefaceMeasureTest` (on every target) | The library's typeface really arrives: a text is as wide as the font says |
 | `ui/foundation`, `PantrixTypefaceTest` | Outside the web a typeface has been read from the start; one on its way is not given, the last one read is given |
 | `ui/foundation`, `PantrixTypefaceGateTest` | The gate opens when the typeface arrives, stays open once opened, tells after the content has been drawn on the page, and gives up waiting after a while |
 | `app/shared`, `WebFontPreloadTest` | The files the page downloads ahead are the same as the files in the font folders; every line carries `as="fetch"` and `crossorigin` |
@@ -411,7 +413,8 @@ The order expected: the fonts have been read **before** the app's first long fra
 | File | What |
 | :--- | :--- |
 | `ui/foundation/src/commonMain/kotlin/com/pantrixui/foundation/token/typography/PantrixTypeface.kt` | `PantrixFont`, `PantrixTypeface`, `rememberPantrixFontFamily`, `areTypefacesLoaded`, `isPantrixTypefaceLoaded` |
-| `ui/foundation/src/webMain/…/PantrixTypeface.web.kt` | The browser's part of `areTypefacesLoaded`: `areFontsLoaded` (`preloadFont`). The typefaces' fonts are gathered into one list in common code; this part only takes the list |
+| `ui/foundation/src/webMain/…/PantrixTypeface.web.kt` | The browser's part of `areTypefacesLoaded`: `areFontsLoaded` (`preloadFont`). The typefaces' fonts are gathered into one list in common code; this part only takes the list. It reads the family's fonts too (`readFonts`) |
+| `ui/foundation/src/webMain/…/SharedReader.kt` | Reads a file once, however many fonts ask for it |
 | `ui/foundation/src/commonMain/…/PantrixTypography.kt` | `rememberPantrixTypography(typeface)`: stays with the old typeface until the new one arrives |
 | `ui/foundation/src/commonMain/…/PantrixTypefaceGate.kt` | The gate |
 | `app/shared/src/commonMain/kotlin/com/pantrixui/cmp/demo/theme/Typefaces.kt` | The sample app's own two typefaces |
@@ -425,7 +428,7 @@ The order expected: the fonts have been read **before** the app's first long fra
 
 The items seen in this work and not touched are in `docs/OPEN_ITEMS.md`. The chief ones:
 
-*   The library's typeface is one file, but in the browser it is read seven times; in an app that does not wait for the typeface, the weights arrive one by one.
-*   `preloadFont` is experimental (`@ExperimentalResourceApi`); it can change in a later version of Compose Multiplatform.
+*   The file is read once, but Skia takes a copy of it into its own memory for each weight: Compose does that (`LoadedFont`).
+*   `preloadFont` and `LocalResourceReader` are experimental (`@ExperimentalResourceApi`); it can change in a later version of Compose Multiplatform.
 *   It was seen only in the built-in browser and on the Wasm target; it was not looked at in real browsers or on a slow network.
 *   The loading mark stalls while the Wasm compiles, and opens on a white ground on a device with a dark theme too.

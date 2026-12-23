@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pantrixui.components.container.surface.PantrixSurface
+import com.pantrixui.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.components.data.listitem.ListItemStyle
 import com.pantrixui.components.data.listitem.PantrixListItem
 import com.pantrixui.components.elements.button.ButtonVariant
@@ -177,7 +178,10 @@ private fun SearchCard(
                     PantrixListItem(
                         headline = result,
                         onClick = { onChoose(result) },
-                        style = ListItemStyle(oneLineHeight = 36.dp, horizontalPadding = 8.dp),
+                        style = ListItemStyle(
+                            medium = ListItemSizeStyle(oneLineHeight = 36.dp),
+                            horizontalPadding = 8.dp
+                        ),
                         tagKey = "sketch_result_$index"
                     )
                 }

@@ -1,5 +1,6 @@
 package com.pantrixui.site.tools.content
 
+import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.tools.content.GuideText.CODE_SPAN
@@ -45,8 +46,8 @@ internal class GuidePages(private val guides: Set<String>) {
         title: String
     ): String {
         val lines = text.split("\n")
-        val rest = lines.drop(lines.indexOfFirst { it.startsWith("# ") } + 1)
-            .filterNot { OTHER_LANGUAGE.containsMatchIn(it) }
+        val rest = withoutDividers(withoutPicture(lines.drop(lines.indexOfFirst { it.startsWith("# ") } + 1)))
+            .filterNot { OTHER_LANGUAGE.containsMatchIn(it) || BYLINE.containsMatchIn(it) }
             .dropWhile { it.isBlank() }
         val first = rest.takeWhile { it.isNotBlank() }.map { it.trim() }
         val description = lead(plain(first.joinToString(" ")), language, key).replace("yazıldıklarını", "yazıldıkları")
@@ -81,12 +82,33 @@ internal class GuidePages(private val guides: Set<String>) {
                 }
 
                 else -> {
-                    links(line)
+                    links(line, language)
                 }
             }
         }
         if (table) out += ":::"
         return collapsed(out.joinToString("\n").trimEnd() + "\n")
+    }
+
+    /**
+     * [lines] without a picture of the guide's own and the paragraph after it, which says what file it is made from:
+     * the library's documents hold their text alone, so the site has no picture to show, and its live sketch stands
+     * in its place.
+     */
+    private fun withoutPicture(lines: List<String>): List<String> {
+        val picture = lines.indexOfFirst { PICTURE.matches(it) }
+        if (picture < 0) return lines
+        val after = lines.drop(picture + 1).dropWhile { it.isBlank() }.dropWhile { it.isNotBlank() }
+        return lines.take(picture) + after.dropWhile { it.isBlank() }
+    }
+
+    /** [lines] without the lines a guide draws between its sections: the site sets them apart by their headings. */
+    private fun withoutDividers(lines: List<String>): List<String> {
+        var inCode = false
+        return lines.filter { line ->
+            if (line.startsWith(FENCE)) inCode = !inCode
+            inCode || line != DIVIDER
+        }
     }
 
     /**
@@ -120,17 +142,31 @@ internal class GuidePages(private val guides: Set<String>) {
 
     /**
      * [line] with its links led to the site: a guide's to its page, an address as it is, a section's to its text. A
-     * link whose words are code is one too; a link written inside code is code, and stays as it is.
+     * link whose words are code is one too; a link written inside code is code, and stays as it is. A link that calls a
+     * guide by its file is given the title the site calls it by in [language].
      */
-    private fun links(line: String): String = pieces(line, LINK_OR_CODE).joinToString("") { (part, matched) ->
+    private fun links(
+        line: String,
+        language: Language
+    ): String = pieces(line, LINK_OR_CODE).joinToString("") { (part, matched) ->
         val link = if (matched) LINK.matchEntire(part) else null
         if (link == null) {
             part
         } else {
             val (words, target) = link.destructured
-            targetOf(target)?.let { "[$words]($it)" } ?: words
+            targetOf(target)?.let { "[${titleOf(words, it, language) ?: words}]($it)" } ?: words
         }
     }
+
+    /** The site's title of the guide at [address], where [words] are its file's name: `MODAL_GUIDE.en.md`. */
+    private fun titleOf(
+        words: String,
+        address: String,
+        language: Language
+    ): String? = GuideCatalogue.entries
+        .firstOrNull { GUIDE_FILE.matches(words) && address == "/docs/guides/${it.key}" }
+        ?.title
+        ?.of(language)
 
     /**
      * Where a link of a guide leads on the site, or null where it is left as its text: a link within the guide, and
@@ -286,6 +322,12 @@ internal class GuidePages(private val guides: Set<String>) {
 
         /** Leads that the rules above do not cut well, written by hand. */
         private val LEADS = mapOf(
+            ("adaptive-rules" to Language.English) to
+                "The rules by which an interface written with Pantrix fits its window: what to look at while writing " +
+                "a screen or a component, what changes and what stays, and what the library does today.",
+            ("adaptive-rules" to Language.Turkish) to
+                "Pantrix ile yazılan bir arayüzün pencereye nasıl uyacağının kuralları: bir ekran ya da bileşen " +
+                "yazarken neye bakılır, ne değişir, ne aynı kalır ve kütüphanenin bugün ne yaptığı.",
             ("adaptive-usage" to Language.English) to
                 "Which window helper to use, and how, while writing a screen or a component, worked through three " +
                 "sample cases.",
@@ -316,8 +358,16 @@ internal class GuidePages(private val guides: Set<String>) {
         private const val FENCE = "```"
         private const val BARE_EDGES = "():?,.!\"“”"
         private val OTHER_LANGUAGE = Regex("^(Türkçesi|English):")
+
+        /** The line under a guide's title that says what it is for and its day: `**Compose Multiplatform** · …`. */
+        private val BYLINE = Regex("""^\*\*Compose Multiplatform\*\* · """)
+
+        /** A picture on a line of its own, of the guide's own folder. */
+        private val PICTURE = Regex("""!\[[^]]*]\((?!\w+://)[^)]+\)""")
+        private const val DIVIDER = "---"
         private val SECTION = Regex("""## (\d+)\.\s+(.*)""")
         private val SUBHEADING = Regex("""(###+) (.*)""")
+        private val GUIDE_FILE = Regex("""[A-Z0-9_]+_GUIDE(\.en)?\.md""")
         private val GUIDE_LINK = Regex("""(?:^|/)guides/([a-z0-9-]+)\.md$""")
 
         /** A link or a span of code, whichever starts first: a link inside code is the code's. */
@@ -333,8 +383,7 @@ internal class GuidePages(private val guides: Set<String>) {
          */
         val SITE_COPIES = mapOf(
             "config/detekt/detekt.yml" to "/docs/detekt-settings#detekt-yml",
-            "config/detekt/demo.yml" to "/docs/detekt-settings#demo-yml",
-            "docs/guide/adaptive/adaptive-rules.md" to "/docs/adaptive-rules"
+            "config/detekt/demo.yml" to "/docs/detekt-settings#demo-yml"
         )
         private val SPACE = Regex("""(?U)\s+""")
         private val NUMBER = Regex("""\d+(\.\d+)*\.?""")

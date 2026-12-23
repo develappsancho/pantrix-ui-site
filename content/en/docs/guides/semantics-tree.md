@@ -43,7 +43,7 @@ Four details:
 | # | Detail | What is done |
 | :--- | :--- | :--- |
 | 1 | Merging does not stop the walk: iOS goes through the nodes under a merging node too, it only makes no elements of them | The largest gain is from the lazy list; merging comes on top of it |
-| 2 | iOS builds a merged node's label from five texts at the most; a sixth is not in the label | What is short is merged: a line, a cell. Not the whole of a card of many texts |
+| 2 | iOS builds a merged node's label from five texts at the most; a sixth is not in the label | What is short is merged: a line, a cell. Not the whole of a card of many texts. Where the whole has to be one button, the texts that do not fit go into the button's value (`stateDescription`), which iOS reads after the label: a pressed record of `PantrixDataTable`'s list is read so where its columns are plain text (`DataTableColumn.text`) |
 | 3 | A test tag inside a merging node is not in the merged tree | A test finds it with `useUnmergedTree = true` |
 | 4 | In a lazy list a row that leaves the screen leaves the composition too | What the row keeps with `rememberSaveable` comes back; what it keeps with plain `remember` starts again. So that a row that takes the focus does not stay behind a bar, the rows say the list's room (the [scroll-padding](/docs/guides/scroll-padding) guide) |
 :::

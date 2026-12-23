@@ -35,6 +35,7 @@ import com.pantrixui.components.container.tabletop.PantrixTabletopLayout
 import com.pantrixui.components.container.tabletop.TabletopArrangement
 import com.pantrixui.components.container.tabletop.TabletopControls
 import com.pantrixui.components.data.listitem.ListItemDivider
+import com.pantrixui.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.components.data.listitem.ListItemStyle
 import com.pantrixui.components.data.listitem.PantrixListItem
 import com.pantrixui.components.elements.button.ButtonVariant
@@ -152,7 +153,7 @@ private fun Messages(
                 supportingMaxLines = 1,
                 // As tall as the avatar and the room round it, as the design's rows are, on every platform.
                 style = ListItemStyle(
-                    twoLineHeight = 0.dp,
+                    medium = ListItemSizeStyle(twoLineHeight = 0.dp),
                     horizontalPadding = 18.dp,
                     verticalPadding = 12.dp,
                     gap = 12.dp,

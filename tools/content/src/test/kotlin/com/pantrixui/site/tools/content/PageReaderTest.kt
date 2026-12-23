@@ -29,6 +29,31 @@ class PageReaderTest {
     }
 
     @Test
+    fun a_link_whose_words_are_an_address_is_one_link() {
+        val page = read("---\ntitle: T\n---\n[https://example.com/llms.txt](https://example.com/llms.txt): its links.")
+        assertEquals(
+            listOf(
+                Span.Link(listOf(Span.Text("https://example.com/llms.txt")), "https://example.com/llms.txt"),
+                Span.Text(": its links.")
+            ),
+            (page.blocks.single() as Block.Paragraph).text
+        )
+    }
+
+    @Test
+    fun a_link_to_a_file_of_the_library_leads_to_its_guide_s_page_or_is_left_as_its_words() {
+        val source = "See [the guide](../guides/date-time.md) and [the rules](./CONTRIBUTING.md#compatibility)."
+        assertEquals(
+            listOf(
+                Span.Text("See "),
+                Span.Link(listOf(Span.Text("the guide")), "/docs/guides/date-time"),
+                Span.Text(" and the rules.")
+            ),
+            MarkdownBlocks.spans(source)
+        )
+    }
+
+    @Test
     fun a_paragraph_keeps_its_code_its_links_and_its_bold() {
         val page = read("---\ntitle: T\n---\nIn `a.kts`, see **the [guide](/docs/guides/x)** now.")
         assertEquals(

@@ -22,6 +22,7 @@ internal val GuideSketches: Map<String, @Composable () -> Unit> = mapOf(
     "keyboard-shortcuts" to { KeyboardShortcutsSketch() },
     "adaptive" to { AdaptiveSketch() },
     "adaptive-usage" to { AdaptiveUsageSketch() },
+    "adaptive-rules" to { AdaptiveRulesSketch() },
     "web-fonts" to { WebFontsSketch() },
     "web-compatibility" to { WebCompatibilitySketch() },
     "ai" to { AiSketch() },

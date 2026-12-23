@@ -12,11 +12,11 @@ import kotlin.test.assertTrue
 class RoadmapPageTest {
     @Test
     fun a_stage_keeps_its_own_work() = siteAt(Route.Roadmap) {
-        until("every stage") { has(item("shipped")) && has(item("later")) }
-        press(hasTestTag("Site_filter_later"))
-        until("what comes later alone") { has(item("later")) && !has(item("shipped")) }
+        until("every stage") { has(item("shipped")) && has(item("building")) }
+        press(hasTestTag("Site_filter_building"))
+        until("what is being built alone") { has(item("building")) && !has(item("shipped")) }
         press(hasTestTag("Site_filter_all"))
-        until("every stage again") { has(item("shipped")) && has(item("later")) }
+        until("every stage again") { has(item("shipped")) && has(item("building")) }
     }
 
     @Test

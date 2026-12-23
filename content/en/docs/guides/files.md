@@ -212,7 +212,7 @@ input.click()                            // inside a user's press
 *   **The position in drag events built by code.** In a browser, the `offsetX` of a `DragEvent` built with JavaScript comes as half of `clientX` on a screen of pixel density 2; Compose takes the drop to be in the wrong place. A real drag does not do this; in a trial, `offsetX` and `offsetY` have to be written on the event with the right values.
 *   **On iOS what is exported is a copy.** Files exports only a file on the disk: Pantrix writes the bytes in the app's temporary folder, in a folder of their own under the file's name, and deletes that folder once the window has closed.
 *   **On Android the window for a new document needs a `ComponentActivity`.** Like the picker, it uses the activity's register of results; in an activity that keeps no results `save` stops with an error that says so.
-*   **Cutting in the middle.** `TextOverflow.MiddleEllipsis` cuts in the middle on Android alone; on iOS, the desktop and the web it cuts at the end (CMP-6716). The file's row measures the name itself and cuts it in the middle, and tells a screen reader the full name.
+*   **Cutting in the middle.** `TextOverflow.MiddleEllipsis` cuts in the middle on Android alone; on iOS, the desktop and the web it cuts at the end (CMP-6716). A `PantrixText` of one line measures the text itself and cuts it in the middle on every platform, and with `StartEllipsis` at its start, and tells a screen reader the whole of it; the file's row writes its name with it.
 
 ## 8. Verification {#verification}
 
@@ -230,7 +230,7 @@ input.click()                            // inside a user's press
 | Android's document and photo pickers (Robolectric), the picker `LocalFilePicker` gives taking their place, the types and addresses of a drop | `FilesOnAndroidTest` |
 | The `<input>` in a browser, dropping with `DataTransfer`, reading the bytes | `FilesOnTheWebTest` (JS and Wasm) |
 | Uniform types, copying into the temporary folder | `FilesOnIosTest` |
-| The area: press and keyboard, screening, words, announcement, analytics; the row; colours; styles | `ui/components/src/commonTest/.../File*Test.kt`, `MiddleCutTest` |
+| The area: press and keyboard, screening, words, announcement, analytics; the row; colours; styles | `ui/components/src/commonTest/.../File*Test.kt`, `CutTextTest` |
 :::
 
 ### Looked at by hand
@@ -250,7 +250,7 @@ input.click()                            // inside a user's press
 ## 9. Where it is in this repository {#repository toc="9. In the repository"}
 
 *   Foundation: `ui/foundation/src/commonMain/kotlin/com/pantrixui/foundation/files/` (`PantrixFile.kt`, `PantrixFileType.kt`, `FilePicker.kt`, `FileDropTarget.kt`, `FileSaver.kt`) and their counterparts in each platform's source set.
-*   Components: `ui/components/src/commonMain/kotlin/com/pantrixui/components/elements/filedrop/`, the cutting in the middle in `components/common/MiddleCut.kt`.
+*   Components: `ui/components/src/commonMain/kotlin/com/pantrixui/components/elements/filedrop/`, the cutting in the middle in `components/elements/text/CutText.kt`.
 *   Words: `dropFilesHere`, `chooseFiles`, `orChooseFiles`, `orDropHere`, `dropToAdd`, `filesAdded`, `filesRejected`, `fileSize`, `saveFile` in `PantrixStrings`.
 *   The demo: `app/shared/src/commonMain/kotlin/com/pantrixui/cmp/demo/samples/FileDropSamples.kt`, `FilesSamples.kt`.
 

@@ -26,6 +26,19 @@ internal object MarkdownBlocks {
     /** A heading that starts with its number: `1. The Problem`. */
     private val NUMBERED = Regex("""^(\d+)\.(\s)""")
 
+    /** A file of the library's documents, by its path beside the one that names it, and a guide among them. */
+    private val LIBRARY_FILE = Regex("""\.{1,2}/[^#]*\.md(#.*)?""")
+    private val LIBRARY_GUIDE = Regex("""\.{1,2}/(?:.*/)?guides/([a-z0-9-]+)\.md(#.*)?""")
+
+    /**
+     * Where a link to [target] leads on the site: a guide of the library's documents to its page, an address as it
+     * is, and null for any other file of the library, which the site has no page of and whose repository is private.
+     */
+    private fun onTheSite(target: String): String? {
+        val guide = LIBRARY_GUIDE.matchEntire(target)?.groupValues?.get(1)
+        return if (guide != null) "/docs/guides/$guide" else target.takeUnless { LIBRARY_FILE.matches(it) }
+    }
+
     /** The blocks of [markdown]. */
     fun blocks(markdown: String): List<Block> {
         val tree = parser.buildMarkdownTreeFromString(markdown as CharSequence)
@@ -184,13 +197,20 @@ internal object MarkdownBlocks {
             }
         }
 
+        /**
+         * A link by its words. Words that are an address are read as a link of their own: inside this one they are
+         * words alone. A link within a link has no meaning, in HTML or to Compose, whose copy of the page for a
+         * browser's screen reader stopped at one.
+         */
         private fun link(node: ASTNode) {
             val label = node.children.firstOrNull { it.type == MarkdownElementTypes.LINK_TEXT }
             val destination = node.children.firstOrNull { it.type == MarkdownElementTypes.LINK_DESTINATION }
             val text = Inline(
                 source
             ).spans(label?.inner(setOf(MarkdownTokenTypes.LBRACKET, MarkdownTokenTypes.RBRACKET)) ?: emptyList())
-            spans += Span.Link(text, destination?.text(source).orEmpty())
+            val words = text.flatMap { span -> (span as? Span.Link)?.text ?: listOf(span) }
+            val href = onTheSite(destination?.text(source).orEmpty())
+            if (href == null) spans += words else spans += Span.Link(words, href)
         }
 
         private fun text(

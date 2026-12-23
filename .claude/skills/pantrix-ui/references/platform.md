@@ -14,8 +14,8 @@ every platform. The pages `language`, `platform`, `haptics`, `clipboard`, `files
   sets. A layout written with start and end turns round by itself (rule 6 of [SKILL.md](../SKILL.md)).
 - **The components' words.** `PantrixStrings` holds what the components say by themselves: "Close", "Loading", what a
   screen reader is told. Turkish, English and Arabic come with it (`PantrixStrings.forLocale(locale)`); another
-  language is a pack's `copy(…)`, given as `PantrixTheme(strings = …)`. The theme never translates the app's own texts:
-  those come from the app's resources.
+  language is a pack's copy, `PantrixStrings.English.copy { close = "Schließen" }`, given as
+  `PantrixTheme(strings = …)`. The theme never translates the app's own texts: those come from the app's resources.
 
 ## Numbers, dates and order
 

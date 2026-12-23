@@ -10,10 +10,9 @@ section: Başlarken
 - Kotlin: 2.5.0 ya da daha yeni
 - Compose Multiplatform: 1.13.0 ya da daha yeni
 - Android: API 30, Android 11
-- Android derlemesi: Compose 1.13.0'ın istediği compileSdk 37.1; AGP 9.5.3 ile derlendi
+- Android derlemesi: Pantrix UI 1.0.0'ın istediği compileSdk 37.2; AGP 9.5.3 ile derlendi
 - iOS: Arm64, simülatör
 - Masaüstü ve web: JVM, Wasm, JS
-- Yalnızca Android, Jetpack Compose'la: Pantrix UI Android, com.pantrixui.android, API 24, Android 7.0
 :::
 
 :::steps
@@ -73,10 +72,10 @@ Ortak kaynak kümesinde tek bir satır. Gradle her hedefin derlemesini kendisi s
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:0.3.0")
+            implementation("com.pantrixui:components:1.0.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:0.3.0")
+            implementation("com.pantrixui:testing:1.0.0")
             implementation(kotlin("test"))
         }
         jvmTest.dependencies {
@@ -91,7 +90,7 @@ kotlin {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "0.3.0"
+pantrix = "1.0.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }
@@ -115,25 +114,6 @@ kotlin {
     }
 }
 ```
-
-### Jetpack Compose
-
-Yalnızca Jetpack Compose'la yazılan bir Android uygulaması Pantrix UI Android'i alır: aynı bileşenler, token'lar ve etiketler, Android için, Android 7.0'dan (API 24) başlayarak yazılmış. Testleri Robolectric'te koşar.
-
-```kotlin app/build.gradle.kts
-dependencies {
-    implementation("com.pantrixui.android:components:0.1.0")
-    testImplementation("com.pantrixui.android:testing:0.1.0")
-    testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation("androidx.compose.ui:ui-test-junit4")
-}
-
-android {
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
-    }
-}
-```
 :::
 
 :::table Öteki modüller
@@ -146,9 +126,6 @@ android {
 ## Uygulamayı temaya sarın {#theme toc="Tema"}
 
 Tema platformu, sistemin koyu kipini, azaltılmış hareketini ve dilini okur. Altındaki her bileşen onlara uyar.
-
-:::tabs
-### Compose Multiplatform
 
 ```kotlin App.kt
 import androidx.compose.runtime.Composable
@@ -172,39 +149,6 @@ fun App() {
     <string name="save">Kaydet</string>
 </resources>
 ```
-
-### Jetpack Compose
-
-Tema etkinliğin çizdiğinin kökünde bir kez durur, uygulama kenardan kenara çizer.
-
-```kotlin MainActivity.kt
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.res.stringResource
-import com.pantrixui.android.components.elements.button.PantrixButton
-import com.pantrixui.android.foundation.theme.PantrixTheme
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            PantrixTheme {
-                PantrixButton(text = stringResource(R.string.save), onClick = { /* … */ }, tagKey = "save")
-            }
-        }
-    }
-}
-```
-
-```xml res/values/strings.xml
-<resources>
-    <string name="save">Kaydet</string>
-</resources>
-```
-:::
 
 :::callout
 **Android Studio'nun sihirbazından gelen bir proje Material'la başlar:** `App.kt`'si `MaterialTheme`, `Button` ve `Text` çizer, `app/shared` da `compose-material3`'e bağımlıdır. O satırı bağımlılıklarından çıkarın ya da ekranları birer birer taşımak için `com.pantrixui:material3`'ün yanında tutun ([köprü](/docs/guides/material3)); `App.kt`'yi yukarıdaki gibi yazın; sihirbazın `Greeting.kt`'sini ve `compose_multiplatform` görselini silin.

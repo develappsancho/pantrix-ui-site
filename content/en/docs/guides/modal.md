@@ -86,6 +86,21 @@ A `margin` of none, content that fills itself and a scrim that is the theme's ba
 
 `dismissOnScrimClick = false` and `dismissOnBack = false` make the modal close only by a button in it; the scrim is then a fill a screen reader passes over.
 
+### 3.4. One that leaves the press to what is under it
+
+The other way round: in a filter bar that opens several popovers side by side, a press outside should both close the popover and reach what it lands on, so that one press goes from one to the next. A `Popup` that takes the focus swallows that press: the first one only closes. `PantrixPopover(passesPresses = true)` lets the press through, and the keyboard is still the popover's:
+
+```kotlin
+PantrixPopover(
+    visible = open == "date",
+    onDismissRequest = { if (open == "date") open = null },
+    anchor = { PantrixButton(text = stringResource(Res.string.date), onClick = { open = "date" }) },
+    passesPresses = true
+) { DateChoices() }
+```
+
+In a project without the library the setting is each platform's: on iOS, the desktop and the web `PopupProperties(focusable = true, consumePointerInputOutside = false)` (experimental, `@ExperimentalComposeUiApi`), on Android `PopupProperties(flags = FLAG_WATCH_OUTSIDE_TOUCH or FLAG_NOT_TOUCH_MODAL, …)`. The callback that asks to close can come after the press under it: `onDismissRequest` should close only while its own popover is open, or it closes the one that has just opened.
+
 ## 4. Without Pantrix {#without}
 
 Below is the shortest form that can be copied into a project without the library; it gives the scrim, Escape and the motion, not the focus trap and the fold. Pantrix's code (`ui/components/src/*Main/kotlin/com/pantrixui/components/overlay/modal/`) does the same with its tests and edge cases.

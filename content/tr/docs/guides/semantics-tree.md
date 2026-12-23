@@ -43,7 +43,7 @@ Dört ayrıntı:
 | # | Ayrıntı | Ne yapılır |
 | :--- | :--- | :--- |
 | 1 | Birleştirmek dolaşmayı durdurmaz: iOS birleşen düğümün altındaki düğümlerden de geçer, yalnızca onlar için öğe kurmaz | En büyük kazanç tembel listedendir; birleştirmek onun üstüne gelir |
-| 2 | iOS birleşik bir düğümün etiketini en çok beş yazıdan kurar; altıncısı etikette yoktur | Kısa olan birleştirilir: bir satır, bir hücre. Çok yazılı bir kartın tamamı değil |
+| 2 | iOS birleşik bir düğümün etiketini en çok beş yazıdan kurar; altıncısı etikette yoktur | Kısa olan birleştirilir: bir satır, bir hücre. Çok yazılı bir kartın tamamı değil. Bütünü tek düğme olacaksa sığmayan yazılar düğmenin değerine konur (`stateDescription`), iOS onu etiketin ardından okur: `PantrixDataTable`'ın listesinde basılan bir kayıt, kolonları düz yazıysa (`DataTableColumn.text`) öyle okunur |
 | 3 | Birleşen düğümün içindeki bir test etiketi birleşik ağaçta yoktur | Test onu `useUnmergedTree = true` ile bulur |
 | 4 | Tembel listede ekrandan çıkan satır kompozisyondan da çıkar | Satırın `rememberSaveable` ile tuttuğu durum geri döner; düz `remember` ile tuttuğu baştan başlar. Odağı alan bir satır bar'ın arkasında kalmasın diye satırlar listenin payını söyler ([scroll-padding](/docs/guides/scroll-padding) rehberi) |
 :::

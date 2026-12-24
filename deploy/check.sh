@@ -156,15 +156,15 @@ print("sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).dec
 ' "$WORK/body")"
 case "$BASE" in
     https://*)
-        check "a browser is told to come back over HTTPS alone, for a week" \
-            eval 'is "$(header Strict-Transport-Security)" "max-age=604800"'
+        check "a browser is told to come back over HTTPS alone, for a year" \
+            eval 'is "$(header Strict-Transport-Security)" "max-age=31536000"'
         ;;
     *)
         check "over plain HTTP no browser is told to keep to HTTPS" eval '[ -z "$(header Strict-Transport-Security)" ]'
         ;;
 esac
-check "the content security policy is reported, and allows the script every page holds" \
-    eval 'contains "$(header Content-Security-Policy-Report-Only)" "$script_hash" && contains "$(header Content-Security-Policy-Report-Only)" wasm-unsafe-eval'
+check "the content security policy is enforced, and allows the script every page holds" \
+    eval 'contains "$(header Content-Security-Policy)" "$script_hash" && contains "$(header Content-Security-Policy)" wasm-unsafe-eval'
 
 echo "Second name"
 if [ "${CHECK_WWW:-yes}" = no ]; then

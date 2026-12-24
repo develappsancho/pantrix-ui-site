@@ -59,8 +59,10 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ### Security
 
-- **HTTPS alone:** a browser that has been on the site comes back over HTTPS alone for a week, where it did for five
+- **HTTPS alone:** a browser that has been on the site comes back over HTTPS alone for a year, where it did for five
   minutes.
+- **What a page may load:** the site's own files and GitHub's answer about the latest release; a browser stops anything
+  else, where it only noted it before.
 
 ## [26.12.3] - 2026-12-03
 

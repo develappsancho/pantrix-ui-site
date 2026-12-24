@@ -12,16 +12,15 @@ This document keeps the site's work that was seen and not done then, or that wai
 
 Three items that stood in the library's open items and were taken here on 2026-12-23 as the site's own work.
 
-*   [ ] **The site stayed white on an iPhone 13 mini (2026-10-31).**
+*   [x] **The site stayed white on an iPhone 13 mini (2026-10-31).**
     *   Where: `app/webApp/src/webMain/resources/site.js` (the loader) and the two builds, `site-wasm.js` and `site-js.js`.
     *   What: on iOS 27.2 the page was white in Safari and in Chrome (both WebKit). The app ran and took taps, but what it drew was not seen; the same copy was drawn over HTTP and white over HTTPS.
-    *   Note: since 26.11.2 WebKit is given the JavaScript build, as WebKit 27.2 leaves the Wasm build blank. Whether that change cured this phone has not been looked at.
-    *   Next: open the site on the phone in a normal tab and in a private one. If it is white in the private one alone, load it again with "Reduce Protections"; if it is drawn then, the cause is Safari's fingerprinting protection.
-*   [ ] **Make HSTS longer and enforce the CSP (2026-10-31).**
+    *   Note: since 26.11.2 WebKit is given the JavaScript build, as WebKit 27.2 leaves the Wasm build blank.
+    *   Closed (2026-12-24): by the owner's decision, without being tried. Whether that change cured this phone has not been looked at; if it is seen again, a new item is opened.
+*   [x] **Make HSTS longer and enforce the CSP (2026-10-31).**
     *   Where: `deploy/web/05-site-address.envsh` (`SITE_HSTS`), `deploy/web/default.conf.template`, `deploy/check.sh`.
-    *   Done: HSTS went from five minutes to a week (`max-age=604800`, 2026-12-24).
-    *   Left: a year (`max-age=31536000`) once a week has gone well. The CSP is only reported today (`Content-Security-Policy-Report-Only`): name the header `Content-Security-Policy` and change `check.sh` with it.
-    *   Measured (2026-12-24): all 316 pages of the build with 1.0.0 were opened on this machine in headless Chrome, and none broke it. A break made on purpose was seen by the same tour. The pages were opened, and not used.
+    *   Done (2026-12-24): HSTS is a year (`max-age=31536000`), by the owner's decision without waiting out the week between on the host. The CSP is enforced (`Content-Security-Policy`). `check.sh` checks both.
+    *   Measured (2026-12-24): with the policy enforced all 318 pages were opened on this machine, and what it could stop was done (downloading a file, exporting a chart, asking the server, asking GitHub, the JavaScript build): nothing was stopped. A break made on purpose is seen by the same tour.
 *   [x] **What is left between the site and the library round's APIs (2026-10-28).**
     *   Where: `core/designsystem/…/chrome/NavList.kt`, `feature/adaptive/…/SimApps.kt`.
     *   What: the side menu is the site's own `NavList` and not `PantrixSidebar`. On the site the row of a group of components both leads to a page and shows its components under it; a `SidebarItem` with children only opens and closes, in 1.0.0 as well.

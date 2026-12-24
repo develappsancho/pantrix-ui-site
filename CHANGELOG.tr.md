@@ -56,7 +56,9 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ### Güvenlik
 
-- **Yalnızca HTTPS:** siteye gelmiş bir tarayıcı bir hafta boyunca yalnızca HTTPS'le döner; bu beş dakikaydı.
+- **Yalnızca HTTPS:** siteye gelmiş bir tarayıcı bir yıl boyunca yalnızca HTTPS'le döner; bu beş dakikaydı.
+- **Bir sayfanın yükleyebildikleri:** sitenin kendi dosyaları ve GitHub'ın son sürüm için verdiği yanıt; tarayıcı
+  başkasını durdurur, önce yalnızca not ediyordu.
 
 ## [26.12.3] - 2026-12-03
 

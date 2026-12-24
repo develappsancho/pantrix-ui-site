@@ -12,16 +12,15 @@ Bu belge, sitede görülüp o an yapılmayan ya da bir bakış veya karar bekley
 
 Kütüphanenin açık maddelerinde duran, 2026-12-23'te sitenin kendi işi olarak buraya alınan üç iş.
 
-*   [ ] **Site, bir iPhone 13 mini'de beyaz kalıyordu (2026-10-31).**
+*   [x] **Site, bir iPhone 13 mini'de beyaz kalıyordu (2026-10-31).**
     *   Nerede: `app/webApp/src/webMain/resources/site.js` (yükleyici) ve iki sürüm, `site-wasm.js` ile `site-js.js`.
     *   Ne: iOS 27.2'de, Safari'de ve Chrome'da (ikisi de WebKit) sayfa beyazdı. Uygulama çalışıyor, dokunuşları alıyor, ama çizdiği görünmüyordu; aynı kopya HTTP'de çiziliyor, HTTPS'te beyaz kalıyordu.
-    *   Not: 26.11.2'den beri WebKit'e JavaScript sürümü veriliyor, çünkü WebKit 27.2 Wasm sürümünü boş bırakıyor. O değişikliğin bu telefonu düzeltip düzeltmediğine bakılmadı.
-    *   Sıradaki: Telefonda siteyi bir normal, bir de özel sekmede açmak. Yalnızca özel sekmede beyazsa "Korumaları Azalt" ile yeniden yüklemek; çizerse sebep Safari'nin parmak izi korumasıdır.
-*   [ ] **HSTS süresini uzatmak ve CSP'yi uygulamak (2026-10-31).**
+    *   Not: 26.11.2'den beri WebKit'e JavaScript sürümü veriliyor, çünkü WebKit 27.2 Wasm sürümünü boş bırakıyor.
+    *   Kapandı (2026-12-24): sahibinin kararıyla, denenmeden. O değişikliğin bu telefonu düzeltip düzeltmediğine bakılmadı; yeniden görülürse yeni bir madde açılır.
+*   [x] **HSTS süresini uzatmak ve CSP'yi uygulamak (2026-10-31).**
     *   Nerede: `deploy/web/05-site-address.envsh` (`SITE_HSTS`), `deploy/web/default.conf.template`, `deploy/check.sh`.
-    *   Yapılan: HSTS beş dakikadan bir haftaya çıktı (`max-age=604800`, 2026-12-24).
-    *   Kalan: Bir hafta sorunsuz geçince bir yıl (`max-age=31536000`). CSP bugün yalnızca raporlanıyor (`Content-Security-Policy-Report-Only`); başlığı `Content-Security-Policy` yapmak ve `check.sh`'i ona göre değiştirmek.
-    *   Ölçülen (2026-12-24): 1.0.0'lı sürümün 316 sayfasının hepsi yerelde, başsız Chrome'da açıldı: hiçbir ihlal yok. Bilerek yapılan bir ihlal aynı turda görüldü. Sayfalar açıldı, içlerinde gezilmedi.
+    *   Tamamlandı (2026-12-24): HSTS bir yıl (`max-age=31536000`), sahibinin kararıyla bir haftalık ara basamak canlıda beklenmeden. CSP uygulanıyor (`Content-Security-Policy`). `check.sh` ikisini de denetler.
+    *   Ölçülen (2026-12-24): uygulanan politikayla 318 sayfanın hepsi yerelde açıldı ve politikanın takılabileceği işler yapıldı (dosya indirmek, grafik dışa aktarmak, sunucuya sormak, GitHub'a sormak, JavaScript sürümü): hiçbir şey durdurulmadı. Bilerek yapılan bir ihlal aynı turda görülüyor.
 *   [x] **Site kütüphane turunun API'lerine geçerken kalan farklar (2026-10-28).**
     *   Nerede: `core/designsystem/…/chrome/NavList.kt`, `feature/adaptive/…/SimApps.kt`.
     *   Ne: Kenar menüsü `PantrixSidebar` değil, sitenin kendi `NavList`'i. Sitede bir bileşen grubunun satırı hem bir sayfaya götürür hem altında bileşenlerini gösterir; `SidebarItem`'da çocuğu olan satır yalnızca açılıp kapanır, 1.0.0'da da böyle.

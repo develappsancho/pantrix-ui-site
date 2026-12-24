@@ -97,6 +97,12 @@ class StaticPagesTest {
         assertTrue("<a href=\"/tr/android/components\">" in file, file)
         assertTrue("<a href=\"/tr/android/docs/introduction\">" in file, file)
         assertTrue("<a href=\"/tr/theme\">" in file, "a page that is one for both")
+        assertTrue("<header><a href=\"/tr/android\">" in file, "the site's name leads to the library's start page")
+        val multiplatform = StaticDocument(TEMPLATE, SITE).of(
+            button(Language.Turkish, Library.Multiplatform),
+            button(Language.English, Library.Multiplatform)
+        )
+        assertTrue("<header><a href=\"/tr\">" in multiplatform, multiplatform)
     }
 
     @Test

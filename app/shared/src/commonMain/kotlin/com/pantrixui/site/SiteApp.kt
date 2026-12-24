@@ -60,6 +60,7 @@ import com.pantrixui.site.core.navigation.Navigator
 import com.pantrixui.site.core.navigation.NoNavigationHistory
 import com.pantrixui.site.core.navigation.rememberNavigator
 import com.pantrixui.site.core.routing.SiteRoutes
+import com.pantrixui.site.core.routing.startPage
 import com.pantrixui.site.feature.adaptive.AdaptiveRoute
 import com.pantrixui.site.feature.ai.AiRoute
 import com.pantrixui.site.feature.ai.AskRoute
@@ -144,7 +145,7 @@ fun SiteApp(
  */
 private fun Navigator<Route>.showStartOf(library: Library) {
     if (current == Route.Home || current == Route.Android) {
-        navigate(if (library == Library.Android) Route.Android else Route.Home)
+        navigate(library.startPage)
     }
 }
 
@@ -190,7 +191,7 @@ private fun SiteShell(
     ) {
         SiteHeader(
             links = headerLinks(strings, route),
-            onNavigate = { key -> navigator.navigate(SitePart.of(key)?.route ?: Route.Home) },
+            onNavigate = { key -> navigator.navigate(SitePart.of(key)?.route ?: state.library.startPage) },
             library = state.library,
             onLibrary = LocalChooseLibrary.current,
             onSearch = onSearch,

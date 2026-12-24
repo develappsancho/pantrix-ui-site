@@ -151,6 +151,37 @@ class SiteAppTest {
     }
 
     @Test
+    fun the_site_s_name_leads_to_the_start_page_of_the_library_chosen() = siteAt(Route.Component("button")) {
+        chooseLibrary(Library.Android)
+        untilAt("/android/components/button")
+        press(hasTestTag("Site_home"))
+        untilAt("/android")
+        until("the page of Pantrix UI Android") { has(hasPantrixTag("Button", "androidBrowse")) }
+        press(hasPantrixTag("Button", "androidBrowse"))
+        untilAt("/android/components")
+        chooseLibrary(Library.Multiplatform)
+        untilAt("/components")
+        press(hasTestTag("Site_home"))
+        untilAt("/")
+        until("the home page") { has(hasPantrixTag("Button", "homeBrowse")) }
+        assertEquals(Library.Multiplatform, library())
+    }
+
+    @Test
+    fun the_site_s_name_leads_there_from_a_page_that_is_one_for_both_libraries() =
+        siteAt(Route.Roadmap, SiteSize.Phone, language = Language.Turkish) {
+            chooseLibrary(Library.Android)
+            until("Jetpack Compose chosen") { library() == Library.Android }
+            assertEquals("/tr/roadmap", address())
+            press(hasTestTag("Site_home"))
+            untilAt("/tr/android")
+            // Pressed again on the start page, the name leaves the reader there.
+            press(hasTestTag("Site_home"))
+            untilAt("/tr/android")
+            assertEquals(Library.Android, library())
+        }
+
+    @Test
     fun a_page_with_no_text_for_the_library_says_so_and_keeps_its_address() =
         siteAt(Route.Doc("detekt-settings"), SiteSize.Tablet) {
             val line = hasText("This page is Compose Multiplatform", substring = true)

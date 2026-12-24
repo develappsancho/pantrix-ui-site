@@ -84,7 +84,9 @@ internal class StaticPages(
                 head.title.of(language),
                 head.description.of(language),
                 kickerOf(route),
-                words + links
+                words + links,
+                // The page of Pantrix UI Android is that library's own; any other landing page is of none.
+                SiteRoutes.libraryNamedBy(SiteRoutes.pathOf(route)) ?: Library.Multiplatform
             )
         }
 

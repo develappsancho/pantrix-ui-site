@@ -52,6 +52,15 @@ class SiteRoutesTest {
     }
 
     @Test
+    fun each_library_has_a_start_page_of_its_own() {
+        assertEquals(Route.Home, Library.Multiplatform.startPage)
+        assertEquals(Route.Android, Library.Android.startPage)
+        // The page of Pantrix UI Android, opened by its address, chooses the library it is the start of.
+        val address = SiteRoutes.addressOf(Library.Android.startPage, Language.Turkish, Library.Android)
+        assertEquals(SiteLocation(Language.Turkish, Route.Android, Library.Android), SiteRoutes.locationOf(address))
+    }
+
+    @Test
     fun only_a_page_of_each_library_names_the_library_in_its_address() {
         fun android(
             route: Route,

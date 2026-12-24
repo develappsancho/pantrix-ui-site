@@ -25,7 +25,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **The library of your project:** a switch beside the site's name, between Compose Multiplatform and Jetpack Compose.
   With Jetpack Compose chosen a component's page shows its import, its examples, its API and its styles as Pantrix UI
   Android has them, at an address of its own (`/android/components/button`) that opens in the same library wherever it
-  is shared; the choice is kept for the next visit, and a page written for Compose Multiplatform alone says so.
+  is shared; the site's name leads to the start page of the library chosen; the choice is kept for the next visit, and
+  a page written for Compose Multiplatform alone says so.
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix

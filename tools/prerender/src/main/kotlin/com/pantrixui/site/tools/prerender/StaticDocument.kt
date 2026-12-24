@@ -7,6 +7,7 @@ import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.ShareImage
 import com.pantrixui.site.core.routing.SiteRoutes
+import com.pantrixui.site.core.routing.startPage
 
 /**
  * A page's HTML file: the web app's own `index.html`, with the page's head (its title, its description, its address
@@ -117,6 +118,7 @@ internal class StaticDocument(
     ): String {
         val strings = SiteStrings.of(language)
         val html = Html(language, library)
+        val home = SiteRoutes.addressOf(library.startPage, language)
         val sections = listOf(
             strings.docs to Route.Doc("introduction"),
             strings.components to Route.Components,
@@ -141,7 +143,7 @@ internal class StaticDocument(
         }
         return """
     <div id="static">
-        <header><a href="${Html.text(SiteRoutes.addressOf(Route.Home, language))}"><strong>$SITE_NAME</strong></a>
+        <header><a href="${Html.text(home)}"><strong>$SITE_NAME</strong></a>
             <nav>$sections$switch</nav></header>
         <main>
 $body

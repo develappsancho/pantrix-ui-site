@@ -163,6 +163,16 @@ object SiteRoutes {
 }
 
 /**
+ * The start page of [this] library, which the site's name in the header leads to while it is the one chosen: the
+ * landing page, which is Compose Multiplatform's, or that of Pantrix UI Android.
+ */
+val Library.startPage: Route
+    get() = when (this) {
+        Library.Multiplatform -> Route.Home
+        Library.Android -> Route.Android
+    }
+
+/**
  * What an address asks for.
  *
  * @property language the language its pages are in.

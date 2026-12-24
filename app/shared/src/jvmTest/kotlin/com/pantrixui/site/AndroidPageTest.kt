@@ -74,11 +74,4 @@ class AndroidPageTest {
             }
         }
     }
-
-    @Test
-    fun its_mark_leads_home_where_the_library_stays_chosen() = siteAt(Route.Android, SiteSize.Phone) {
-        press(hasTestTag("Site_home"))
-        untilAt("/")
-        assertEquals(Library.Android, library())
-    }
 }

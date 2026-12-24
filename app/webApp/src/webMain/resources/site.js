@@ -5,7 +5,12 @@
 // The Wasm build can fail where the test below passes: a phone's browser can run out of memory for its code, or refuse
 // a module. A failure of Wasm before the app has drawn its first frame starts the JavaScript build instead. Where that
 // fails too, or the browser has no Wasm at all, the page's static words are shown: index.html's `app` mark is taken
-// away, and its styles show the words the build wrote for the page.
+// away, and its styles show the words the build wrote for the page. So they are where a build's script cannot be read
+// at all, as in a browser that does not know its syntax.
+//
+// Not every failure says so: a build can hang, or stop on an error that is not known for what it is, and a slow network
+// can keep it. A reader who has waited LATE without a first frame is shown the page's words meanwhile (index.html's
+// `late` mark), with the loading mark small in a corner: the build goes on under them, and takes the page once it draws.
 //
 // WebKit, Safari and every browser on iOS, is given the JavaScript build whatever it runs. From WebKit 27.2 on its
 // Wasm compiler, once warm, gets the Wasm build's measuring of text wrong: the app draws its first frame and stops on
@@ -23,6 +28,10 @@
     ]);
     var WASM = "site-wasm.js";
     var JS = "site-js.js";
+    // How long a reader waits for the first frame before the words are shown, and how often it is looked for, in
+    // milliseconds. A page in a tab behind another draws nothing, and its time there is not counted.
+    var LATE = 15000;
+    var LOOK = 250;
 
     // The build that is starting: "wasm" or "js", and null once there is none left to try.
     var starting = null;
@@ -43,6 +52,25 @@
     function showStaticWords() {
         starting = null;
         document.documentElement.classList.remove("app");
+        document.documentElement.classList.remove("late");
+    }
+
+    // Shows the words over the app while it is not drawn, and takes them away once it is.
+    function showWordsMeanwhile() {
+        document.documentElement.classList.add("late");
+    }
+
+    function watchForTheFirstFrame() {
+        var waited = 0;
+        var watch = setInterval(function () {
+            if (starting !== null && !drawn()) {
+                if (!document.hidden) waited += LOOK;
+                if (waited >= LATE) showWordsMeanwhile();
+                return;
+            }
+            clearInterval(watch);
+            document.documentElement.classList.remove("late");
+        }, LOOK);
     }
 
     function startJavaScript() {
@@ -74,9 +102,21 @@
         return String(error && error.stack || "").indexOf(script) >= 0;
     }
 
-    function failed(error) {
-        if (starting === null || drawn() || !wasmFailed(error)) return;
-        if (starting === "wasm") {
+    // Whether the browser could not read the script that is starting: an error of its syntax in the script's own file,
+    // which none of the script's code threw. Nothing of that build has run, and nothing of it will.
+    function unread(error, file) {
+        var script = starting === "wasm" ? WASM : JS;
+        return error instanceof SyntaxError && String(file || "").split(/[?#]/)[0].slice(-script.length) === script &&
+            !thrownBy(error, script);
+    }
+
+    function failed(error, file) {
+        if (starting === null || drawn()) return;
+        if (!wasmFailed(error) && !unread(error, file)) {
+            // An error of the last build's own before its first frame: it may be the end of it or not, so the words are
+            // shown without waiting, and the build may still take the page.
+            if (starting === "js" && thrownBy(error, JS)) showWordsMeanwhile();
+        } else if (starting === "wasm") {
             console.warn("Pantrix UI: the Wasm build failed before it was drawn, the JavaScript build starts.", error);
             startJavaScript();
         } else if (!thrownBy(error, WASM)) {
@@ -86,7 +126,7 @@
     }
 
     window.addEventListener("error", function (event) {
-        failed(event.error);
+        failed(event.error, event.filename);
     });
     window.addEventListener("unhandledrejection", function (event) {
         failed(event.reason);
@@ -106,4 +146,5 @@
     } else {
         showStaticWords();
     }
+    if (starting !== null) watchForTheFirstFrame();
 })();

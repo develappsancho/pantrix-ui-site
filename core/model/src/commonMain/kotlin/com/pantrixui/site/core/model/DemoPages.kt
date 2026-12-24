@@ -25,6 +25,7 @@ object DemoPages {
         "typography" to ("/foundations" to "type"),
         "spacing" to ("/foundations" to "spacing"),
         "shapes" to ("/foundations" to "shape"),
+        "icon-sizes" to ("/foundations" to "icon-sizes"),
         "elevation" to ("/foundations" to "elevation"),
         "motion" to ("/foundations" to "motion"),
         "density" to ("/foundations" to "density"),

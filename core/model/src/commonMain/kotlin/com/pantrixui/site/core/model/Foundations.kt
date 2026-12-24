@@ -15,7 +15,9 @@ enum class FoundationSection(
     Type("type", Words("Typography", "Yazı")),
     Spacing("spacing", Words("Spacing", "Boşluk")),
     Shape("shape", Words("Shape", "Şekil")),
+    IconSize("icon-sizes", Words("Icon sizes", "İkon boyutları")),
     Elevation("elevation", Words("Elevation", "Yükselti")),
+    Shadow("shadows", Words("Shadows", "Gölgeler")),
     Motion("motion", Words("Motion", "Hareket")),
     Density("density", Words("Density", "Yoğunluk"))
 }

@@ -19,12 +19,19 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **A component's page:** fifty more examples, running live with their code: groups in a select, a tooltip a press
   keeps open, a step funnel with its losses, sizes of tags and list items, and more.
 - **Roadmap:** 0.4.0 and 1.0.0 among what shipped and among the versions.
+- **Compatibility:** a page about what 1.x promises an app and what it does not, with the calls that change on the way
+  to 1.0.0 from 0.4 and from 0.3, beside the changelog.
+- **Foundations:** the icon sizes and the shadows, each of their five steps drawn from the theme.
 
 ### Changed
 
 - **Pantrix UI 1.0.0:** the lines that install the library, on the home page, in Installation and for coding
   assistants, the AI page's files and their sizes, the skill, the guides and the MCP server at `/mcp`, which gives an
   assistant the documents of 1.0.0; Installation asks for `compileSdk` 37.2.
+- **The adaptive page's simulator:** the shop's sidebar counts what is in the inbox and in the orders at the end of
+  their rows, as the design draws it.
+- **A page that is late to open on the web:** after fifteen seconds its words are shown to be read while the app goes on
+  loading under them, and the app takes the page once it is there.
 - **Changelog:** it says what 1.x promises: an app that compiles with one version of 1.x compiles with every later one.
 - **Roadmap:** the library for SwiftUI is being built; it and the library for Jetpack Compose are said to be not
   published yet; and server-driven UI is planned for 1.x.
@@ -45,6 +52,9 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   page.
 - **Screen readers on the web:** on the AI assistants' page a screen reader reads on past the address of `llms.txt`,
   where what it is given of the page had stopped.
+- **An old browser on the web:** where it cannot read the app's script the page's words are shown; the loading mark
+  turned for good.
+- **The adaptive page's simulator:** the shop's name stands clear of the window's corner, which hid its first letter.
 - **Guides:** the page no longer says a number of guides that had grown old.
 
 ### Security

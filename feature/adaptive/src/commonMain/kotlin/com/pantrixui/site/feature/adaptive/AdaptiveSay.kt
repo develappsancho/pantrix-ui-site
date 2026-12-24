@@ -43,6 +43,14 @@ internal object AdaptiveSay {
         Words("People", "Kişiler"),
         Words("Settings", "Ayarlar")
     )
+
+    /** What each part of the shop's navigation counts, where it does, and what a screen reader says of it. */
+    val Counts: List<Pair<Int, Words>?> = listOf(
+        6 to Words("6 unread", "6 okunmamış"),
+        24 to Words("24 open", "24 açık"),
+        null,
+        null
+    )
     val ShopAdmin = Words("Shop admin", "Mağaza yönetimi")
     val History = Words("History", "Geçmiş")
     val TrackTheParcel = Words("Track the parcel", "Kargoyu izle")

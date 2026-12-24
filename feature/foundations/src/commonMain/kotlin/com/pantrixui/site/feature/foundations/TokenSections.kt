@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -41,6 +42,7 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.foundation.token.density.PantrixDensity
+import com.pantrixui.foundation.token.shadow.pantrixShadow
 import com.pantrixui.foundation.token.shape.PantrixShapes
 import com.pantrixui.site.core.designsystem.PantrixPreset
 import com.pantrixui.site.core.designsystem.SiteLayout
@@ -342,11 +344,42 @@ private fun radius(shape: Shape): Int {
     return corner.toPx(Size(SHAPE_PROBE, SHAPE_PROBE), Density(1f)).roundToInt()
 }
 
+/** The icon sizes: one icon at each of the scale's steps. */
+@Composable
+internal fun IconSizeSection(modifier: Modifier) {
+    val language = LocalLanguage.current
+    val layout = SiteTheme.layout
+    val sizes = PantrixTheme.iconSizes
+    val steps = listOf("xs" to sizes.xs, "sm" to sizes.sm, "md" to sizes.md, "lg" to sizes.lg, "xl" to sizes.xl)
+    Section(FoundationSection.IconSize.title.of(language), modifier) {
+        if (layout == SiteLayout.Desktop) {
+            Lead(
+                FoundationsSay.IconSizeLeadStart.of(language),
+                "IconSizeRole",
+                FoundationsSay.IconSizeLeadEnd.of(language)
+            )
+        }
+        Steps(steps, onGround = false) { (name, size), tile ->
+            StepCard(
+                name = name,
+                measure = "${size.value.roundToInt()}dp",
+                modifier = tile.border(1.dp, PantrixTheme.colors.border, STEP_SHAPE)
+            ) {
+                PantrixIcon(
+                    imageVector = PantrixIcons.Bell,
+                    contentDescription = null,
+                    tint = PantrixTheme.colors.primary.color,
+                    size = size
+                )
+            }
+        }
+    }
+}
+
 /** The elevation: a card at each of the theme's heights over the page's ground. */
 @Composable
 internal fun ElevationSection(modifier: Modifier) {
     val language = LocalLanguage.current
-    val layout = SiteTheme.layout
     val elevation = PantrixTheme.elevation
     val steps = listOf(
         "none" to elevation.none,
@@ -356,54 +389,94 @@ internal fun ElevationSection(modifier: Modifier) {
         "xl" to elevation.xl
     )
     Section(FoundationSection.Elevation.title.of(language), modifier) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(SiteTheme.colors.canvas, RoundedCornerShape(16.dp))
-                .padding(
-                    when (layout) {
-                        SiteLayout.Desktop -> 28.dp
-                        SiteLayout.Tablet -> 24.dp
-                        SiteLayout.Phone -> 18.dp
+        Steps(steps, onGround = true) { (name, height), tile ->
+            val flat = height == 0.dp
+            val edge = if (flat) ", ${FoundationsSay.ABorder.of(language)}" else ""
+            StepCard(
+                name = name,
+                measure = "${height.value.roundToInt()}dp$edge",
+                modifier = tile.then(
+                    if (flat) {
+                        Modifier.border(1.dp, PantrixTheme.colors.border, STEP_SHAPE)
+                    } else {
+                        Modifier.shadow(height, STEP_SHAPE)
                     }
                 )
-        ) {
-            if (layout == SiteLayout.Phone) {
-                // Two to a row, the highest across the last.
-                Grid(steps.dropLast(1), columns = 2, gap = 14.dp, last = steps.last()) { (name, height), tile ->
-                    ElevationCard(name, height, tile)
-                }
-            } else {
-                Grid(
-                    steps,
-                    columns = steps.size,
-                    gap = if (layout ==
-                        SiteLayout.Desktop
-                    ) {
-                        18.dp
-                    } else {
-                        14.dp
-                    }
-                ) { (name, height), tile ->
-                    ElevationCard(name, height, tile)
-                }
-            }
+            )
         }
     }
 }
 
+/** The shadows: a card under each of the theme's, over the page's ground, with how its widest layer falls. */
 @Composable
-private fun ElevationCard(
-    name: String,
-    height: Dp,
-    modifier: Modifier
-) {
+internal fun ShadowSection(modifier: Modifier) {
     val language = LocalLanguage.current
+    val shadows = PantrixTheme.shadows
+    val steps = listOf(
+        "xs" to shadows.xs,
+        "sm" to shadows.sm,
+        "md" to shadows.md,
+        "lg" to shadows.lg,
+        "xl" to shadows.xl
+    )
+    Section(FoundationSection.Shadow.title.of(language), modifier) {
+        if (SiteTheme.layout == SiteLayout.Desktop) {
+            Lead(FoundationsSay.ShadowLeadStart.of(language), "ShadowRole", FoundationsSay.ShadowLeadEnd.of(language))
+        }
+        Steps(steps, onGround = true) { (name, shadow), tile ->
+            val widest = shadow.layers.maxBy { it.blur }
+            StepCard(
+                name = name,
+                measure = "y ${widest.offsetY.value.roundToInt()} · ${FoundationsSay.Blur.of(language)} " +
+                    "${widest.blur.value.roundToInt()}dp",
+                modifier = tile.pantrixShadow(shadow, STEP_SHAPE)
+            )
+        }
+    }
+}
+
+/**
+ * The five [steps] of a scale, a card each: side by side, and two to a row on a phone with the last across its own.
+ *
+ * @param onGround whether they stand on the page's ground, which a card lifts off, or on the page itself.
+ */
+@Composable
+private fun <T> Steps(
+    steps: List<T>,
+    onGround: Boolean,
+    card: @Composable (T, Modifier) -> Unit
+) {
     val layout = SiteTheme.layout
-    val shape = RoundedCornerShape(14.dp)
-    val measure =
-        "${height.value.roundToInt()}dp" + if (height == 0.dp) ", ${FoundationsSay.ABorder.of(language)}" else ""
-    val content: @Composable () -> Unit = {
+    val ground = if (onGround) {
+        Modifier.background(SiteTheme.colors.canvas, RoundedCornerShape(16.dp)).padding(
+            when (layout) {
+                SiteLayout.Desktop -> 28.dp
+                SiteLayout.Tablet -> 24.dp
+                SiteLayout.Phone -> 18.dp
+            }
+        )
+    } else {
+        Modifier
+    }
+    Box(Modifier.fillMaxWidth().then(ground)) {
+        if (layout == SiteLayout.Phone) {
+            Grid(steps.dropLast(1), columns = 2, gap = 14.dp, last = steps.last(), tile = card)
+        } else {
+            Grid(steps, columns = steps.size, gap = if (layout == SiteLayout.Desktop) 18.dp else 14.dp, tile = card)
+        }
+    }
+}
+
+/** A step of a scale: its name and its measure on a card, with what [mark] draws beside them. */
+@Composable
+private fun StepCard(
+    name: String,
+    measure: String,
+    modifier: Modifier,
+    mark: (@Composable () -> Unit)? = null
+) {
+    val layout = SiteTheme.layout
+    val words: @Composable () -> Unit = {
         PantrixText(text = name, style = mono(12.5.sp, FontWeight.SemiBold), color = PantrixTheme.colors.textPrimary)
         PantrixText(text = measure, style = strong(12.5.sp, FontWeight.Medium), color = SiteTheme.colors.muted)
     }
@@ -415,21 +488,17 @@ private fun ElevationCard(
                 SiteLayout.Phone -> 72.dp
             }
         )
-        .then(
-            if (height ==
-                0.dp
-            ) {
-                Modifier.border(1.dp, PantrixTheme.colors.border, shape)
-            } else {
-                Modifier.shadow(height, shape)
-            }
-        )
-        .background(PantrixTheme.colors.surface, shape)
+        .background(PantrixTheme.colors.surface, STEP_SHAPE)
         .padding(horizontal = 14.dp, vertical = 12.dp)
-    if (layout == SiteLayout.Phone) {
-        Row(card, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) { content() }
+    if (mark != null) {
+        Row(card, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) { words() }
+            mark()
+        }
+    } else if (layout == SiteLayout.Phone) {
+        Row(card, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) { words() }
     } else {
-        Column(card, verticalArrangement = Arrangement.SpaceBetween) { content() }
+        Column(card, verticalArrangement = Arrangement.SpaceBetween) { words() }
     }
 }
 
@@ -639,5 +708,6 @@ private const val LARGE_ROLES = 5
 private const val PHONE_SHAPES = 3
 private const val BAR_SCALE = 4
 private const val SHAPE_PROBE = 1000f
+private val STEP_SHAPE = RoundedCornerShape(14.dp)
 private val DOT = 20.dp
 private val DOT_INSET = 4.dp

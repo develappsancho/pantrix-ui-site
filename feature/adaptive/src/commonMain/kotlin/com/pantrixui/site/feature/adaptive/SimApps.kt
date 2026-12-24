@@ -38,6 +38,8 @@ import com.pantrixui.components.data.listitem.ListItemDivider
 import com.pantrixui.components.data.listitem.ListItemSizeStyle
 import com.pantrixui.components.data.listitem.ListItemStyle
 import com.pantrixui.components.data.listitem.PantrixListItem
+import com.pantrixui.components.elements.badge.BadgeColors
+import com.pantrixui.components.elements.badge.ItemBadge
 import com.pantrixui.components.elements.button.ButtonVariant
 import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.elements.icon.PantrixIcon
@@ -52,6 +54,7 @@ import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.foundation.token.shape.ShapeSpec
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Words
 
 /**
  * A shop's inbox as Pantrix lays it out in the window it is drawn in: its navigation where Pantrix's scaffold puts it,
@@ -85,7 +88,7 @@ internal fun InboxApp(
                                         key = item.key,
                                         label = item.label,
                                         icon = item.icon,
-                                        detail = SIDEBAR_COUNTS[index],
+                                        badge = countBadge(AdaptiveSay.Counts[index], language),
                                         tagKey = item.key
                                     )
                                 }
@@ -96,7 +99,14 @@ internal fun InboxApp(
                         expanded = emptySet(),
                         onExpandedChange = {},
                         adaptive = false,
-                        header = { PantrixText(text = AdaptiveSay.ShopAdmin.of(language), style = fontWeightBold()) },
+                        // The header lays itself out: its words start where the rows' icons do.
+                        header = {
+                            PantrixText(
+                                text = AdaptiveSay.ShopAdmin.of(language),
+                                style = fontWeightBold(),
+                                modifier = Modifier.padding(horizontal = HEADER_START, vertical = HEADER_ROOM)
+                            )
+                        },
                         insets = insets,
                         tagKey = "simSidebar"
                     )
@@ -341,8 +351,25 @@ internal fun VideoApp(language: Language) {
     )
 }
 
-/** What each of the sidebar's items counts. */
-private val SIDEBAR_COUNTS = listOf("6", "24", null, null)
+/**
+ * The number at the end of a sidebar's row, in the quiet of the row's words, as the design writes it: it counts what is
+ * there and calls for nothing, so it is no filled badge. A screen reader is told what is counted.
+ */
+@Composable
+private fun countBadge(
+    count: Pair<Int, Words>?,
+    language: Language
+): ItemBadge? = count?.let { (number, what) ->
+    ItemBadge(
+        contentDescription = what.of(language),
+        count = number,
+        colors = BadgeColors(container = Color.Transparent, content = PantrixTheme.colors.textSecondary)
+    )
+}
+
+/** The room beside the sidebar's title, and over and under it. */
+private val HEADER_START = 20.dp
+private val HEADER_ROOM = 16.dp
 
 private val CALL_ICONS = listOf(PantrixIcons.Info, PantrixIcons.Eye, PantrixIcons.Upload, PantrixIcons.Close)
 private val CALL_GROUND = Color(0xFF1D3362)

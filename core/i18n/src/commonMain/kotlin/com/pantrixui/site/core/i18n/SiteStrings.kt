@@ -25,6 +25,7 @@ import com.pantrixui.site.core.model.Language
  * @property download the page of the desktop app, to download.
  * @property references the apps built with Pantrix UI, in a menu and at the page's foot.
  * @property changelog the changelog.
+ * @property compatibility the page about what a version promises the next.
  * @property searchTheDocs what the search box says before anything is typed.
  * @property switchToLight the theme button, in the dark theme.
  * @property switchToDark the theme button, in the light theme.
@@ -116,6 +117,7 @@ class SiteStrings(
     val download: String,
     val references: String,
     val changelog: String,
+    val compatibility: String,
     val searchTheDocs: String,
     val switchToLight: String,
     val switchToDark: String,
@@ -250,6 +252,7 @@ class SiteStrings(
             download = "Download",
             references = "References",
             changelog = "Changelog",
+            compatibility = "Compatibility",
             searchTheDocs = "Search the docs",
             switchToLight = "Switch to the light theme",
             switchToDark = "Switch to the dark theme",
@@ -355,6 +358,7 @@ class SiteStrings(
             download = "İndir",
             references = "Referanslar",
             changelog = "Değişiklik günlüğü",
+            compatibility = "Uyumluluk",
             searchTheDocs = "Belgelerde ara",
             switchToLight = "Açık temaya geç",
             switchToDark = "Koyu temaya geç",

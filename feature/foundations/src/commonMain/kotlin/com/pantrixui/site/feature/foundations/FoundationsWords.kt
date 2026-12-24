@@ -8,10 +8,11 @@ internal object FoundationsSay {
     val Title = Words("Foundations", "Temeller")
     val Lead = Words(
         "The tokens every component is drawn with. This page shows them in the Pantrix preset, the look this site " +
-            "wears: a brand's colours, type and shapes over Pantrix's own spacing, elevation, motion and density.",
+            "wears: a brand's colours, type and shapes over Pantrix's own spacing, icon sizes, elevation, shadows, " +
+            "motion and density.",
         "Her bileşenin çizildiği tokenlar. Bu sayfa onları sitenin giydiği görünüşte, Pantrix hazır ayarında " +
-            "gösteriyor: Pantrix'in kendi boşluğu, yükseltisi, hareketi ve yoğunluğu üstünde bir markanın renkleri, " +
-            "yazısı ve şekilleri."
+            "gösteriyor: Pantrix'in kendi boşluğu, ikon boyutları, yükseltisi, gölgeleri, hareketi ve yoğunluğu " +
+            "üstünde bir markanın renkleri, yazısı ve şekilleri."
     )
     val LeadTablet = Words(
         "The tokens every component is drawn with, in the Pantrix preset: a brand's colours, type and shapes over " +
@@ -67,9 +68,11 @@ internal object FoundationsSay {
     // Typography.
     val TypeLead = Words(
         "Nine roles in Plus Jakarta Sans, which the library bundles, and one for code. A text given no role is a " +
-            "label; a field types in its style's role, the body's on a phone and the label's under a pointer.",
+            "label, or the body's in a card or a dialog; a field types in its style's role, the body's on a phone " +
+            "and the label's under a pointer.",
         "Kütüphanenin birlikte getirdiği Plus Jakarta Sans'ta dokuz rol ve kod için bir tane. Rolü verilmeyen metin " +
-            "bir etikettir; bir alan stilinin rolünde yazar: telefonda gövdeninkinde, işaretçi altında etiketinkinde."
+            "bir etikettir, kartta ve iletişim kutusunda gövdedir; bir alan stilinin rolünde yazar: telefonda " +
+            "gövdeninkinde, işaretçi altında etiketinkinde."
     )
     val TypeLeadShort = Words(
         "Nine roles in Plus Jakarta Sans, and one for code. A field types in the body's role on a phone and the " +
@@ -123,6 +126,24 @@ internal object FoundationsSay {
         "Önce Pantrix hazır ayarı, sonra kütüphanenin varsayılan ölçeği."
     )
     val ABorder = Words("a border", "bir kenar çizgisi")
+
+    // Icon sizes.
+    val IconSizeLeadStart = Words("A component's style asks for an ", "Bir bileşenin stili bir ")
+    val IconSizeLeadEnd = Words(
+        ", so one scale sizes every icon. The density leaves it as it is: an icon, like type, is what a control says.",
+        " ister; bütün ikonların boyutu tek ölçekten gelir. Yoğunluk onu değiştirmez: ikon da yazı gibi denetimin " +
+            "söylediğidir."
+    )
+
+    // Shadows.
+    val ShadowLeadStart = Words("A style asks for a ", "Bir stil, yükselti yerine bir ")
+    val ShadowLeadEnd = Words(
+        " in place of an elevation where a design writes its shadows: layers with an offset, a blur and a spread, " +
+            "the same on every platform.",
+        " ister; tasarımın gölgelerini kendisi yazdığı yer içindir: kayması, bulanıklığı ve yayılması olan " +
+            "katmanlar, her platformda aynı."
+    )
+    val Blur = Words("blur", "bulanık")
 
     // Motion.
     val MotionTitlePhone = Words("Motion and density", "Hareket ve yoğunluk")

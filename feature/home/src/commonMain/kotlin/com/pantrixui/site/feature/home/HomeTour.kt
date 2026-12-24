@@ -55,6 +55,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pantrixui.components.elements.button.ButtonVariant
 import com.pantrixui.components.elements.button.PantrixButton
+import com.pantrixui.components.elements.chip.ChipColors
+import com.pantrixui.components.elements.chip.ChipStyle
+import com.pantrixui.components.elements.chip.PantrixChip
 import com.pantrixui.components.elements.icon.PantrixIcon
 import com.pantrixui.components.elements.link.LinkUnderline
 import com.pantrixui.components.elements.link.PantrixLink
@@ -62,6 +65,8 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.foundation.token.shape.ShapeSpec
+import com.pantrixui.foundation.token.typography.TypeRole
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.LandingBand
@@ -507,41 +512,38 @@ private fun Caption(
             color = colors.textSecondary,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            step.apis.forEach { (name, route) -> ApiChip(name) { open(route) } }
-        }
+        ApiChips(step, open)
     }
 }
 
 /**
- * A part the step uses, by its name in code, that leads to its page: a chip, as the design draws it, in the code's
- * face.
- *
- * The site draws it for itself: `PantrixChip` sets its label in the theme's label face, and its style has no text of
- * its own to give the code's. It gives way to the library's chip once that one can.
+ * The parts [step] uses, each by its name in code, in a chip that leads to its page. A chip sets its label in a role of
+ * the type scale, so the scale's code is the design's here: the site's code face, a little smaller than in a sentence.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ApiChip(
-    name: String,
-    onClick: () -> Unit
+private fun ApiChips(
+    step: TourStep,
+    open: (Route) -> Unit
 ) {
-    val shape = RoundedCornerShape(API_CHIP_CORNER)
-    Box(
-        Modifier
-            .height(API_CHIP_HEIGHT)
-            .siteClickable("tourApi_${name.substringBefore('(').lowercase()}", Role.Button, shape, onClick = onClick)
-            .background(SiteTheme.colors.surfaceAlt)
-            .border(1.dp, PantrixTheme.colors.border, shape)
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        PantrixText(
-            text = name,
-            style = SiteTheme.type.inlineCode.copy(fontSize = 12.5.sp),
-            color = PantrixTheme.colors.textPrimary,
-            maxLines = 1,
-            softWrap = false
-        )
+    val type = PantrixTheme.typography
+    val code = SiteTheme.type.inlineCode.copy(fontSize = 12.5.sp)
+    PantrixTheme(typography = remember(type, code) { type.copy(code = code) }) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            step.apis.forEach { (name, route) ->
+                PantrixChip(
+                    label = name,
+                    onClick = { open(route) },
+                    style = API_CHIP,
+                    colors = ChipColors(
+                        container = SiteTheme.colors.surfaceAlt,
+                        content = PantrixTheme.colors.textPrimary,
+                        border = PantrixTheme.colors.border
+                    ),
+                    tagKey = "tourApi_${name.substringBefore('(').lowercase()}"
+                )
+            }
+        }
     }
 }
 
@@ -635,11 +637,14 @@ private const val TOUR_INTERVAL = 4_500L
 /** How much of the band, or of a window it does not fit, shows before the tour turns. */
 private const val IN_VIEW = 1f / 3f
 
-/** How tall a chip of a part the step uses is. */
-private val API_CHIP_HEIGHT = 30.dp
-
-/** How round a chip of a part the step uses is. */
-private val API_CHIP_CORNER = 8.dp
+/** The chip of a part the step uses, as the design draws it: lower than a finger's target, which reaches around it. */
+private val API_CHIP = ChipStyle(
+    shape = ShapeSpec.Fixed(RoundedCornerShape(8.dp)),
+    height = 30.dp,
+    horizontalPadding = 10.dp,
+    labelRole = TypeRole.Code,
+    reservesTouchTarget = false
+)
 
 /** How tall a desktop's tour is: its stage's height, and the least its column beside it is. */
 private val TOUR_HEIGHT = 600.dp

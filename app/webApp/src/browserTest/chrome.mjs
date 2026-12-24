@@ -68,11 +68,12 @@ export async function serve(root = DIST) {
 }
 
 // Opens `path` of the site at `base` in a Chrome of its own, in a window `width` by `height`, with `prepare` run in the
-// page before any of its scripts, the app's Wasm answered with broken bytes where `breakAppWasm`, and the browser
-// saying it is `userAgent` where one is given. Hands back what the page loaded and the ways a test asks the page and
-// acts on it.
+// page before any of its scripts, the app's Wasm answered with broken bytes where `breakAppWasm` and kept waiting until
+// `letGo` where `holdAppWasm`, the script `breakScript` answered with one no browser can read, and the browser saying it
+// is `userAgent` where one is given. Hands back what the page loaded and the ways a test asks the page and acts on it.
 export async function open({
-    base, path = '/', width = 1280, height = 800, prepare = '', breakAppWasm = false, userAgent = null
+    base, path = '/', width = 1280, height = 800, prepare = '', breakAppWasm = false, holdAppWasm = false,
+    breakScript = null, userAgent = null
 }) {
     const profile = mkdtempSync(join(tmpdir(), 'site-browser-'));
     const port = 9400 + Math.floor(Math.random() * 400);
@@ -90,7 +91,8 @@ export async function open({
     const loaded = [];
     // What the page wrote as an error, and what it failed to load: what a failing test says.
     const problems = [];
-    const appWasm = breakAppWasm ? appWasmFile() : null;
+    const caught = [breakAppWasm || holdAppWasm ? appWasmFile() : null, breakScript].filter(Boolean);
+    const held = [];
     const send = (method, params = {}) => new Promise((resolve) => {
         const n = ++id;
         pending.set(n, resolve);
@@ -112,10 +114,12 @@ export async function open({
         }
         if (message.method === 'Network.loadingFailed') problems.push(`${message.params.errorText}: ${message.params.requestId}`);
         if (message.method === 'Fetch.requestPaused') {
-            const { requestId } = message.params;
+            const { requestId, request } = message.params;
+            const script = breakScript && request.url.endsWith(`/${breakScript}`);
+            if (holdAppWasm && !script) { held.push(requestId); return; }
             send('Fetch.fulfillRequest', { requestId, responseCode: 200,
-                responseHeaders: [{ name: 'Content-Type', value: 'application/wasm' }],
-                body: Buffer.from('not a module').toString('base64') });
+                responseHeaders: [{ name: 'Content-Type', value: script ? 'application/javascript' : 'application/wasm' }],
+                body: Buffer.from(script ? 'var = not a script;' : 'not a module').toString('base64') });
         }
     });
     await send('Network.enable');
@@ -124,7 +128,7 @@ export async function open({
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     if (userAgent) await send('Emulation.setUserAgentOverride', { userAgent });
     if (prepare) await send('Page.addScriptToEvaluateOnNewDocument', { source: prepare });
-    if (appWasm) await send('Fetch.enable', { patterns: [{ urlPattern: `*/${appWasm}` }] });
+    if (caught.length) await send('Fetch.enable', { patterns: caught.map((file) => ({ urlPattern: `*/${file}` })) });
     await send('Page.navigate', { url: `${base}${path}` });
     // What a test asks is asked of the site's page, not of the blank one before it.
     await within(loadedPage, WAIT);
@@ -179,6 +183,8 @@ export async function open({
         send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseMoved' ? 0 : 1, ...extra });
     return {
         loaded, problems, ask, until, close, report, waitFor, shown,
+        // Lets the app's Wasm that was kept waiting come.
+        letGo: () => Promise.all(held.splice(0).map((requestId) => send('Fetch.continueRequest', { requestId }))),
         // What the node tagged `tag` says, its accessible name or its words; null where there is none.
         label: async (tag) => (await element(tag))?.label ?? null,
         // Whether a node tagged `tag` is on the screen's tree at all, in view or not.

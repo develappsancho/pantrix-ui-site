@@ -106,7 +106,9 @@ fun FoundationsScreen(
             TypeSection(Modifier.pageAnchor(anchors, FoundationSection.Type.anchor))
             SpacingSection(Modifier.pageAnchor(anchors, FoundationSection.Spacing.anchor))
             ShapeSection(Modifier.pageAnchor(anchors, FoundationSection.Shape.anchor))
+            IconSizeSection(Modifier.pageAnchor(anchors, FoundationSection.IconSize.anchor))
             ElevationSection(Modifier.pageAnchor(anchors, FoundationSection.Elevation.anchor))
+            ShadowSection(Modifier.pageAnchor(anchors, FoundationSection.Shadow.anchor))
             MotionSection(state, onAction, Modifier.pageAnchor(anchors, FoundationSection.Motion.anchor))
             DensitySection(Modifier.pageAnchor(anchors, FoundationSection.Density.anchor))
         }

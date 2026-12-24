@@ -16,12 +16,19 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Bir bileşenin sayfası:** kodlarıyla canlı çalışan elli örnek daha: bir select'te gruplar, basınca açık kalan bir
   grafik ipucu, kayıplarıyla bir adım hunisi, etiketlerin ve liste satırlarının boyutları ve başkaları.
 - **Yol haritası:** yayımlananların ve sürümlerin arasında 0.4.0 ve 1.0.0.
+- **Uyumluluk:** 1.x'in bir uygulamaya neye söz verdiğini, neye vermediğini ve 1.0.0'a 0.4'ten ve 0.3'ten gelirken
+  değişen çağrıları anlatan bir sayfa, değişiklik günlüğünün yanında.
+- **Temeller:** ikon boyutları ve gölgeler, her birinin beş adımı temadan çizilmiş.
 
 ### Değişenler
 
 - **Pantrix UI 1.0.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ
   sayfasının dosyaları ve boyutları, beceri, rehberler ve `/mcp`'deki MCP sunucusu; sunucu bir asistana 1.0.0'ın
   belgelerini verir. Kurulum `compileSdk` 37.2 ister.
+- **Uyarlanabilir sayfanın simülatörü:** mağazanın kenar çubuğu gelen kutusunda ve siparişlerde ne kadar olduğunu
+  satırların sonunda sayar, tasarımın çizdiği gibi.
+- **Web'de geç açılan bir sayfa:** on beş saniye sonra sözleri okunsun diye gösterilir, uygulama onların altında
+  yüklenmeyi sürdürür ve gelince sayfayı alır.
 - **Değişiklik günlüğü:** 1.x'in sözünü söyler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin hepsiyle derlenir.
 - **Yol haritası:** SwiftUI kütüphanesi yapılıyor; onun ve Jetpack Compose kütüphanesinin henüz yayımlanmadığı
   yazıyor; sunucu güdümlü UI 1.x için planlandı.
@@ -42,6 +49,9 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   adrese gidiyordu.
 - **Web'de ekran okuyucular:** yapay zekâ asistanları sayfasında ekran okuyucu `llms.txt`'nin adresinden sonrasını da
   okur; ona verilen metin orada duruyordu.
+- **Web'de eski bir tarayıcı:** uygulamanın betiğini okuyamadığı yerde sayfanın sözleri gösterilir; yükleme işareti
+  sonsuza dek dönüyordu.
+- **Uyarlanabilir sayfanın simülatörü:** mağazanın adı pencerenin ilk harfini gizleyen köşesinden uzakta durur.
 - **Rehberler:** sayfa artık eskimiş bir rehber sayısı söylemiyor.
 
 ### Güvenlik

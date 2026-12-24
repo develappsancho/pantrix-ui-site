@@ -42,7 +42,7 @@ class PageReaderTest {
 
     @Test
     fun a_link_to_a_file_of_the_library_leads_to_its_guide_s_page_or_is_left_as_its_words() {
-        val source = "See [the guide](../guides/date-time.md) and [the rules](./CONTRIBUTING.md#compatibility)."
+        val source = "See [the guide](../guides/date-time.md) and [the rules](./SECURITY.md)."
         assertEquals(
             listOf(
                 Span.Text("See "),
@@ -51,6 +51,17 @@ class PageReaderTest {
             ),
             MarkdownBlocks.spans(source)
         )
+    }
+
+    @Test
+    fun the_library_s_promise_leads_to_the_page_about_it_by_its_name_in_each_language() {
+        mapOf(
+            "it is ([CONTRIBUTING.md](./CONTRIBUTING.md#compatibility))" to "Compatibility",
+            "it is ([CONTRIBUTING.tr.md](./CONTRIBUTING.tr.md#uyumluluk))" to "Uyumluluk"
+        ).forEach { (source, name) ->
+            val link = Span.Link(listOf(Span.Text(name)), "/docs/compatibility")
+            assertEquals(listOf(Span.Text("it is ("), link, Span.Text(")")), MarkdownBlocks.spans(source))
+        }
     }
 
     @Test

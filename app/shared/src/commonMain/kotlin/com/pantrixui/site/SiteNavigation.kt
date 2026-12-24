@@ -199,6 +199,7 @@ internal fun docsSections(
             strings.project,
             listOfNotNull(
                 item("changelog", strings.changelog, Route.Changelog),
+                item("compatibility", strings.compatibility, Route.Doc("compatibility")),
                 // Its own key: the header's link to the same page is "roadmap", beside it on a desktop.
                 item("project_roadmap", strings.roadmap, Route.Roadmap),
                 NavItem(key = "issues", label = strings.reportAProblem, href = ISSUES).takeIf {

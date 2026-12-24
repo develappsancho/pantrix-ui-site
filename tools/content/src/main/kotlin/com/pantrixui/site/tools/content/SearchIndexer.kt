@@ -330,8 +330,12 @@ internal class SearchIndexer(
             FoundationSection.Type to Words("The type scale, role by role", "Rol rol yazı ölçeği"),
             FoundationSection.Spacing to Words("The gaps, from a hair to a section", "Boşluklar, kıl payından bölüme"),
             FoundationSection.Shape to Words("Corner radii, from small to full", "Köşe yarıçapları, küçükten tama"),
+            FoundationSection.IconSize to
+                Words("Five steps, the same at every density", "Beş adım, her yoğunlukta aynı"),
             FoundationSection.Elevation to
-                Words("Shadows and the surfaces they lift", "Gölgeler ve kaldırdıkları yüzeyler"),
+                Words("Heights over the page", "Sayfanın üstündeki yükseklikler"),
+            FoundationSection.Shadow to
+                Words("Shadows in layers, as a page draws them", "Bir sayfanın çizdiği gibi, katman katman gölgeler"),
             FoundationSection.Motion to Words("Durations and easings", "Süreler ve yumuşatmalar"),
             FoundationSection.Density to Words("Compact, comfortable and spacious", "Sıkı, rahat ve geniş")
         )

@@ -30,13 +30,30 @@ internal object MarkdownBlocks {
     private val LIBRARY_FILE = Regex("""\.{1,2}/[^#]*\.md(#.*)?""")
     private val LIBRARY_GUIDE = Regex("""\.{1,2}/(?:.*/)?guides/([a-z0-9-]+)\.md(#.*)?""")
 
+    /** What the library promises from one version to the next, in its CONTRIBUTING, by what each language calls it. */
+    private val LIBRARY_PROMISE = mapOf(
+        "./CONTRIBUTING.md#compatibility" to "Compatibility",
+        "./CONTRIBUTING.tr.md#uyumluluk" to "Uyumluluk"
+    )
+    private const val COMPATIBILITY = "/docs/compatibility"
+
     /**
-     * Where a link to [target] leads on the site: a guide of the library's documents to its page, an address as it
-     * is, and null for any other file of the library, which the site has no page of and whose repository is private.
+     * A link to [target], called [words], as the site has it: a guide of the library's documents to its page, the
+     * library's promise to the page about it, by that page's name, an address as it is, and the words alone for any
+     * other file of the library, which the site has no page of and whose repository is private.
      */
-    private fun onTheSite(target: String): String? {
+    private fun onTheSite(
+        target: String,
+        words: List<Span>
+    ): List<Span> {
         val guide = LIBRARY_GUIDE.matchEntire(target)?.groupValues?.get(1)
-        return if (guide != null) "/docs/guides/$guide" else target.takeUnless { LIBRARY_FILE.matches(it) }
+        val promise = LIBRARY_PROMISE[target]
+        return when {
+            guide != null -> listOf(Span.Link(words, "/docs/guides/$guide"))
+            promise != null -> listOf(Span.Link(listOf(Span.Text(promise)), COMPATIBILITY))
+            LIBRARY_FILE.matches(target) -> words
+            else -> listOf(Span.Link(words, target))
+        }
     }
 
     /** The blocks of [markdown]. */
@@ -209,8 +226,7 @@ internal object MarkdownBlocks {
                 source
             ).spans(label?.inner(setOf(MarkdownTokenTypes.LBRACKET, MarkdownTokenTypes.RBRACKET)) ?: emptyList())
             val words = text.flatMap { span -> (span as? Span.Link)?.text ?: listOf(span) }
-            val href = onTheSite(destination?.text(source).orEmpty())
-            if (href == null) spans += words else spans += Span.Link(words, href)
+            spans += onTheSite(destination?.text(source).orEmpty(), words)
         }
 
         private fun text(

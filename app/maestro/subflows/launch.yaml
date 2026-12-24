@@ -1,8 +1,11 @@
-# Starts the app afresh, on its home page, and ends when its header is there.
+# Starts the app afresh, as on the first day, on its home page, and ends when its header is there. The app keeps the
+# library last chosen and opens at that library's start page: its state is cleared, so that a flow starts on the same
+# page whatever was chosen on the device before, and however many libraries there are to choose from.
 appId: ${APP_ID}
 ---
 - launchApp:
     stopApp: true
+    clearState: true
 - extendedWaitUntil:
     visible:
       id: "IconButton_openmenu"

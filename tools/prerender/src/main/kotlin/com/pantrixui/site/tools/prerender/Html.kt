@@ -2,6 +2,7 @@ package com.pantrixui.site.tools.prerender
 
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.routing.SiteRoutes
 
@@ -11,7 +12,10 @@ import com.pantrixui.site.core.routing.SiteRoutes
  *
  * @param language the page's language: a link to another page of the site leads to its address in this language.
  */
-internal class Html(private val language: Language) {
+internal class Html(
+    private val language: Language,
+    private val library: Library = Library.Multiplatform
+) {
     /** [blocks] one after another. */
     fun blocks(blocks: List<Block>): String = blocks.joinToString("\n") { block(it) }
 
@@ -99,11 +103,11 @@ internal class Html(private val language: Language) {
         words: String
     ): String = "<a href=\"${text(addressOf(href))}\">$words</a>"
 
-    /** [href] as this page links to it: a path of the site in the page's language, anything else as it is. */
+    /** [href] as this page links to it: a path of the site in the page's language and library, the rest as it is. */
     fun addressOf(href: String): String {
         if (!href.startsWith("/")) return href
         val anchor = href.substringAfter('#', "").let { if (it.isEmpty()) "" else "#$it" }
-        return SiteRoutes.addressOf(SiteRoutes.routeOf(href.substringBefore('#')), language) + anchor
+        return SiteRoutes.addressOf(SiteRoutes.routeOf(href.substringBefore('#')), language, library) + anchor
     }
 
     private fun code(block: Block.Code): String {

@@ -1,6 +1,7 @@
 package com.pantrixui.site.tools.content
 
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import java.io.File
 
 /**
@@ -35,4 +36,27 @@ internal object SiteExamples {
         }
         return read
     }
+
+    /**
+     * [examples] for [library]: the same code, its imports from that library's packages. The site runs its examples,
+     * so their code calls nothing the libraries tell apart, as an app's resources are.
+     */
+    fun of(
+        library: Library,
+        examples: Map<Language, Map<String, LibraryPage>>
+    ): Map<Language, Map<String, LibraryPage>> = examples.mapValues { (_, pages) ->
+        pages.mapValues { (_, page) ->
+            page.copy(
+                examples = page.examples.map { example ->
+                    example.copy(imports = example.imports.map { it.inPackagesOf(library) })
+                }
+            )
+        }
+    }
+
+    /** [this], a name an example imports, in [library]'s packages where it is one of Pantrix UI's. */
+    private fun String.inPackagesOf(library: Library): String =
+        if (startsWith(PANTRIX)) library.packageName + "." + removePrefix(PANTRIX) else this
+
+    private val PANTRIX = Library.Multiplatform.packageName + "."
 }

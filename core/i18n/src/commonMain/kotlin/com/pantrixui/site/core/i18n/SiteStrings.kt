@@ -27,11 +27,16 @@ import com.pantrixui.site.core.model.Language
  * @property changelog the changelog.
  * @property compatibility the page about what a version promises the next.
  * @property searchTheDocs what the search box says before anything is typed.
+ * @property search what the header's search box says on a desktop, where it is the narrower one.
  * @property switchToLight the theme button, in the dark theme.
  * @property switchToDark the theme button, in the light theme.
  * @property theSiteOnGitHub the button that opens the site's source on GitHub.
  * @property language the language menu's name.
  * @property eachPageInBothLanguages the note under the language menu.
+ * @property pagesFollowTheLibrary the note under the menu of the libraries.
+ * @property libraryBeingBuilt what that menu says of the library that is not out yet.
+ * @property libraryButton what a screen reader calls the switch of the libraries, given the name of the one chosen:
+ *   "Library: Jetpack Compose".
  * @property openTheMenu the button that opens the menu on a narrow window.
  * @property closeTheMenu the button that closes it.
  * @property gettingStarted the first group of the documentation.
@@ -119,11 +124,14 @@ class SiteStrings(
     val changelog: String,
     val compatibility: String,
     val searchTheDocs: String,
+    val search: String,
     val switchToLight: String,
     val switchToDark: String,
     val theSiteOnGitHub: String,
     val language: String,
     val eachPageInBothLanguages: String,
+    val pagesFollowTheLibrary: String,
+    val libraryBeingBuilt: String,
     val openTheMenu: String,
     val closeTheMenu: String,
     val gettingStarted: String,
@@ -196,6 +204,7 @@ class SiteStrings(
     private val componentCount: (Int) -> String,
     private val startComponents: (Int) -> String,
     private val languageButton: (code: String, name: String) -> String,
+    val libraryButton: (name: String) -> String,
     private val minutesToRead: (Int) -> String,
     private val seenOn: (List<GuidePlatform>) -> String,
     private val checkedWith: (String) -> String,
@@ -254,11 +263,14 @@ class SiteStrings(
             changelog = "Changelog",
             compatibility = "Compatibility",
             searchTheDocs = "Search the docs",
+            search = "Search",
             switchToLight = "Switch to the light theme",
             switchToDark = "Switch to the dark theme",
             theSiteOnGitHub = "The site's source on GitHub",
             language = "Language",
             eachPageInBothLanguages = "Every page in both languages, each at its own address.",
+            pagesFollowTheLibrary = "The pages and their code follow your choice, and a link opens in it.",
+            libraryBeingBuilt = "Being built: see the roadmap",
             openTheMenu = "Open the menu",
             closeTheMenu = "Close the menu",
             gettingStarted = "Getting started",
@@ -335,6 +347,7 @@ class SiteStrings(
             componentCount = { "$it components" },
             startComponents = { "All $it, by group." },
             languageButton = { code, name -> "Language: $code, $name" },
+            libraryButton = { name -> "Library: $name" },
             minutesToRead = { "$it min read" },
             seenOn = { platforms -> "Seen on " + listed(platforms.map { it.englishName }, " and ") },
             checkedWith = { "Checked with Compose Multiplatform $it" },
@@ -360,11 +373,14 @@ class SiteStrings(
             changelog = "Değişiklik günlüğü",
             compatibility = "Uyumluluk",
             searchTheDocs = "Belgelerde ara",
+            search = "Ara",
             switchToLight = "Açık temaya geç",
             switchToDark = "Koyu temaya geç",
             theSiteOnGitHub = "Sitenin kaynağı GitHub'da",
             language = "Dil",
             eachPageInBothLanguages = "Her sayfa iki dilde, her biri kendi adresinde.",
+            pagesFollowTheLibrary = "Sayfalar ve kodları seçiminize uyar; bir bağlantı da onunla açılır.",
+            libraryBeingBuilt = "Yapılıyor: yol haritasında",
             openTheMenu = "Menüyü aç",
             closeTheMenu = "Menüyü kapat",
             gettingStarted = "Başlarken",
@@ -441,6 +457,7 @@ class SiteStrings(
             componentCount = { "$it bileşen" },
             startComponents = { "$it bileşen, gruplarına göre." },
             languageButton = { code, name -> "Dil: $code, $name" },
+            libraryButton = { name -> "Kütüphane: $name" },
             minutesToRead = { "$it dk okuma" },
             // The case ending goes on the last name only: "iOS, Android ve web'de görülür". A sentence that starts
             // with a common word starts with its capital; iOS keeps its own.

@@ -12,9 +12,19 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import org.jetbrains.skia.Image
+import java.util.prefs.Preferences
 
 fun main() {
-    startSiteKoin()
+    // The user's own preferences, where the system keeps an app's: `~/Library/Preferences` on macOS.
+    val choices = Preferences.userRoot().node("com/pantrixui/site")
+    startSiteKoin(
+        libraryMemoryModule(
+            TextLibraryMemory(
+                read = { choices.get(TextLibraryMemory.KEY, null) },
+                write = { choices.put(TextLibraryMemory.KEY, it) }
+            )
+        )
+    )
     application {
         Window(
             onCloseRequest = ::exitApplication,

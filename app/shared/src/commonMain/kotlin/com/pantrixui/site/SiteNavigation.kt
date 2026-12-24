@@ -43,7 +43,7 @@ internal enum class SitePart(
 /** The part of the site [this] page is in, which the header marks; the landing page is in none. */
 internal val Route.part: SitePart?
     get() = when (this) {
-        Route.Home -> null
+        Route.Home, Route.Android -> null
         is Route.Doc, Route.Guides, is Route.Guide, Route.Changelog, is Route.NotFound -> SitePart.Docs
         Route.Components, is Route.Component -> SitePart.Components
         Route.Foundations -> SitePart.Foundations
@@ -60,7 +60,7 @@ internal val Route.part: SitePart?
  * place, as tabs, where a page opened from one of them comes in over it.
  */
 internal val Route.isSitePart: Boolean
-    get() = this == Route.Home || SitePart.entries.any { it.route == this }
+    get() = this == Route.Home || this == Route.Android || SitePart.entries.any { it.route == this }
 
 /** Whether a desktop shows the components' sidebar beside [this] page: a component's page does. */
 internal val Route.hasComponentsSidebar: Boolean

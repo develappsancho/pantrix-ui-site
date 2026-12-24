@@ -19,6 +19,8 @@ import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.FollowPageSection
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.pageAnchor
 import com.pantrixui.site.core.designsystem.content.pageAnchorRoot
@@ -72,6 +74,7 @@ fun AiScreen(
     PantrixWindowTitle(LandingHeads.Ai.title.of(language))
     Column(modifier.fillMaxSize().pantrixVerticalScroll(scroll)) {
         Column(Modifier.fillMaxWidth().pageAnchorRoot(anchors)) {
+            LibraryNoticeBand(LibraryNote.Assistants) { onAction(AiAction.Open(it)) }
             Hero(state, onAction, scrollTo)
             WaysIn(onAction, Modifier.pageAnchor(anchors, DOCUMENTS))
             Setup(state, onAction, Modifier.pageAnchor(anchors, SETUP))

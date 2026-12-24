@@ -6,9 +6,11 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onFirst
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -25,6 +27,16 @@ class ComponentPageTest {
             until("$platform chosen") { chosen(segment) }
         }
     }
+
+    @Test
+    fun an_example_of_jetpack_compose_is_drawn_as_android_draws_it_with_no_choice() =
+        siteAt(Route.Component("button"), library = Library.Android) {
+            until("its examples") { has(hasPantrixTag("Button", "variant_solid")) }
+            assertFalse(has(hasPantrixTag("SegmentButton", "examplePlatform")))
+            press(hasPantrixTag("Button", "copyPage"))
+            until("the copy") { copied() != null }
+            assertTrue("import com.pantrixui.android.components.elements.button.PantrixButton" in copied().orEmpty())
+        }
 
     @Test
     fun an_example_is_drawn_dark_and_from_the_right() = siteAt(Route.Component("button")) {

@@ -1,0 +1,44 @@
+package com.pantrixui.site
+
+import com.pantrixui.site.core.model.Library
+
+/**
+ * Where the reader's choice of a library is kept from one visit to the next: the site opens in it, unless its address
+ * names another. Each platform's entry point gives its own, in [startSiteKoin]; one that gives none forgets the choice
+ * as it closes, as a test and a tool that draws the site do.
+ */
+interface LibraryMemory {
+    /** The library kept, or null where none has been chosen yet. */
+    fun read(): Library?
+
+    /** Keeps [library]. */
+    fun write(library: Library)
+}
+
+/** Keeps nothing past the app's own run. */
+internal object NoLibraryMemory : LibraryMemory {
+    override fun read(): Library? = null
+
+    override fun write(library: Library) = Unit
+}
+
+/**
+ * The choice kept as a text of the platform's own small store, by [KEY]: what [read] and [write] do with it is each
+ * platform's.
+ *
+ * @param read the text kept, or null for none.
+ * @param write what keeps a text.
+ */
+class TextLibraryMemory(
+    private val read: () -> String?,
+    private val write: (String) -> Unit
+) : LibraryMemory {
+    override fun read(): Library? = Library.of(read.invoke())
+
+    override fun write(library: Library) = write.invoke(library.key)
+
+    companion object {
+        /** What the choice is kept under. */
+        const val KEY: String = "pantrixui.library"
+    }
+}

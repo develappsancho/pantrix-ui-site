@@ -66,6 +66,8 @@ import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.LandingKicker
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.designsystem.content.landingHeading
 import com.pantrixui.site.core.designsystem.content.withCode
@@ -130,6 +132,7 @@ fun AskScreen(
         SiteLayout.Phone -> 14.dp
     }
     Column(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState())) {
+        LibraryNoticeBand(LibraryNote.Assistants) { onAction(AskAction.Open(it)) }
         LandingBand(padding, gap = gap, lineUnder = false) {
             Head(onAction)
             Tabs(state.tab, onAction)

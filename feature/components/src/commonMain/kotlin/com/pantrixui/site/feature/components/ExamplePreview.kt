@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pantrixui.components.elements.button.ButtonSize
 import com.pantrixui.components.elements.button.ButtonVariant
 import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.elements.segmentbutton.PantrixSegmentButton
 import com.pantrixui.components.elements.segmentbutton.SegmentOption
+import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.a11y.PantrixPlatform
 import com.pantrixui.foundation.l10n.PantrixLocale
 import com.pantrixui.foundation.platform.PlatformType
@@ -36,6 +38,7 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.dotted
 import com.pantrixui.site.core.designsystem.content.siteName
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -52,19 +55,23 @@ internal class LiveExample(
 /**
  * A live example in its frame: a choice of the platform whose conventions it is drawn in, the dark theme and a
  * right-to-left language over it, and the example under them on the page's canvas, in the site's own theme for the
- * platform chosen.
+ * platform chosen. An example of the library for Android alone is drawn in Android's conventions, with no choice.
  *
  * @param example what is drawn.
+ * @param library the library whose example it is.
  * @param modifier the frame's modifier.
  */
 @Composable
 internal fun ExampleFrame(
     example: LiveExample,
+    library: Library,
     modifier: Modifier = Modifier
 ) {
     val language = LocalLanguage.current
     val host = PantrixTheme.platform
-    var platform by rememberSaveable { mutableStateOf(host.type) }
+    val androidAlone = library == Library.Android
+    var chosen by rememberSaveable { mutableStateOf(host.type) }
+    val platform = if (androidAlone) PlatformType.Android else chosen
     var dark by rememberSaveable { mutableStateOf(false) }
     var rtl by rememberSaveable { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
@@ -83,14 +90,23 @@ internal fun ExampleFrame(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            PantrixSegmentButton(
-                options = PlatformType.entries.map { SegmentOption(it, it.siteName, tagKey = it.name.lowercase()) },
-                selected = platform,
-                onSelect = { platform = it },
-                modifier = if (phone) Modifier.weight(1f) else Modifier,
-                fullWidth = phone,
-                tagKey = "examplePlatform"
-            )
+            if (androidAlone) {
+                PantrixText(
+                    text = FrameSay.AsAndroidDraws.of(language),
+                    style = SiteTheme.type.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    color = PantrixTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            } else {
+                PantrixSegmentButton(
+                    options = PlatformType.entries.map { SegmentOption(it, it.siteName, tagKey = it.name.lowercase()) },
+                    selected = platform,
+                    onSelect = { chosen = it },
+                    modifier = if (phone) Modifier.weight(1f) else Modifier,
+                    fullWidth = phone,
+                    tagKey = "examplePlatform"
+                )
+            }
             if (!phone) {
                 Box(Modifier.weight(1f))
                 Toggle(FrameSay.Dark.of(language), dark, "exampleDark") { dark = !dark }
@@ -141,6 +157,7 @@ private fun Toggle(
 
 /** The frame's words, in each language. */
 private object FrameSay {
+    val AsAndroidDraws = Words("As Android draws it", "Android'in çizdiği gibi")
     val Dark = Words("Dark", "Koyu")
     val ArabicRtl = Words("Arabic, RTL", "Arapça, RTL")
 }

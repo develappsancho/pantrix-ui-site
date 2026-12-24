@@ -12,7 +12,7 @@ package com.pantrixui.site.tools.content
  * @property declarations the declarations of its API, a form of an overloaded function each, and a type inside
  *   another by its name after the other's, `ButtonStyle.Size`.
  */
-internal class LibraryPage(
+internal data class LibraryPage(
     val title: String,
     val summary: String,
     val features: List<String>,
@@ -251,7 +251,7 @@ internal class LibraryPage(
  * @property code its code, without its imports.
  * @property callsTheApp whether its code calls something of the demo app itself, which an app writes for itself.
  */
-internal class LibraryExample(
+internal data class LibraryExample(
     val title: String,
     val description: String,
     val imports: List<String>,

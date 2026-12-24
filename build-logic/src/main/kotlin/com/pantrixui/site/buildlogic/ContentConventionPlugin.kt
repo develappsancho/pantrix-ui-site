@@ -42,6 +42,13 @@ class ContentConventionPlugin : Plugin<Project> {
             isTransitive = false
         }
         dependencies.add(documents.name, libs.pantrix.mcp)
+        // The same documents of the library for Jetpack Compose, whose components the site shows with their own code.
+        val androidDocuments = configurations.create("siteAndroidLibraryDocuments") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
 
         val generate = tasks.register<GenerateSiteContent>("generateSiteContent") {
             group = "site"
@@ -50,6 +57,7 @@ class ContentConventionPlugin : Plugin<Project> {
             mainClass.set(TOOL_MAIN)
             pagesDirectory.set(rootProject.layout.projectDirectory.dir("content"))
             libraryDocuments.from(documents)
+            androidLibraryDocuments.from(androidDocuments)
             site.set(siteUrl)
             outputDirectory.set(layout.buildDirectory.dir("generated/siteContent"))
         }
@@ -76,8 +84,8 @@ class ContentConventionPlugin : Plugin<Project> {
 }
 
 /**
- * Runs the content tool: the pages in [pagesDirectory] and the library's documents in [libraryDocuments] in, the
- * app's content in [outputDirectory] out.
+ * Runs the content tool: the pages in [pagesDirectory] and the two libraries' documents in [libraryDocuments] and
+ * [androidLibraryDocuments] in, the app's content in [outputDirectory] out.
  */
 abstract class GenerateSiteContent : JavaExec() {
     /** The pages the site writes itself, in Markdown: `content/<language>/<route>.md`. */
@@ -89,6 +97,11 @@ abstract class GenerateSiteContent : JavaExec() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val libraryDocuments: ConfigurableFileCollection
+
+    /** The documents of the library for Jetpack Compose, the `com.pantrixui.android:mcp` jar: its components. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidLibraryDocuments: ConfigurableFileCollection
 
     /** The site's address, with no slash at its end, which a page names as `{{site}}`. */
     @get:Input
@@ -106,6 +119,8 @@ abstract class GenerateSiteContent : JavaExec() {
                     pagesDirectory.get().asFile.absolutePath,
                     "--docs",
                     libraryDocuments.singleFile.absolutePath,
+                    "--android-docs",
+                    androidLibraryDocuments.singleFile.absolutePath,
                     "--site",
                     site.get(),
                     "--out",

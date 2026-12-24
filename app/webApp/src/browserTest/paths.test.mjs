@@ -90,6 +90,22 @@ test('the page says the language the app has turned to', { skip: SKIP }, () =>
         await page.waitFor('the document in Turkish', async () => (await page.lang()) === 'tr');
     }));
 
+test('the switch of the libraries changes the page and its address, and the choice is kept for the next visit', { skip: SKIP }, () =>
+    onPage('/components/button', PHONE, async (page) => {
+        const chosen = (name) => async () => (await page.label('Button_library')) === `Library: ${name}`;
+        await page.click('Button_library');
+        await page.click('Menu_library.MenuItem_library_android');
+        await page.waitFor('Jetpack Compose\'s address', async () => (await page.path()) === '/android/components/button');
+        await page.waitFor('its title', async () => (await page.title()) === 'Button · Jetpack Compose · Pantrix UI');
+        // A page of no library opens in the one last chosen, and an address that names one in that.
+        await page.goto('/docs/guides/sharing');
+        await page.waitFor('the choice kept', chosen('Jetpack Compose'));
+        await page.goto('/components/button');
+        await page.waitFor('the address\'s library', chosen('Compose Multiplatform'));
+        await page.goto('/tr/android');
+        await page.waitFor('the library\'s own page', async () => (await page.title()) === 'Jetpack Compose tasarım sistemi · Pantrix UI');
+    }));
+
 test('the theme button turns the dark theme on and off', { skip: SKIP }, () =>
     onPage('/', PHONE, async (page) => {
         assert.equal(await page.label('IconButton_theme'), 'Switch to the dark theme');

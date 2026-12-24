@@ -1,6 +1,7 @@
 package com.pantrixui.site.core.routing
 
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +9,7 @@ import kotlin.test.assertEquals
 class SiteRoutesTest {
     private val routes = listOf(
         Route.Home,
+        Route.Android,
         Route.Doc("installation"),
         Route.Guides,
         Route.Guide("keyboard-dismissal"),
@@ -30,14 +32,47 @@ class SiteRoutesTest {
     }
 
     @Test
-    fun every_address_is_the_location_it_was_made_from_in_both_languages() {
+    fun every_address_is_the_location_it_was_made_from_in_both_languages_and_libraries() {
         Language.entries.forEach { language ->
-            routes.forEach { route ->
-                assertEquals(
-                    SiteLocation(language, route),
-                    SiteRoutes.locationOf(SiteRoutes.addressOf(route, language))
-                )
+            Library.entries.forEach { library ->
+                routes.forEach { route ->
+                    val named = when {
+                        route == Route.Android -> Library.Android
+                        SiteRoutes.hasLibraries(route) -> library
+                        else -> null
+                    }
+                    assertEquals(
+                        SiteLocation(language, route, named),
+                        SiteRoutes.locationOf(SiteRoutes.addressOf(route, language, library))
+                    )
+                }
             }
+        }
+    }
+
+    @Test
+    fun only_a_page_of_each_library_names_the_library_in_its_address() {
+        fun android(
+            route: Route,
+            language: Language = Language.English
+        ) = SiteRoutes.addressOf(route, language, Library.Android)
+        assertEquals("/android/components/button", android(Route.Component("button")))
+        assertEquals("/tr/android/components", android(Route.Components, Language.Turkish))
+        assertEquals("/tr/android", android(Route.Android, Language.Turkish))
+        assertEquals("/docs/guides/sharing", android(Route.Guide("sharing")))
+        assertEquals("/", android(Route.Home))
+        assertEquals("/components/button", SiteRoutes.addressOf(Route.Component("button"), Language.English))
+    }
+
+    @Test
+    fun a_page_that_is_of_no_library_has_no_address_under_one() {
+        listOf(
+            "/android/docs/installation",
+            "/android/roadmap",
+            "/android/android",
+            "/android/components/a/b"
+        ).forEach {
+            assertEquals(SiteLocation(Language.English, Route.NotFound(it)), SiteRoutes.locationOf(it))
         }
     }
 

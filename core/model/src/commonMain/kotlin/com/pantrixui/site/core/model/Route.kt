@@ -12,6 +12,10 @@ sealed interface Route {
     @Serializable
     data object Home : Route
 
+    /** The start page of Pantrix UI Android, the library for Jetpack Compose. */
+    @Serializable
+    data object Android : Route
+
     /** A page of the documentation the site writes itself: Installation, Introduction, Platforms. */
     @Serializable
     data class Doc(val slug: String) : Route

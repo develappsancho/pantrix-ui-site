@@ -42,7 +42,10 @@ sealed interface AiAction : UiAction {
     /** Opens the index of the documents for coding assistants, `llms.txt`, where the site serves it. */
     data object ReadLlms : AiAction
 
-    /** Opens [url]: a file for coding assistants, where the site serves it or the release has it, or the release. */
+    /**
+     * Opens [url]: a file for coding assistants, where the site serves it or the release has it, the release, or a page
+     * of the site by its path.
+     */
     data class Open(val url: String) : AiAction
 
     /** Opens the page that asks the server. */
@@ -97,7 +100,9 @@ class AiViewModel(
             }
 
             is AiAction.Open -> {
-                sendEffect(AiEffect.OpenUrl(action.url))
+                sendEffect(
+                    if (action.url.startsWith("/")) AiEffect.Navigate(action.url) else AiEffect.OpenUrl(action.url)
+                )
             }
 
             AiAction.AskServer -> {

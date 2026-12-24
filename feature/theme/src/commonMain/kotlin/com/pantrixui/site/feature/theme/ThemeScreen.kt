@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -54,6 +55,8 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.CodeView
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.i18n.LandingHeads
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Block
@@ -97,6 +100,8 @@ fun ThemeScreen(
     PantrixWindowTitle(LandingHeads.Theme.title.of(language))
     Column(modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
         PageBar(state, onAction)
+        // Its line for a reader of the other library has no link in it.
+        LibraryNotice(LibraryNote.Code, onLink = {}, room = PaddingValues(horizontal = 16.dp, vertical = 10.dp))
         when (SiteTheme.layout) {
             SiteLayout.Desktop -> Row(Modifier.weight(1f).fillMaxWidth()) {
                 Controls(

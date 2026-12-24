@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.site.core.designsystem.PREVIEW_DESKTOP_WIDTH
 import com.pantrixui.site.core.designsystem.PREVIEW_PHONE_WIDTH
 import com.pantrixui.site.core.designsystem.SitePreview
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 
 @Preview(widthDp = PREVIEW_DESKTOP_WIDTH, heightDp = HEADER_HEIGHT)
@@ -73,6 +74,8 @@ private fun SiteHeaderSample(dark: Boolean) {
                 HeaderLink(key = "ai", label = "AI")
             ),
             onNavigate = {},
+            library = Library.Multiplatform,
+            onLibrary = {},
             onSearch = {},
             onLanguage = {},
             addressIn = { "/docs/installation" },

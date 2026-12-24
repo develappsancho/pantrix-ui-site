@@ -1,0 +1,13 @@
+# Chooses the library LIBRARY (`multiplatform`, `android`) in the header's switch, and ends when the switch names it by
+# its TITLE.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "Button_library"
+- tapOn:
+    id: "Menu_library.MenuItem_library_${LIBRARY}"
+- extendedWaitUntil:
+    visible:
+      id: "Button_library"
+      text: "(Library|Kütüphane): ${TITLE}"
+    timeout: 5000

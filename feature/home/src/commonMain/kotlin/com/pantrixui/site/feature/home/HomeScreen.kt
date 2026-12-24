@@ -80,6 +80,7 @@ fun HomeScreen(
     Column(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState())) {
         Hero(state, onAction, open)
         Numbers()
+        ProjectChoice(open)
         AdaptiveTour(state, onAction, open)
         Platforms()
         WriteOnce(state, onAction)

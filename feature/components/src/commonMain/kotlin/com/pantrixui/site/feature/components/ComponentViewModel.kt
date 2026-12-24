@@ -6,22 +6,25 @@ import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The model of a component's page: it reads the page of the component [key] in [language] and keeps which of its
- * forms the reader looks at.
+ * The model of a component's page: it reads the page of the component [key] of [library] in [language] and keeps which
+ * of its forms the reader looks at.
  *
  * @param key the key of the component's page.
  * @param language the language it is read in.
  * @param content where it is read from.
+ * @param library the library whose component it is.
  */
 class ComponentViewModel(
     private val key: String,
     private val language: Language,
-    private val content: ContentRepository
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
 ) : BaseViewModel<ComponentUiState, ComponentAction, ComponentsEffect>(ComponentUiState()) {
     private var copiedReset: Job? = null
 
@@ -65,7 +68,7 @@ class ComponentViewModel(
     private fun load() {
         updateState { copy(page = LoadState.Loading) }
         launch {
-            val page = loadState { content.component(language, key) }
+            val page = loadState { content.component(language, key, library) }
             updateState { copy(page = page) }
         }
     }

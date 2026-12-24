@@ -19,11 +19,21 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Uyumluluk:** 1.x'in bir uygulamaya neye söz verdiğini, neye vermediğini ve 1.0.0'a 0.4'ten ve 0.3'ten gelirken
   değişen çağrıları anlatan bir sayfa, değişiklik günlüğünün yanında.
 - **Temeller:** ikon boyutları ve gölgeler, her birinin beş adımı temadan çizilmiş.
+- **Projenizin kütüphanesi:** sitenin adının yanında Compose Multiplatform ile Jetpack Compose arasında bir seçici.
+  Jetpack Compose seçiliyken bir bileşenin sayfası import'unu, örneklerini, API'sini ve stillerini Pantrix UI
+  Android'deki hâliyle gösterir; bunun kendi adresi vardır (`/android/components/button`) ve paylaşıldığı yerde aynı
+  kütüphaneyle açılır. Seçim sonraki ziyarette hatırlanır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu
+  söyler.
+- **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
+  ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
+- **Ana sayfa:** "Projeniz hangisi?", her tür projenin kütüphanesine giden yol.
 - **Jetpack Compose:** bir Android uygulamasının asistanı için `/mcp/android`'de bir MCP sunucusu; ona Pantrix UI Android
   1.0.0'ın belgelerini verir. Yapay zekâ asistanları sayfası onun ve becerisinin nasıl ekleneceğini anlatır.
 
 ### Değişenler
 
+- **Üst çubuk:** arama masaüstünde daha küçük bir kutu, dar bir pencerede yalnızca simgesi; bağlantılar yerinde kalır.
+  Telefonda GitHub menüdedir.
 - **Pantrix UI 1.0.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ
   sayfasının dosyaları ve boyutları, beceri, rehberler ve `/mcp`'deki MCP sunucusu; sunucu bir asistana 1.0.0'ın
   belgelerini verir. Kurulum `compileSdk` 37.2 ister.

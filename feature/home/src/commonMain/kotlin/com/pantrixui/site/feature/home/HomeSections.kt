@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -498,7 +499,7 @@ internal fun WhatComesWithIt(open: (Route) -> Unit) {
                     Kicker(HomeSay.ProblemsKicker.of(language))
                     SectionHeading(HomeSay.ProblemsTitle.of(language))
                 }
-                GuidesLink { open(Route.Guides) }
+                ArrowLink(HomeSay.ReadTheGuides.of(language), "homeGuides") { open(Route.Guides) }
             }
 
             SiteLayout.Tablet -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -529,23 +530,23 @@ internal fun WhatComesWithIt(open: (Route) -> Unit) {
     }
 }
 
-/** "Read the guides →". */
+/** A link of the page's own, an arrow after its words: "Read the guides →", as tall as a finger needs on a phone. */
 @Composable
-private fun GuidesLink(onClick: () -> Unit) {
-    val language = LocalLanguage.current
+internal fun ArrowLink(
+    text: String,
+    tag: String,
+    onClick: () -> Unit
+) {
     val color = PantrixTheme.colors.primary.onContainer
     Row(
-        Modifier.siteClickable(
-            tag = "homeGuides",
-            role = Role.Button,
-            shape = RoundedCornerShape(6.dp),
-            onClick = onClick
-        ),
+        Modifier
+            .siteClickable(tag = tag, role = Role.Button, shape = RoundedCornerShape(6.dp), onClick = onClick)
+            .heightIn(min = if (SiteTheme.layout == SiteLayout.Phone) 44.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         PantrixText(
-            text = HomeSay.ReadTheGuides.of(language),
+            text = text,
             style = SiteTheme.type.body.copy(fontWeight = FontWeight.Bold),
             color = color
         )

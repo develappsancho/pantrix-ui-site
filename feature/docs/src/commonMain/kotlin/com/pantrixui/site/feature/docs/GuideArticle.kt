@@ -13,6 +13,8 @@ import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.ContentBlocks
 import com.pantrixui.site.core.designsystem.content.ContentStyle
 import com.pantrixui.site.core.designsystem.content.Crumb
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.LocalSketches
 import com.pantrixui.site.core.designsystem.content.Neighbour
 import com.pantrixui.site.core.designsystem.content.PageAnchors
@@ -62,6 +64,7 @@ internal fun GuideArticle(
         anchors = anchors,
         articleWidth = GUIDE_WIDTH
     ) {
+        LibraryNotice(LibraryNote.Code, onLink)
         PageHeader(
             trail = listOf(
                 Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language)),

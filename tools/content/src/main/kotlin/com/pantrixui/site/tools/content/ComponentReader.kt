@@ -13,6 +13,7 @@ import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.DemoPages
 import com.pantrixui.site.core.model.Highlighter
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -32,12 +33,14 @@ import kotlinx.serialization.json.jsonPrimitive
  * @param pages the demo's pages in each language, by their keys.
  * @param changelogs the changelog in each language.
  * @param siteExamples the site's own examples in each language, by the key of the component's page ([SiteExamples]).
+ * @param library the library whose components they are.
  */
 internal class ComponentReader(
     json: String,
     private val pages: Map<Language, Map<String, LibraryPage>>,
     changelogs: Map<Language, Changelog> = emptyMap(),
-    private val siteExamples: Map<Language, Map<String, LibraryPage>> = emptyMap()
+    private val siteExamples: Map<Language, Map<String, LibraryPage>> = emptyMap(),
+    private val library: Library = Library.Multiplatform
 ) {
     /** A component as `pantrix-ui.json` lists it. */
     private class Listed(
@@ -58,11 +61,11 @@ internal class ComponentReader(
     private val changes = ComponentChanges(changelogs)
 
     init {
-        val library = Json.parseToJsonElement(json).jsonObject
-        pageTitles = library.getValue("pages").jsonArray.associate { page ->
+        val written = Json.parseToJsonElement(json).jsonObject
+        pageTitles = written.getValue("pages").jsonArray.associate { page ->
             page.jsonObject.string("key") to page.jsonObject.string("title")
         }
-        val all = library.getValue("components").jsonArray.map { it.jsonObject }.map { component ->
+        val all = written.getValue("components").jsonArray.map { it.jsonObject }.map { component ->
             Listed(
                 name = component.string("name"),
                 function = component.string("function"),
@@ -174,7 +177,8 @@ internal class ComponentReader(
             changes = changes.of(component.function, nameOf(component), language),
             since = changes.since(component.function),
             previous = previous?.let { ComponentLink(it.key, nameOf(it)) },
-            next = next?.let { ComponentLink(it.key, nameOf(it)) }
+            next = next?.let { ComponentLink(it.key, nameOf(it)) },
+            library = library
         )
     }
 

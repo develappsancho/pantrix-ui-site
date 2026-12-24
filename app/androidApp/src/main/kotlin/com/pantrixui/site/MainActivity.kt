@@ -13,7 +13,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        startSiteKoin()
+        val choices = applicationContext.getSharedPreferences("site", MODE_PRIVATE)
+        startSiteKoin(
+            libraryMemoryModule(
+                TextLibraryMemory(
+                    read = { choices.getString(TextLibraryMemory.KEY, null) },
+                    write = { choices.edit().putString(TextLibraryMemory.KEY, it).apply() }
+                )
+            )
+        )
         setContent { SiteApp() }
     }
 }

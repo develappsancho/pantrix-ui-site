@@ -6,6 +6,7 @@ import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.ContentFiles
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.References
 import com.pantrixui.site.core.model.Route
@@ -31,13 +32,17 @@ interface ContentRepository {
     /** How many minutes each of the library's guides takes to read, by its key. */
     suspend fun guideMinutes(): Map<String, Int>
 
-    /** The library's components in [language], by group. */
-    suspend fun componentIndex(language: Language): ComponentIndex
+    /** The components of [library] in [language], by group. */
+    suspend fun componentIndex(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): ComponentIndex
 
-    /** The page of the component [key] in [language], or null when the library has no such component. */
+    /** The page of the component [key] of [library] in [language], or null when it has no such component. */
     suspend fun component(
         language: Language,
-        key: String
+        key: String,
+        library: Library = Library.Multiplatform
     ): ComponentPage?
 
     /** What the site's search finds in [language]. */
@@ -55,7 +60,7 @@ class ResourceContentRepository : ContentRepository {
     private val pages = mutableMapOf<String, Page?>()
     private val changelogs = mutableMapOf<Language, Changelog>()
     private var minutes: Map<String, Int>? = null
-    private val indexes = mutableMapOf<Language, ComponentIndex>()
+    private val indexes = mutableMapOf<String, ComponentIndex>()
     private val searches = mutableMapOf<Language, SearchIndex>()
     private val components = mutableMapOf<String, ComponentPage?>()
     private val references = mutableMapOf<Language, References>()
@@ -90,18 +95,24 @@ class ResourceContentRepository : ContentRepository {
         }
     }
 
-    override suspend fun componentIndex(language: Language): ComponentIndex = lock.withLock {
-        indexes.getOrPut(language) {
-            val bytes = Res.readBytes(ContentFiles.componentIndexFile(language))
-            ContentFiles.json.decodeFromString(ComponentIndex.serializer(), bytes.decodeToString())
+    override suspend fun componentIndex(
+        language: Language,
+        library: Library
+    ): ComponentIndex {
+        val file = ContentFiles.componentIndexFile(language, library)
+        return lock.withLock {
+            indexes.getOrPut(file) {
+                ContentFiles.json.decodeFromString(ComponentIndex.serializer(), Res.readBytes(file).decodeToString())
+            }
         }
     }
 
     override suspend fun component(
         language: Language,
-        key: String
+        key: String,
+        library: Library
     ): ComponentPage? {
-        val file = ContentFiles.componentFile(language, key)
+        val file = ContentFiles.componentFile(language, key, library)
         return lock.withLock {
             components.getOrPut(file) {
                 val bytes = try {

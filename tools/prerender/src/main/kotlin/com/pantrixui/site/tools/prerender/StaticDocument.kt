@@ -2,6 +2,7 @@ package com.pantrixui.site.tools.prerender
 
 import com.pantrixui.site.core.i18n.SiteStrings
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.ShareImage
@@ -37,7 +38,8 @@ internal class StaticDocument(
         head = alternates(page, other) + card(page) +
             "\n    <link rel=\"canonical\" href=\"${Html.text(site + page.address)}\">",
         body = page.body,
-        other = other
+        other = other,
+        library = page.library
     )
 
     /** The file a server gives for an address with no page: `404.html`, which search engines leave out. */
@@ -60,7 +62,8 @@ internal class StaticDocument(
         description: String,
         head: String,
         body: String,
-        other: StaticPage?
+        other: StaticPage?,
+        library: Library = Library.Multiplatform
     ): String = template
         .replaceFirst(LANG, "<html lang=\"${language.code}\">")
         .replaceFirst(TITLE, Regex.escapeReplacement("<title>${Html.text(title)}</title>"))
@@ -69,7 +72,7 @@ internal class StaticDocument(
             Regex.escapeReplacement("<meta name=\"description\" content=\"${Html.text(description)}\">")
         )
         .replaceFirst(HEAD_END, Regex.escapeReplacement("$head\n</head>"))
-        .replace(APP) { found -> frame(language, body, other) + found.value }
+        .replace(APP) { found -> frame(language, body, other, library) + found.value }
 
     /** The page's address in each language, and the one a reader whose language the site has not is given. */
     private fun alternates(
@@ -109,10 +112,11 @@ internal class StaticDocument(
     private fun frame(
         language: Language,
         body: String,
-        other: StaticPage?
+        other: StaticPage?,
+        library: Library
     ): String {
         val strings = SiteStrings.of(language)
-        val html = Html(language)
+        val html = Html(language, library)
         val sections = listOf(
             strings.docs to Route.Doc("introduction"),
             strings.components to Route.Components,
@@ -123,6 +127,7 @@ internal class StaticDocument(
             strings.roadmap to Route.Roadmap,
             strings.download to Route.Download,
             strings.references to Route.References,
+            Library.Android.title to Route.Android,
             strings.changelog to Route.Changelog
         ).joinToString(" ") { (words, route) -> html.link(SiteRoutes.pathOf(route), Html.text(words)) }
         val switch = other?.let {

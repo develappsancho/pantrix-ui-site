@@ -55,6 +55,7 @@ import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.FilterChip
 import com.pantrixui.site.core.designsystem.content.FilterField
 import com.pantrixui.site.core.designsystem.content.LinkCard
@@ -68,6 +69,7 @@ import com.pantrixui.site.core.model.ComponentCard
 import com.pantrixui.site.core.model.ComponentGroup
 import com.pantrixui.site.core.model.ComponentGroups
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
@@ -76,15 +78,18 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The components page, with its model: every component of the library by group, filtered as the reader types, and
- * the ones most apps start with drawn live at its top.
+ * The components page, with its model: every component of the library the reader has chosen by group, filtered as the
+ * reader types, and the ones most apps start with drawn live at its top.
  *
  * @param onNavigate what opening a page of the site does, given its path.
  */
 @Composable
 fun ComponentsRoute(onNavigate: (String) -> Unit) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<ComponentsViewModel>(key = "components_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<ComponentsViewModel>(key = "components_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     val uriHandler = LocalUriHandler.current
     BaseScreen(
         viewModel = viewModel,
@@ -136,7 +141,7 @@ private fun ComponentsPage(
         SiteLayout.Phone -> 24.dp
     }
     val open: (String) -> Unit = { key -> onAction(ComponentsAction.OpenLink(componentAddress(key, language))) }
-    PantrixWindowTitle(LandingHeads.Components.title.of(language))
+    PantrixWindowTitle(LandingHeads.components(LocalLibrary.current).title.of(language))
     Box(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
@@ -152,7 +157,12 @@ private fun ComponentsPage(
             )
             Spacer(Modifier.height(12.dp))
             RichText(
-                spans = ComponentsSay.lead(state.count(null), language, phone = layout == SiteLayout.Phone),
+                spans = ComponentsSay.lead(
+                    state.count(null),
+                    language,
+                    LocalLibrary.current,
+                    phone = layout == SiteLayout.Phone
+                ),
                 onLink = {},
                 style = SiteTheme.type.lead,
                 modifier = Modifier.widthIn(max = LEAD_WIDTH)
@@ -484,8 +494,18 @@ internal object ComponentsSay {
     fun lead(
         count: Int,
         language: Language,
+        library: Library,
         phone: Boolean
     ): List<Span> = when {
+        library == Library.Android -> listOf(
+            Span.Text(
+                Words(
+                    "$count components on Jetpack Compose, each with its Android code, its API and its examples live.",
+                    "Jetpack Compose üstünde $count bileşen; her biri Android koduyla, API'siyle ve canlı örnekleriyle."
+                ).of(language)
+            )
+        )
+
         phone -> listOf(
             Span.Text(
                 Words(

@@ -10,6 +10,7 @@ import com.pantrixui.site.core.model.ContentFiles
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideTopic
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
@@ -29,6 +30,7 @@ import java.io.File
  * @property description what it is about, in a sentence or two.
  * @property kicker what part of the site it is in, which its share image writes over its title: `Components · Data`.
  * @property body its words, in HTML, from its first heading to its end.
+ * @property library the library whose page it is, where the site has one of each.
  */
 internal data class StaticPage(
     val route: Route,
@@ -36,14 +38,15 @@ internal data class StaticPage(
     val title: String,
     val description: String,
     val kicker: String,
-    val body: String
+    val body: String,
+    val library: Library = Library.Multiplatform
 ) {
-    /** Where the page is: `/docs/installation`, `/tr/docs/installation`. */
-    val address: String get() = SiteRoutes.addressOf(route, language)
+    /** Where the page is: `/docs/installation`, `/tr/docs/installation`, `/android/components/button`. */
+    val address: String get() = SiteRoutes.addressOf(route, language, library)
 
     /** The image a shared link of the page shows. */
     val shareImage: ShareImage
-        get() = ShareImage(ShareImage.fileOf(SiteRoutes.pathOf(route), language), title, kicker, language)
+        get() = ShareImage(ShareImage.fileOf(SiteRoutes.pathOf(route, library), language), title, kicker, language)
 }
 
 /**
@@ -60,10 +63,10 @@ internal class StaticPages(
 ) {
     private val html = Html(language)
     private val strings = SiteStrings.of(language)
-    private val components = ComponentHtml(language)
 
-    /** The pages, the landing page first. */
-    fun all(): List<StaticPage> = landingPages() + docs() + components() + listOf(changelog())
+    /** The pages, the landing page first, the components' for each library. */
+    fun all(): List<StaticPage> =
+        landingPages() + docs() + Library.entries.flatMap(::components) + listOf(changelog())
 
     private fun landingPages(): List<StaticPage> =
         LANDING_PAGES.map { route ->
@@ -123,9 +126,11 @@ internal class StaticPages(
         return articleBody(page) + "\n" + topics
     }
 
-    private fun components(): List<StaticPage> {
-        val index = read(File(root, ContentFiles.componentIndexFile(language)), ComponentIndex.serializer())
-        val head = LandingHeads.Components
+    private fun components(library: Library): List<StaticPage> {
+        val index = read(File(root, ContentFiles.componentIndexFile(language, library)), ComponentIndex.serializer())
+        val head = LandingHeads.components(library)
+        val html = Html(language, library)
+        val component = ComponentHtml(language, library)
         val groups = index.groups.joinToString("\n") { group ->
             html.heading(Html.SECTION, Html.text(ComponentGroups.title(group.key).of(language))) + "\n" +
                 html.list(
@@ -142,18 +147,22 @@ internal class StaticPages(
             description = head.description.of(language),
             kicker = strings.componentCount(LibraryFacts.COMPONENTS),
             body = html.heading(Html.TITLE, Html.text(head.title.of(language))) +
-                "\n<p>${Html.text(head.description.of(language))}</p>\n" + groups
+                "\n<p>${Html.text(head.description.of(language))}</p>\n" + groups,
+            library = library
         )
         return listOf(grid) + index.components.map { card ->
-            val page = read(File(root, ContentFiles.componentFile(language, card.key)), ComponentPage.serializer())
-            val kicker = "${strings.components} · ${ComponentGroups.title(card.group).of(language)}"
+            val page =
+                read(File(root, ContentFiles.componentFile(language, card.key, library)), ComponentPage.serializer())
+            val part = if (library == Library.Multiplatform) strings.components else library.title
+            val kicker = "$part · ${ComponentGroups.title(card.group).of(language)}"
             StaticPage(
                 Route.Component(card.key),
                 language,
-                card.name,
+                page.windowTitle,
                 plain(card.summary),
                 kicker,
-                components.body(page)
+                component.body(page),
+                library
             )
         }
     }
@@ -195,7 +204,8 @@ internal class StaticPages(
 
     /** What part of the site a landing page is in: the site itself, for the landing page. */
     private fun kickerOf(route: Route): String = when (route) {
-        Route.Home -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · Compose Multiplatform"
+        Route.Home -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · ${Library.Multiplatform.title}"
+        Route.Android -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · ${Library.Android.title}"
         Route.Foundations -> strings.foundations
         Route.Theme -> strings.theme
         Route.Adaptive -> strings.adaptive
@@ -214,6 +224,7 @@ internal class StaticPages(
         /** The pages whose words are the app's own code, with no content file: `:tools:render` reads them. */
         val LANDING_PAGES = listOf(
             Route.Home,
+            Route.Android,
             Route.Foundations,
             Route.Theme,
             Route.Adaptive,

@@ -53,7 +53,7 @@ import com.pantrixui.site.core.model.ChangeKind
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.ComponentType
 import com.pantrixui.site.core.model.Language
-import com.pantrixui.site.core.model.LibraryFacts
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Token
 import com.pantrixui.site.core.model.TokenKind
@@ -85,8 +85,9 @@ internal fun ExamplesSection(
                 val live = remember(language, page.card.key, example.name) {
                     liveExampleOf(language, page.card.key, example.name)?.let { LiveExample(it, example.wide) }
                 }
-                if (live != null) ExampleFrame(live, Modifier.padding(top = 4.dp))
-                CodeView(example.code.copy(file = KOTLIN), Modifier.padding(top = if (live == null) 4.dp else 0.dp))
+                if (live != null) ExampleFrame(live, page.library, Modifier.padding(top = 4.dp))
+                val file = if (page.library == Library.Android) "$KOTLIN · ${page.library.title}" else KOTLIN
+                CodeView(example.code.copy(file = file), Modifier.padding(top = if (live == null) 4.dp else 0.dp))
             }
         }
     }
@@ -283,7 +284,7 @@ internal fun StylesSection(
         page.style?.let { style ->
             if (style.description.isNotEmpty()) RichText(style.description, onLink, codeSize = 13.sp)
             val values = remember(style.name) { presetValues(style.name) }
-            if (values != null) StyleTable(style, values)
+            if (values != null) StyleTable(style, values, page.library)
         }
         page.colors?.let { colors ->
             if (colors.description.isNotEmpty()) RichText(colors.description, onLink, codeSize = 13.sp)
@@ -292,22 +293,24 @@ internal fun StylesSection(
     }
 }
 
-/** [style]'s fields, a row each, and their values on each platform, a column each. */
+/** [style]'s fields, a row each, and their values on each platform [library] draws on, a column each. */
 @Composable
 private fun StyleTable(
     style: ComponentType,
-    values: Map<PlatformType, Map<String, String>>
+    values: Map<PlatformType, Map<String, String>>,
+    library: Library
 ) {
+    val platforms = if (library == Library.Android) listOf(PlatformType.Android) else PlatformType.entries
     // The fields the presets give, in the order the style declares them, a style inside it by its own fields.
     val names = values.values.flatMap { it.keys }.distinct()
     val ordered = style.fields.flatMap { field -> names.filter { it == field.name || it.startsWith("${field.name}.") } }
         .ifEmpty { names }
     GridTable(
-        header = listOf(style.name) + PlatformType.entries.map { it.siteName },
-        weights = STYLE_WEIGHTS,
+        header = listOf(style.name) + platforms.map { it.siteName },
+        weights = STYLE_WEIGHTS.take(platforms.size + 1),
         rows = ordered.map { name ->
             listOf<@Composable () -> Unit>({ Mono(name, PantrixTheme.colors.textPrimary, bold = true) }) +
-                PlatformType.entries.map { platform ->
+                platforms.map { platform ->
                     { Mono(values[platform]?.get(name) ?: StyleValues.NONE, PantrixTheme.colors.textSecondary) }
                 }
         }
@@ -554,7 +557,7 @@ internal fun ChangesSection(
         page.changes.forEach { change ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 RoundTag(
-                    text = change.version ?: LibraryFacts.VERSION,
+                    text = change.version ?: page.library.firstRelease,
                     container = SiteTheme.colors.hover,
                     content = PantrixTheme.colors.textSecondary,
                     textStyle = SiteTheme.type.inlineCode.sized(12.sp)

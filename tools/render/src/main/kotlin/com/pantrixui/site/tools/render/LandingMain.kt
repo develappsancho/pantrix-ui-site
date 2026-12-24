@@ -47,6 +47,7 @@ fun main(args: Array<String>) {
 internal val LANDING =
     listOf(
         Route.Home,
+        Route.Android,
         Route.Foundations,
         Route.Theme,
         Route.Adaptive,

@@ -1,0 +1,31 @@
+# The switch of the libraries, under the site's name on a phone: from the home page Jetpack Compose leads to its own
+# start page, whose button opens the components with their Android code, and Compose Multiplatform brings them back.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow:
+    file: ../subflows/choose_library.yaml
+    env:
+      LIBRARY: "android"
+      TITLE: "Jetpack Compose"
+- extendedWaitUntil:
+    visible:
+      id: "Button_androidbrowse"
+    timeout: 10000
+- tapOn:
+    id: "Button_androidbrowse"
+- tapOn:
+    id: "Card_featured_button"
+- extendedWaitUntil:
+    visible:
+      text: ".*import com.pantrixui.android.components.elements.button.PantrixButton.*"
+    timeout: 10000
+- runFlow:
+    file: ../subflows/choose_library.yaml
+    env:
+      LIBRARY: "multiplatform"
+      TITLE: "Compose Multiplatform"
+- extendedWaitUntil:
+    visible:
+      text: ".*import com.pantrixui.components.elements.button.PantrixButton.*"
+    timeout: 10000

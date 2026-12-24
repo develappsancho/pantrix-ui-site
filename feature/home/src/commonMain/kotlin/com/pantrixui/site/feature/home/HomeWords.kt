@@ -42,6 +42,28 @@ internal object HomeSay {
     val Copied = Words("Copied", "Kopyalandı")
     val CopyInstall = Words("Copy the dependency", "Bağımlılığı kopyala")
 
+    // The choice of a project.
+    val WhichProject = Words("Which project is yours?", "Projeniz hangisi?")
+    val WhichProjectLead = Words(
+        "The same design in a library for each. The site shows the code of the one you choose.",
+        "Aynı tasarım, her biri için bir kütüphanede. Site seçtiğinizin kodunu gösterir."
+    )
+    val MultiplatformProject = Words(
+        "One app for Android, iOS, the desktop and the web.",
+        "Android, iOS, masaüstü ve web için tek uygulama."
+    )
+    val AndroidProject = Words(
+        "An app for Android alone, from Android 7.0 on.",
+        "Yalnızca Android için bir uygulama, Android 7.0'dan başlayarak."
+    )
+    val SwiftProject = Words(
+        "An app for iOS alone. Its components are written; its demo and documents are left.",
+        "Yalnızca iOS için bir uygulama. Bileşenleri yazıldı; demosu ve belgeleri kaldı."
+    )
+    val SeeAndroid = Words("See Pantrix UI Android", "Pantrix UI Android'i gör")
+    val FollowSwift = Words("Follow it on the roadmap", "Yol haritasında izle")
+    val BeingBuilt = Words("Being built", "Yapılıyor")
+
     // The showcase.
     val WriteReview = Words("Write a review", "Yorum yaz")
     val Verified = Words("Verified order", "Onaylı sipariş")

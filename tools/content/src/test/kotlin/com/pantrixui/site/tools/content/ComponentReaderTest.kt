@@ -1,6 +1,7 @@
 package com.pantrixui.site.tools.content
 
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -214,6 +215,32 @@ class ComponentReaderTest {
         assertEquals("Bir not", turkish.title)
         assertEquals(listOf("a-note"), own.runnable(Language.Turkish).map { it.name })
         assertFalse(reader.pages(Language.English).single().examples.any { it.wide }, "the demo's are not")
+    }
+
+    /** The site's own examples hold for every library but for the packages they are imported from. */
+    @Test
+    fun the_site_s_own_examples_are_imported_from_each_library_s_packages() {
+        val example = LibraryExample(
+            title = "A note",
+            description = "",
+            imports = listOf("androidx.compose.ui.unit.dp", "com.pantrixui.components.inputs.textarea.PantrixTextArea"),
+            code = "PantrixTextArea(state = note)"
+        )
+        val written = mapOf(
+            Language.English to
+                mapOf("text-area" to LibraryPage("Text Area", "", emptyList(), listOf(example), emptyList()))
+        )
+
+        fun importsOf(library: Library) =
+            SiteExamples.of(library, written).getValue(Language.English).getValue("text-area").examples.single().imports
+        assertEquals(example.imports, importsOf(Library.Multiplatform))
+        assertEquals(
+            listOf(
+                "androidx.compose.ui.unit.dp",
+                "com.pantrixui.android.components.inputs.textarea.PantrixTextArea"
+            ),
+            importsOf(Library.Android)
+        )
     }
 
     @Test

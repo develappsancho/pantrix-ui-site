@@ -62,6 +62,7 @@ import com.pantrixui.foundation.token.style.pantrixStyles
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Card
@@ -218,14 +219,20 @@ private fun ItemListView(
     }
 }
 
-/** Views of one thing: a file in two repositories shows its tabs in the code's header, and what each holds under it. */
+/**
+ * Views of one thing: a file in two repositories shows its tabs in the code's header, and what each holds under it. It
+ * opens at the view named after the library the reader has chosen, "Jetpack Compose", where it has one.
+ */
 @Composable
 private fun TabsView(
     tabs: Block.Tabs,
     onLink: (String) -> Unit,
     anchors: PageAnchors?
 ) {
-    var selected by rememberSaveable(tabs) { mutableIntStateOf(0) }
+    val library = LocalLibrary.current
+    var selected by rememberSaveable(tabs, library) {
+        mutableIntStateOf(tabs.tabs.indexOfFirst { it.label == library.title }.coerceAtLeast(0))
+    }
     val tab = tabs.tabs[selected.coerceIn(tabs.tabs.indices)]
     val code = tab.blocks.firstOrNull() as? Block.Code
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -21,9 +21,9 @@ pluginManagement {
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
     repositories {
-        // Pantrix UI Android's MCP server, which the site's server answers with too. The library's own Maven repository,
-        // which asks for no token, holds what an app takes and not the server: it is on GitHub Packages alone, read
-        // with the same token as Pantrix UI's.
+        // Pantrix UI Android's MCP server, which the site's server answers with too, and whose documents the components'
+        // pages are written from. The library's own Maven repository, which asks for no token, holds what an app takes
+        // and not the server: it is on GitHub Packages alone, read with the same token as Pantrix UI's.
         maven("https://maven.pkg.github.com/develappsancho/pantrix-ui-android") {
             name = "GitHubPackagesOfPantrixAndroid"
             credentials {
@@ -79,6 +79,7 @@ include(":core:content")
 include(":core:testing")
 
 // One module for each kind of page.
+include(":feature:android")
 include(":feature:docs")
 include(":feature:components")
 include(":feature:home")

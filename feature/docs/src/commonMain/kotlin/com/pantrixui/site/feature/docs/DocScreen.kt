@@ -18,6 +18,8 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.ContentBlocks
 import com.pantrixui.site.core.designsystem.content.Crumb
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.PageFailed
 import com.pantrixui.site.core.designsystem.content.PageHeader
@@ -124,6 +126,7 @@ private fun DocArticle(
     val language = LocalLanguage.current
     PantrixWindowTitle(page.title)
     ArticlePage(contents = page.contents, modifier = modifier, anchors = anchors) {
+        if (page.path !in OF_BOTH_LIBRARIES) LibraryNotice(LibraryNote.Code, onLink)
         PageHeader(
             trail = listOfNotNull(
                 page.section?.let { Crumb(it, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language)) }
@@ -146,6 +149,9 @@ private fun DocArticle(
         ContentBlocks(page.blocks, onLink, anchors = anchors)
     }
 }
+
+/** The pages that say what each library asks for, so that neither's reader is told the page is the other's. */
+private val OF_BOTH_LIBRARIES = setOf("/docs/installation", "/docs/ai-assistants")
 
 /** The first page of the documentation, where a breadcrumb's first step leads. */
 internal const val FIRST_PAGE = "introduction"

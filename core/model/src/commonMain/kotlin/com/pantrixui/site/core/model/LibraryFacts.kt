@@ -55,6 +55,25 @@ object LibraryFacts {
      */
     const val ANDROID_RELEASE: String = "1.0.0"
 
+    /** The first version of Pantrix UI Android, the one each of its first release's components came in. */
+    const val ANDROID_VERSION: String = "1.0.0"
+
+    /** The repository of Pantrix UI Android, which anyone can read: its sources, its releases and its issues. */
+    const val ANDROID_REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-android"
+
+    /** Its demo app, attached to the [ANDROID_RELEASE], and how large it is in megabytes, in tenths. */
+    const val ANDROID_APK: String =
+        "$ANDROID_REPOSITORY/releases/download/v$ANDROID_RELEASE/PantrixUI-Android-$ANDROID_RELEASE.apk"
+    const val ANDROID_APK_TENTHS: Int = 71
+
+    /** How many guides for apps it has, and how many pages its demo has: counted by the build in its own jar. */
+    const val ANDROID_GUIDES: Int = BUILT_ANDROID_GUIDE_COUNT
+    const val ANDROID_PAGES: Int = BUILT_ANDROID_PAGE_COUNT
+
+    /** The Bill of Materials of Google's Compose it is built with, and the lowest Android it runs on. */
+    const val ANDROID_COMPOSE_BOM: String = "2026.12.00"
+    const val ANDROID_MIN_API: Int = 24
+
     /** The library's repository, where its sources and guides are read and its problems reported. */
     const val REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-cmp"
 

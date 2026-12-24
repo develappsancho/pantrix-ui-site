@@ -22,11 +22,20 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **Compatibility:** a page about what 1.x promises an app and what it does not, with the calls that change on the way
   to 1.0.0 from 0.4 and from 0.3, beside the changelog.
 - **Foundations:** the icon sizes and the shadows, each of their five steps drawn from the theme.
+- **The library of your project:** a switch beside the site's name, between Compose Multiplatform and Jetpack Compose.
+  With Jetpack Compose chosen a component's page shows its import, its examples, its API and its styles as Pantrix UI
+  Android has them, at an address of its own (`/android/components/button`) that opens in the same library wherever it
+  is shared; the choice is kept for the next visit, and a page written for Compose Multiplatform alone says so.
+- **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
+  Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
+- **Home page:** "Which project is yours?", the way into the library of each kind of project.
 - **Jetpack Compose:** an MCP server for an Android app's assistant at `/mcp/android`, which gives it the documents of
   Pantrix UI Android 1.0.0, and how to add it and its skill on the AI assistants' page.
 
 ### Changed
 
+- **Header:** the search is a smaller box on a desktop, and its icon alone in a narrow window, where the links stay; on
+  a phone GitHub is in the menu.
 - **Pantrix UI 1.0.0:** the lines that install the library, on the home page, in Installation and for coding
   assistants, the AI page's files and their sizes, the skill, the guides and the MCP server at `/mcp`, which gives an
   assistant the documents of 1.0.0; Installation asks for `compileSdk` 37.2.

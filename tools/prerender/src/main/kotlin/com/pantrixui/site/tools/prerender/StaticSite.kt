@@ -17,7 +17,7 @@ internal class StaticSite(
     private val site: String
 ) {
     init {
-        val routes = pages.values.map { list -> list.map { it.route }.toSet() }
+        val routes = pages.values.map { list -> list.map { it.route to it.library }.toSet() }
         require(routes.all { it == routes.first() }) { "Every page is to be written in every language" }
     }
 
@@ -52,7 +52,7 @@ internal class StaticSite(
 
     private fun otherOf(page: StaticPage): StaticPage {
         val other = Language.entries.first { it != page.language }
-        return pages.getValue(other).first { it.route == page.route }
+        return pages.getValue(other).first { it.route == page.route && it.library == page.library }
     }
 
     companion object {

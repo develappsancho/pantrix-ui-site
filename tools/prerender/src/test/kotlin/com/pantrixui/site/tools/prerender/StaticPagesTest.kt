@@ -2,6 +2,7 @@ package com.pantrixui.site.tools.prerender
 
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Token
@@ -79,6 +80,25 @@ class StaticPagesTest {
     }
 
     @Test
+    fun a_page_of_each_library_has_its_own_address_and_its_links_stay_in_the_library() {
+        fun button(
+            language: Language,
+            library: Library
+        ) = StaticPage(Route.Component("button"), language, "Button", "", "", "<h1>Button</h1>", library)
+        val pages = Language.entries.associateWith { language -> Library.entries.map { button(language, it) } }
+        val sitemap = StaticSite(pages, StaticDocument(TEMPLATE, SITE), SITE).sitemap()
+        listOf("", "/tr", "/android", "/tr/android").forEach { prefix ->
+            assertTrue("<loc>$SITE$prefix/components/button</loc>" in sitemap, sitemap)
+        }
+        val android = button(Language.Turkish, Library.Android)
+        assertEquals("og/tr/android/components/button.png", android.shareImage.file)
+        val file = StaticDocument(TEMPLATE, SITE).of(android, button(Language.English, Library.Android))
+        assertTrue("hreflang=\"en\" href=\"$SITE/android/components/button\"" in file, file)
+        assertTrue("<a href=\"/tr/android/components\">" in file, file)
+        assertTrue("<a href=\"/tr/docs/introduction\">" in file, file)
+    }
+
+    @Test
     fun llms_txt_leads_to_the_site_s_pages_and_to_its_own_copy_of_the_rest() {
         val llms = LlmsFiles(File("unused.jar"), "https://pantrixui.com")
         val pages = mapOf("text-field" to "text-field")
@@ -101,6 +121,8 @@ class StaticPagesTest {
     ) = StaticPage(Route.Doc("forms"), language, title, "$title'ın açıklaması", "Docs", "<h1>$title</h1>")
 
     private companion object {
+        const val SITE = "https://pantrixui.com"
+
         val TEMPLATE =
             """
             <!DOCTYPE html>

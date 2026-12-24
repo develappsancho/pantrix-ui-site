@@ -28,8 +28,8 @@ class PageTestsTest {
         val TESTS = File("src/jvmTest/kotlin/com/pantrixui/site")
         const val MAIN = "src/commonMain/kotlin"
 
-        /** The site's screens: 15 on 2026-11-02. */
-        const val SCREENS = 15
+        /** The site's screens: 16 on 2026-12-24. */
+        const val SCREENS = 16
 
         /** A screen: a public composable whose name ends in `Screen`, as `SitePreviewsTest` finds them. */
         val SCREEN = Regex("""^fun (\w+Screen)\(""", RegexOption.MULTILINE)

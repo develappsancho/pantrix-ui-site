@@ -226,7 +226,7 @@ class MainActivity : ComponentActivity() {
 :::
 
 :::callout
-**The code on this site is Pantrix UI's.** In an Android app on Jetpack Compose the components and their names are the same, and so are their parameters but for a few that Android has no use for; the package is `com.pantrixui.android` in place of `com.pantrixui`, and a string or a picture comes from `R` in place of `Res`.
+**Each component's page has this library's code too.** Choose Android beside the site's name: a component's page then shows its import, its examples and its API from `com.pantrixui.android`. A guide's code is Compose Multiplatform's: in your app the package is `com.pantrixui.android` in place of `com.pantrixui`, and a string or a picture comes from `R` in place of `Res`.
 :::
 
 :::callout

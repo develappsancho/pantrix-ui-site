@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlin.test.Test
@@ -35,6 +36,18 @@ class PageScreenshotTest {
 
     @Test
     fun component() = capture("component_button", Route.Component("button"))
+
+    @Test
+    fun android() = capture("android", Route.Android, turkishToo = true)
+
+    @Test
+    fun component_of_jetpack_compose() =
+        capture("component_button_android", Route.Component("button"), library = Library.Android)
+
+    /** A page that is Compose Multiplatform's alone, for a reader who has chosen Jetpack Compose. */
+    @Test
+    fun guide_for_jetpack_compose() =
+        capture("guide_testing_android", Route.Guide("testing"), library = Library.Android)
 
     @Test
     fun component_with_the_site_s_own_examples() = capture("component_data_table", Route.Component("data-table"))
@@ -78,19 +91,23 @@ class PageScreenshotTest {
     @Test
     fun not_found() = capture("not_found", Route.NotFound("/no-such-page"))
 
-    /** Draws [route] at each of [sizes] and in both themes, in English and, with [turkishToo], in Turkish as well. */
+    /**
+     * Draws [route] at each of [sizes] and in both themes, in English and, with [turkishToo], in Turkish as well, for
+     * [library] where the page is to be one's.
+     */
     private fun capture(
         name: String,
         route: Route,
         turkishToo: Boolean = false,
-        sizes: List<Pair<Int, Int>> = SIZES
+        sizes: List<Pair<Int, Int>> = SIZES,
+        library: Library? = null
     ) {
         val languages = if (turkishToo) listOf(Language.English, Language.Turkish) else listOf(Language.English)
         languages.forEach { language ->
             val tongue = if (language == Language.English) "" else "_${language.code}"
             sizes.forEach { (width, height) ->
-                draw("${name}${tongue}_$width.png", route, language, width, height, dark = false)
-                draw("${name}${tongue}_${width}_dark.png", route, language, width, height, dark = true)
+                draw("${name}${tongue}_$width.png", route, language, library, width, height, dark = false)
+                draw("${name}${tongue}_${width}_dark.png", route, language, library, width, height, dark = true)
             }
         }
     }
@@ -99,13 +116,14 @@ class PageScreenshotTest {
         file: String,
         route: Route,
         language: Language,
+        library: Library?,
         width: Int,
         height: Int,
         dark: Boolean
     ) = runDesktopComposeUiTest(width, height) {
         // A page's motion never ends, and a clock that waited for it would not either.
         mainClock.autoAdvance = false
-        setContent { PageAt(route, language, dark) }
+        setContent { PageAt(route, language, dark, library = library) }
         repeat(FRAMES) {
             // Real time for what the page reads from its files, then a step of the test's clock for its frames.
             Thread.sleep(READ_TIME)

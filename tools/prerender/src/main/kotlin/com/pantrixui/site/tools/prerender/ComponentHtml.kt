@@ -3,6 +3,7 @@ package com.pantrixui.site.tools.prerender
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.ComponentParameter
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 
 /**
@@ -11,8 +12,11 @@ import com.pantrixui.site.core.model.Span
  *
  * @param language the page's language.
  */
-internal class ComponentHtml(private val language: Language) {
-    private val html = Html(language)
+internal class ComponentHtml(
+    private val language: Language,
+    library: Library = Library.Multiplatform
+) {
+    private val html = Html(language, library)
 
     /** The page of a component: its lead, its import, its features, examples, API, styles and accessibility. */
     fun body(page: ComponentPage): String = buildString {

@@ -50,6 +50,8 @@ import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.Crumb
 import com.pantrixui.site.core.designsystem.content.FilterChip
 import com.pantrixui.site.core.designsystem.content.FilterField
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.LinkCard
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.PageFailed
@@ -162,6 +164,7 @@ private fun GuidesArticle(
         anchors = anchors,
         articleWidth = GUIDES_WIDTH
     ) {
+        LibraryNotice(LibraryNote.Code, onLink)
         PageHeader(
             trail = listOf(Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language))),
             title = page.title,

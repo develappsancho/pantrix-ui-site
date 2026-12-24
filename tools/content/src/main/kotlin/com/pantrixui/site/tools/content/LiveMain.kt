@@ -14,7 +14,7 @@ fun main(args: Array<String>) {
     val documents = LibraryDocuments(File(options.getValue("--docs")))
     val out = File(options.getValue("--out"))
     val reader = ComponentReader(
-        json = documents.text(LibraryDocuments.LIBRARY),
+        json = documents.library,
         pages = Language.entries.associateWith(documents::pages),
         siteExamples = SiteExamples.read(File(options.getValue("--examples")))
     )

@@ -5,6 +5,7 @@ import com.pantrixui.site.core.model.Changelog
 import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.References
 import com.pantrixui.site.core.model.Route
@@ -18,8 +19,8 @@ import com.pantrixui.site.core.routing.SiteRoutes
  * @param pages the pages it knows.
  * @param changelogs the changelogs it knows, one a language.
  * @param minutes how long each guide takes to read, by its key.
- * @param indexes the lists of the components it knows, one a language.
- * @param components the components' pages it knows.
+ * @param indexes the lists of the components it knows, one a language, the same for every library.
+ * @param components the components' pages it knows, each of its own library.
  * @param searches what its search finds, one index a language.
  * @param references the apps built with Pantrix UI it knows, by language; none in a language it was not given.
  */
@@ -61,7 +62,10 @@ class FakeContentRepository(
         return minutes
     }
 
-    override suspend fun componentIndex(language: Language): ComponentIndex {
+    override suspend fun componentIndex(
+        language: Language,
+        library: Library
+    ): ComponentIndex {
         reads++
         failure?.let { throw it }
         return indexes.first { it.language == language }
@@ -69,11 +73,12 @@ class FakeContentRepository(
 
     override suspend fun component(
         language: Language,
-        key: String
+        key: String,
+        library: Library
     ): ComponentPage? {
         reads++
         failure?.let { throw it }
-        return components.firstOrNull { it.language == language && it.card.key == key }
+        return components.firstOrNull { it.language == language && it.card.key == key && it.library == library }
     }
 
     override suspend fun searchIndex(language: Language): SearchIndex {

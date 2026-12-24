@@ -22,7 +22,8 @@ import java.util.zip.ZipFile
  * What the site says of the library, counted at build time from the library itself, the `com.pantrixui:mcp` jar of the
  * catalogue's version: how many components it has, as the jar lists them (the list the MCP server answers with), and
  * how many guides for apps it has in both languages, written as `BUILT_COMPONENT_COUNT` and `BUILT_GUIDE_COUNT` in the
- * module's common code. A release with more of either is counted again, and no page writes the number by hand.
+ * module's common code. A release with more of either is counted again, and no page writes the number by hand. The
+ * guides and the demo's pages of the library for Jetpack Compose are counted alike in its own jar.
  */
 class LibraryFactsConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -33,10 +34,17 @@ class LibraryFactsConventionPlugin : Plugin<Project> {
             isTransitive = false
         }
         dependencies.add(documents.name, libs.pantrix.mcp)
+        val androidDocuments = configurations.create("siteAndroidLibraryFacts") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
         val write = tasks.register<WriteLibraryFacts>("writeLibraryFacts") {
             group = "site"
             description = "Counts the library's components and guides in its com.pantrixui:mcp jar, into the code."
             library.from(documents)
+            androidLibrary.from(androidDocuments)
             packageName.set(siteNamespace)
             outputDirectory.set(layout.buildDirectory.dir("generated/libraryFacts"))
         }
@@ -58,6 +66,11 @@ abstract class WriteLibraryFacts : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val library: ConfigurableFileCollection
+
+    /** The `com.pantrixui.android:mcp` jar, the library for Jetpack Compose's. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidLibrary: ConfigurableFileCollection
 
     /** The package the constant is written in. */
     @get:Input
@@ -83,6 +96,15 @@ abstract class WriteLibraryFacts : DefaultTask() {
             .map { it.removePrefix(folder) }.filter { '/' !in it }.toSet()
         val guides = (guides(ENGLISH_GUIDES) intersect guides(TURKISH_GUIDES)).size
         check(guides > 0) { "${jar.name} has no guides in both languages" }
+        val androidNames = ZipFile(androidLibrary.singleFile).use { zip ->
+            zip.entries().asSequence().map { it.name }.toList()
+        }
+
+        /** How many Markdown files the Android library's jar has in [folder], which it is to have some of. */
+        fun androidFiles(folder: String): Int = androidNames.count { it.startsWith(folder) && it.endsWith(".md") }
+            .also { check(it > 0) { "${androidLibrary.singleFile.name} has no $folder" } }
+        val androidGuides = androidFiles(ANDROID_GUIDES)
+        val androidPages = androidFiles(ANDROID_PAGES)
         val root = outputDirectory.get().asFile
         root.deleteRecursively()
         val folder = root.resolve(packageName.get().replace('.', '/')).apply { mkdirs() }
@@ -102,6 +124,15 @@ abstract class WriteLibraryFacts : DefaultTask() {
             | */
             |internal const val BUILT_GUIDE_COUNT: Int = $guides
             |
+            |/**
+            | * How many guides for apps Pantrix UI Android has: those of `$ANDROID_GUIDES` in the
+            | * `com.pantrixui.android:mcp` jar of the catalogue's version, counted by the build, and not edited here.
+            | */
+            |internal const val BUILT_ANDROID_GUIDE_COUNT: Int = $androidGuides
+            |
+            |/** How many pages its demo has, one for each of `$ANDROID_PAGES`, counted in the same jar. */
+            |internal const val BUILT_ANDROID_PAGE_COUNT: Int = $androidPages
+            |
             """.trimMargin()
         )
     }
@@ -113,5 +144,9 @@ abstract class WriteLibraryFacts : DefaultTask() {
         /** The folders of the library's guides for apps in the jar, in English and in Turkish. */
         const val ENGLISH_GUIDES = "pantrix-ui/guides/"
         const val TURKISH_GUIDES = "pantrix-ui/tr/guides/"
+
+        /** The folders of the Android library's guides and of its demo's pages in its own jar. */
+        const val ANDROID_GUIDES = "pantrix-ui-android/guides/"
+        const val ANDROID_PAGES = "pantrix-ui-android/pages/"
     }
 }

@@ -70,6 +70,7 @@ data class ComponentCard(
  * @property since the version it came in, where the changelog adds it as a new component; null for one of the first
  *   release, which the changelog describes as a whole.
  * @property previous the component before it in its group's order, and [next] the one after.
+ * @property library the library whose component it is: its packages, its code and its API are the page's.
  */
 @Serializable
 data class ComponentPage(
@@ -90,8 +91,13 @@ data class ComponentPage(
     val changes: List<ComponentChange> = emptyList(),
     val since: String? = null,
     val previous: ComponentLink? = null,
-    val next: ComponentLink? = null
-)
+    val next: ComponentLink? = null,
+    val library: Library = Library.Multiplatform
+) {
+    /** What its window and a search engine call it: `Button`, and `Button · Jetpack Compose` for that library's. */
+    val windowTitle: String
+        get() = if (library == Library.Multiplatform) card.name else "${card.name} · ${library.title}"
+}
 
 /**
  * A line of what a component does: its bold lead, and what it says after it.

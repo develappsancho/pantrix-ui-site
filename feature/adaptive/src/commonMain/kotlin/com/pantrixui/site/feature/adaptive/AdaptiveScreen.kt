@@ -47,6 +47,8 @@ import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.landingBandPadding
 import com.pantrixui.site.core.designsystem.content.landingGutter
 import com.pantrixui.site.core.designsystem.device.SimDevice
@@ -98,6 +100,7 @@ fun AdaptiveScreen(
     val code = state.code.valueOrNull.orEmpty()
     PantrixWindowTitle(LandingHeads.Adaptive.title.of(language))
     Column(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState())) {
+        LibraryNoticeBand(LibraryNote.Code, onLink = {})
         Hero()
         LandingBand(
             PaddingValues(

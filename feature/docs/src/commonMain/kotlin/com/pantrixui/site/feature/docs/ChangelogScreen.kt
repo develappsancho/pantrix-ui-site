@@ -60,6 +60,8 @@ import com.pantrixui.site.core.designsystem.content.ContentsHeading
 import com.pantrixui.site.core.designsystem.content.ContentsLink
 import com.pantrixui.site.core.designsystem.content.Crumb
 import com.pantrixui.site.core.designsystem.content.FilterChip
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.PageFailed
 import com.pantrixui.site.core.designsystem.content.PageHeader
@@ -170,6 +172,7 @@ private fun ChangelogArticle(
         contentsTitle = strings.versions,
         contentsFooter = { VersionsFooter(onLink) }
     ) {
+        LibraryNotice(LibraryNote.Changes, onLink)
         PageHeader(
             trail = listOf(Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language))),
             title = changelog.title,

@@ -39,6 +39,7 @@ import com.pantrixui.site.core.content.AskRepository
 import com.pantrixui.site.core.content.ReleaseRepository
 import com.pantrixui.site.core.model.DesktopRelease
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.navigation.NavigationHistory
 import com.pantrixui.site.core.navigation.Navigator
@@ -72,8 +73,8 @@ internal fun startSiteForTests() {
 /**
  * The site opened at [route] in [language], with the system's theme set to [dark] or light, and the screen's clock on a
  * fixed day: on the desktop the system's theme is the machine's and the day is today, and a picture must change with
- * neither. With [services], the site copies, saves and opens links into them rather than the machine's, and they keep
- * where the site is.
+ * neither. A [library] is the one its address would name. With [services], the site copies, saves and opens links into
+ * them rather than the machine's, and they keep where the site is.
  */
 @Suppress("DEPRECATION") // Compose's own local for the system's theme, the one way to set it on the desktop.
 @OptIn(InternalComposeUiApi::class)
@@ -82,7 +83,8 @@ internal fun PageAt(
     route: Route,
     language: Language,
     dark: Boolean,
-    services: SiteServices? = null
+    services: SiteServices? = null,
+    library: Library? = null
 ) {
     val owner = remember {
         object : ViewModelStoreOwner {
@@ -96,7 +98,7 @@ internal fun PageAt(
     ) {
         val history = remember { StartAt(route, services) }
         if (services == null) {
-            SiteApp(history = history, startLanguage = language)
+            SiteApp(history = history, startLanguage = language, startLibrary = library)
         } else {
             CompositionLocalProvider(
                 LocalClipboard provides services.clipboard,
@@ -104,7 +106,7 @@ internal fun PageAt(
                 LocalFileSaver provides services.saver,
                 LocalUriHandler provides services.links
             ) {
-                SiteApp(history = history, startLanguage = language)
+                SiteApp(history = history, startLanguage = language, startLibrary = library)
             }
         }
     }
@@ -176,26 +178,34 @@ internal enum class SiteSize(
     Tablet(834, 1194),
     Desktop(1440, 900),
 
+    /** A small laptop's window: the header's links beside the search as its icon alone. */
+    Laptop(1340, 800),
+
+    /** The narrowest windows of a tablet's layout and of a phone's, whose headers have the least room. */
+    NarrowTablet(610, 900),
+    NarrowPhone(320, 640),
+
     /** A desktop window just wide enough for the desktop's layout, where a band of it has less room than at 1440. */
     NarrowDesktop(960, 800)
 }
 
 /**
- * Draws the site at [route] in a window of [size], in [language] and the light theme, with the test's own
- * [SiteServices], and runs [check] on it once its header is there.
+ * Draws the site at [route] in a window of [size], in [language], for [library] and in the light theme, with the
+ * test's own [SiteServices], and runs [check] on it once its header is there.
  */
 @OptIn(ExperimentalTestApi::class)
 internal fun siteAt(
     route: Route,
     size: SiteSize = SiteSize.Desktop,
     language: Language = Language.English,
+    library: Library? = null,
     check: SiteScreen.() -> Unit
 ) = runDesktopComposeUiTest(size.width, size.height) {
     startSiteForTests()
     // A page's motion never ends, and a clock that waited for it would not either.
     mainClock.autoAdvance = false
     val services = SiteServices()
-    setContent { PageAt(route, language, dark = false, services = services) }
+    setContent { PageAt(route, language, dark = false, services = services, library = library) }
     val screen = SiteScreen(this, services)
     screen.until("the site's header") { screen.has(hasPantrixTag("IconButton", "theme")) }
     screen.check()
@@ -247,8 +257,8 @@ internal class SiteScreen(
     ) {
         var last: Rect? = null
         until(what) {
-            if (placed(matcher)?.whole?.let { window().contains(it) } == false) scrollTo(matcher)
-            val bounds = placed(matcher)?.whole
+            if (nodeOf(matcher)?.whole?.let { window().contains(it) } == false) scrollTo(matcher)
+            val bounds = nodeOf(matcher)?.whole
             val settled = bounds != null && !bounds.isEmpty && bounds == last && window().contains(bounds)
             last = bounds
             settled
@@ -289,7 +299,7 @@ internal class SiteScreen(
         matcher: SemanticsMatcher,
         vertical: Boolean
     ): Pair<SemanticsNode, Float>? {
-        val node = placed(matcher)
+        val node = nodeOf(matcher)
         val around = generateSequence(node?.parent) { it.parent }
         val scrollable = if (vertical) {
             around.lastOrNull {
@@ -316,7 +326,7 @@ internal class SiteScreen(
         scrollTo(matcher)
         untilShown("${matcher.description} to press", matcher)
         val nodes = onAllNodes(matcher, useUnmergedTree = true)
-        val target = placed(matcher)?.id
+        val target = nodeOf(matcher)?.id
         nodes[nodes.fetchSemanticsNodes().indexOfFirst { it.id == target }].performClick()
     }
 
@@ -325,11 +335,15 @@ internal class SiteScreen(
      * shows before it places it, as a breadcrumb that folds by its width does, holds copies of its parts that are
      * never placed.
      */
-    private fun placed(matcher: SemanticsMatcher): SemanticsNode? {
+    private fun nodeOf(matcher: SemanticsMatcher): SemanticsNode? {
         val nodes = onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes()
         return nodes.firstOrNull { it.layoutInfo.isPlaced && it.size.width > 0 && it.size.height > 0 }
             ?: nodes.firstOrNull()
     }
+
+    /** Whether a node [matcher] finds is placed on the screen: a part a layout had no room for is not. */
+    fun placed(matcher: SemanticsMatcher): Boolean =
+        onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes().any { it.layoutInfo.isPlaced }
 
     /** Brings the field [matcher] finds into view and types [text] into it, after what it already holds. */
     fun type(
@@ -354,6 +368,23 @@ internal class SiteScreen(
         var path = ""
         runOnUiThread { path = services.navigator?.current?.let(services.pathOf).orEmpty() }
         return path
+    }
+
+    /** The library the reader has chosen, as the header's switch names it to a screen reader. */
+    fun library(): Library {
+        val name = onAllNodes(LIBRARY_SWITCH, useUnmergedTree = true).onFirst().fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].joinToString()
+        return Library.entries.first { name.endsWith(it.title) }
+    }
+
+    /** Chooses [library] in the header's switch, and waits until it names it. */
+    fun chooseLibrary(library: Library) {
+        press(LIBRARY_SWITCH)
+        val item = hasPantrixTag("MenuItem", "library_${library.key}", scope = "Menu_library")
+        untilShown("the menu of the libraries", item)
+        press(item)
+        until("${library.title} chosen") { library() == library && !has(item) }
+        settle()
     }
 
     /** Waits until the site is at [path], and its page has come in. */
@@ -387,13 +418,13 @@ internal class SiteScreen(
     fun whole(matcher: SemanticsMatcher): Boolean {
         scrollTo(matcher)
         settle()
-        val node = placed(matcher) ?: return false
+        val node = nodeOf(matcher) ?: return false
         val shown = node.boundsInRoot
         return shown.height >= node.whole.height - EDGE && shown.width >= node.whole.width - EDGE
     }
 
     /** Where the node [matcher] finds stands in the window, whole, wherever the page is scrolled to. */
-    fun place(matcher: SemanticsMatcher): Rect = placed(matcher)?.whole ?: Rect.Zero
+    fun place(matcher: SemanticsMatcher): Rect = nodeOf(matcher)?.whole ?: Rect.Zero
 
     /** Whether the first node [matcher] finds is chosen: a segment, a tab, a radio button. */
     fun chosen(matcher: SemanticsMatcher): Boolean =
@@ -449,6 +480,9 @@ internal class SiteScreen(
             .take(TAGS_SHOWN)
 
     private companion object {
+        /** The header's switch of the libraries. */
+        val LIBRARY_SWITCH = hasPantrixTag("Button", "library")
+
         /** A pixel of the header, inside its corner, that no word or icon covers. */
         const val CORNER = 2
 

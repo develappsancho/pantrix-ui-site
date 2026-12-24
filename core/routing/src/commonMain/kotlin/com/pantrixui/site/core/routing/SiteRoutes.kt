@@ -1,6 +1,7 @@
 package com.pantrixui.site.core.routing
 
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 
 /**
@@ -12,6 +13,7 @@ object SiteRoutes {
     /** The path of [route] in no language: `/docs/installation`. */
     fun pathOf(route: Route): String = when (route) {
         Route.Home -> "/"
+        Route.Android -> "/$ANDROID"
         is Route.Doc -> "/docs/${route.slug}"
         Route.Guides -> "/docs/guides"
         is Route.Guide -> "/docs/guides/${route.key}"
@@ -48,12 +50,30 @@ object SiteRoutes {
         }
     }
 
-    /** The address of [route] in [language]: English has no prefix, `/tr/docs/installation` is Turkish. */
+    /**
+     * Whether [route] is a page the site has for each library, with its own packages, code and API. Such a page's
+     * address names the library, so that a link to it opens in the library it was shared in. Any other page is one
+     * page whatever library the reader has chosen.
+     */
+    fun hasLibraries(route: Route): Boolean = route == Route.Components || route is Route.Component
+
+    /** The path of [route] in [library], in no language: `/components/button`, `/android/components/button`. */
+    fun pathOf(
+        route: Route,
+        library: Library
+    ): String = if (library == Library.Android && hasLibraries(route)) "/$ANDROID${pathOf(route)}" else pathOf(route)
+
+    /**
+     * The address of [route] in [language], for [library] where the page is one of each: English and Compose
+     * Multiplatform have no prefix, `/tr/docs/installation` is Turkish and `/tr/android/components/button` is the
+     * button of Jetpack Compose in Turkish.
+     */
     fun addressOf(
         route: Route,
-        language: Language
+        language: Language,
+        library: Library = Library.Multiplatform
     ): String {
-        val path = pathOf(route)
+        val path = pathOf(route, library)
         return when {
             language == Language.English -> path
             path == "/" -> "/${language.code}"
@@ -61,19 +81,41 @@ object SiteRoutes {
         }
     }
 
-    /** What [address] asks for: its language, from its first segment, and its route. */
+    /**
+     * What [address] asks for: its language, from its first segment, its route, and the library whose page it is,
+     * where the page is one of a library.
+     */
     fun locationOf(address: String): SiteLocation {
         val path = address.substringBefore('?').substringBefore('#')
         val first = path.split('/').firstOrNull { it.isNotEmpty() }
         val language = Language.entries.firstOrNull { it != Language.English && it.code == first }
         return if (language == null) {
-            SiteLocation(Language.English, routeOf(path))
+            locationOf(path, Language.English)
         } else {
-            SiteLocation(language, routeOf(path.removePrefix("/${language.code}").ifEmpty { "/" }))
+            locationOf(path.removePrefix("/${language.code}").ifEmpty { "/" }, language)
         }
     }
 
+    /** What [path], without its language's prefix, asks for in [language]. */
+    private fun locationOf(
+        path: String,
+        language: Language
+    ): SiteLocation {
+        val ofAndroid = path.removePrefix("/$ANDROID/").takeIf { it != path }?.let { routeOf("/$it") }
+        val route = routeOf(path)
+        return when {
+            ofAndroid != null && hasLibraries(ofAndroid) -> SiteLocation(language, ofAndroid, Library.Android)
+            route == Route.Android -> SiteLocation(language, route, Library.Android)
+            hasLibraries(route) -> SiteLocation(language, route, Library.Multiplatform)
+            else -> SiteLocation(language, route)
+        }
+    }
+
+    /** The first segment of the addresses of Pantrix UI Android: its start page's, and its components'. */
+    private const val ANDROID = "android"
+
     private val SINGLE: Map<String, Route> = mapOf(
+        ANDROID to Route.Android,
         "foundations" to Route.Foundations,
         "adaptive" to Route.Adaptive,
         "theme" to Route.Theme,
@@ -97,8 +139,10 @@ object SiteRoutes {
  *
  * @property language the language its pages are in.
  * @property route the page.
+ * @property library the library whose page it is, or null for a page that is of none: the reader's choice stands.
  */
 data class SiteLocation(
     val language: Language,
-    val route: Route
+    val route: Route,
+    val library: Library? = null
 )

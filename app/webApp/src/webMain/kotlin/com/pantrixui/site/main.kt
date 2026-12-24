@@ -7,7 +7,7 @@ import androidx.compose.ui.window.ComposeViewport
 import kotlinx.browser.document
 
 fun main() {
-    startSiteKoin()
+    startSiteKoin(libraryMemoryModule(webLibraryMemory()))
     // The app is set in the page's own box, not its body: one set in the body removes what the body holds, the
     // loading mark with it. Set in the box, the mark stays over it until the first frame is drawn.
     ComposeViewport(viewportContainerId = APP) {

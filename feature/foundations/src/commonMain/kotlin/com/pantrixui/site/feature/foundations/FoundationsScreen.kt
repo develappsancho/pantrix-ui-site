@@ -38,6 +38,8 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.ArticlePage
+import com.pantrixui.site.core.designsystem.content.LibraryNote
+import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.LocalPageSection
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.RoundTag
@@ -92,6 +94,8 @@ fun FoundationsScreen(
         anchors = anchors,
         articleWidth = ARTICLE_WIDTH
     ) {
+        // Its line for a reader of the other library has no link in it.
+        LibraryNotice(LibraryNote.Code, onLink = {})
         Column(
             verticalArrangement = Arrangement.spacedBy(
                 when (layout) {

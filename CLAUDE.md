@@ -48,7 +48,9 @@ are the owner's on top of them.
   the one of the library for Jetpack Compose at `/mcp/android`, without the Ktor the MCP SDK brings.
 - **Pantrix UI Android on the site** (owner, 2026-12-24): one site with a library switch in its header, not a
   documentation of its own; what is done and what is left is in `docs/OPEN_ITEMS`. Its repository,
-  `develappsancho/pantrix-ui-android`, is public, and the site links to it.
+  `develappsancho/pantrix-ui-android`, is public, and the site links to it. The choice is the frame's
+  (`SiteUiState.library`), kept by each platform's `LibraryMemory`; an address of a library's page wins over it. A page
+  written for Compose Multiplatform alone has `LibraryNotice` at its top until it has a text for each.
 
 ## Project map
 
@@ -56,18 +58,19 @@ are the owner's on top of them.
 | :--- | :--- |
 | `app/shared` | The composition root: `SiteApp` (theme, header, sidebar, menu, `PageDisplay`: Navigation 3's `NavDisplay` with the demo's page transitions, `PageTransitions.kt`), `SiteViewModel`, the site's links (`SiteNavigation.kt`), Koin (`SiteKoin.kt`); `wasmJsMain/WebSite.kt` (address, browser history, typeface gate); `iosMain/MainViewController.kt`; `jvmTest/PageScreenshotTest.kt` and `screenshots/jvm/`: the pages' screenshots; `jvmTest/SiteAppTest.kt` and a `…PageTest.kt` for each screen: the frame and every screen pressed through, all drawn by `SiteUnderTest.kt` |
 | `app/webApp`, `app/desktopApp`, `app/androidApp`, `app/iosApp` | The four entry points; each starts Koin with `startSiteKoin()` and draws `SiteApp`. The web one is built twice, as Wasm (`site-wasm.js`) and as JavaScript (`site-js.js`), and its own `site.js` starts the one the browser can run: the JavaScript build where Wasm's garbage collection is missing (Chrome before 119, Safari before 18.2), in WebKit (Safari and every browser on iOS: WebKit 27.2's Wasm compiler leaves the Wasm build blank) or where the Wasm build fails before it has drawn; the static HTML where neither runs, and while the app is late to draw (fifteen seconds, `late`), which then takes the page; `src/loaderTest` tests `site.js` with Node's test runner, `src/browserTest` the built site in Chrome |
-| `app/maestro` | The Maestro flows of the app's main paths on a phone, found by the components' tags: launch, the header, the menu, a component's page, the search, the language, the theme and the references (`site.maestro`: `maestroTest`, `maestroIosTest`) |
+| `app/maestro` | The Maestro flows of the app's main paths on a phone, found by the components' tags: launch, the header, the menu, a component's page, the search, the library, the language, the theme and the references (`site.maestro`: `maestroTest`, `maestroIosTest`) |
 | `core/base` | MVI: `UiState`, `UiAction`, `UiEffect`, `BaseViewModel`, `BaseScreen`, `LoadState` |
 | `core/navigation` | `Navigator`, `NavigationHistory`, `BrowserNavigationHistory` (History API: path addresses, each entry keeping the stack it was written with, so a reload and Back or Forward reopen it) |
-| `core/model` | `SiteAddress` (the site's address: on the web the page's own, in an app `site.url`, written by `site.address` as `BUILT_SITE_ADDRESS`), `Route`, `Language`, `Page` and its blocks, `ContentFiles`, `LibraryFacts` (the library's counts the site says, its components and its guides, counted by the build in the `com.pantrixui:mcp` jar: `site.library-facts`, `BUILT_COMPONENT_COUNT` and `BUILT_GUIDE_COUNT`; a content page writes the components' as `{{components}}`); `GuideCatalogue` (each guide's topic, summary, tags and platforms, kept in the site), `Changelog`, `ComponentIndex` and `ComponentPage`, `FoundationSection`, `SearchIndex`, `DemoPages` (a component's key, where the demo's other pages stand), `ShareImage`; `Ask` (what the server's tools answer with) and `Highlighter`, which colours code at build time and at run time |
-| `core/routing` | `SiteRoutes`: the one table of addresses (`/docs/installation`, `/tr/docs/installation`) |
+| `core/model` | `SiteAddress` (the site's address: on the web the page's own, in an app `site.url`, written by `site.address` as `BUILT_SITE_ADDRESS`), `Route`, `Language`, `Library` (the two libraries a reader chooses between, each with its package and its release), `Page` and its blocks, `ContentFiles`, `LibraryFacts` (the library's counts the site says, its components and its guides, counted by the build in the `com.pantrixui:mcp` jar: `site.library-facts`, `BUILT_COMPONENT_COUNT` and `BUILT_GUIDE_COUNT`; a content page writes the components' as `{{components}}`; the guides and the demo's pages of Pantrix UI Android are counted in its own jar); `GuideCatalogue` (each guide's topic, summary, tags and platforms, kept in the site), `Changelog`, `ComponentIndex` and `ComponentPage`, `FoundationSection`, `SearchIndex`, `DemoPages` (a component's key, where the demo's other pages stand), `ShareImage`; `Ask` (what the server's tools answer with) and `Highlighter`, which colours code at build time and at run time |
+| `core/routing` | `SiteRoutes`: the one table of addresses (`/docs/installation`, `/tr/docs/installation`), and which pages there are of each library (`hasLibraries`: `/android/components/button`, `/tr/android/components/button`); a page that is one for both has no library in its address, and shows the one the reader chose |
 | `core/i18n` | `SiteStrings`: the frame's words in English and Turkish; `LandingHeads`: the landing pages' titles (their windows' too) and descriptions |
-| `core/designsystem` | `PantrixPreset`, `SiteTheme`, `SiteType`, `SiteColors`, `SiteTypefaces`, `SiteIcons`, `BySize`, `SitePreview` (what a preview is drawn in, and its sizes); `chrome/` (header, sidebar and its `NavList`, menu, foot), `content/` (blocks, a guide's pieces, code, article page, page header, "On this page", a page's foot, a landing page's bands, the live stage of an example, the frames of a sketch: `PhoneFrame`, `WindowFrame`, `SketchControls`) |
+| `core/designsystem` | `PantrixPreset`, `SiteTheme`, `SiteType`, `SiteColors`, `SiteTypefaces`, `SiteIcons`, `BySize`, `SitePreview` (what a preview is drawn in, and its sizes); `chrome/` (header, the switch of the libraries, `LibrarySwitch`, with `LocalLibrary` and `LocalChooseLibrary`, sidebar and its `NavList`, menu, foot), `content/` (blocks, a guide's pieces, code, article page, page header, "On this page", a page's foot, a landing page's bands, the live stage of an example, the frames of a sketch: `PhoneFrame`, `WindowFrame`, `SketchControls`) |
 | `core/content` | `ContentRepository`: the pages, components and search index the content tool wrote, read from the resources; `ReleaseRepository`: the desktop app's latest release, from GitHub's API over each platform's own HTTP client (`fetchText`); `AskRepository` (`McpAskRepository`): the library's MCP server at `SiteAddress.mcp`, a `tools/call` request over each platform's own client (`postJson`), its structured content read, read against the real server in the JVM's tests |
 | `core/testing` | Test doubles: `FakeContentRepository`, `FakeAskRepository` |
 | `feature/docs` | A page of the documentation (`DocViewModel`, `DocScreen`, `DocRoute`), a guide (`GuideArticle`), the guides (`GuidesScreen`), the changelog (`ChangelogScreen`) and the page for an address with no page; `sketch/`: each guide's live sketch, Pantrix's own components running on the page (`GuideSketches` maps them to the guides' keys) |
 | `feature/components` | The components' grid (`ComponentsScreen`) and a component's page (`ComponentScreen`): its examples live and as code (`ExamplePreview`, from the live examples the build writes), how it works, its API, its styles and colours on each platform (`StyleValues`), accessibility, tags and changes |
-| `feature/home` | The landing page: hero, live showcase, sections, its end (`HomeWords` holds its words) |
+| `feature/home` | The landing page: hero, live showcase, the choice of a project (`HomeProjects`), sections, its end (`HomeWords` holds its words) |
+| `feature/android` | The start page of Pantrix UI Android (`/android`): a form drawn as Android draws it, the two libraries compared, the same screen in both, the demo and the MCP server |
 | `feature/foundations` | Foundations: colours, type, spacing, shapes, icon sizes, elevation, shadows, motion and density, each read live from the theme |
 | `feature/theme` | The theme builder: controls, a live preview and the `DesignPreset` it writes as Kotlin, copied or downloaded (`ThemeBuilder`, `PresetCode`) |
 | `feature/adaptive` | Adaptive UI: the window simulator, which draws the library's real scaffolds in a `PantrixWindowFrame` (`Simulator`, `SimApps`) |
@@ -76,7 +79,7 @@ are the owner's on top of them.
 | `feature/download` | The desktop app's page: the latest release's version, size and SHA-256, read from GitHub's API (`ReleaseRepository` in `core/content`), the platforms, the steps of installing it and checking the download, and a picture of the app's window |
 | `feature/references` | The references (`/references`): the apps built with Pantrix UI, from `content/references.json` (both languages in one file, read by `ReferencesReader`), the site first and featured, every other one a card in All projects, narrowed by platform; a card's picture is the app's own screen where the module has one (`ReferencePictures`: `reference_<key>.webp` and `reference_<key>_dark.webp`), its mark where not |
 | `feature/search` | ⌘K search: a `PantrixModal` with its results (`SearchResults`, pure and tested) over the index the content tool writes |
-| `tools/content` | Programs that run at build time or by hand. `MainKt`: `content/<language>/**.md` with the site's pieces (`:::steps`, `:::facts`, `:::aside`, `:::sketch`, …) to JSON, with the changelog and the components read from the `com.pantrixui:mcp` jar, and the search index. `LiveMainKt`: the examples the site runs, as Kotlin: the demo's, or the site's own where it writes some (`SiteExamples`). `GuidesMainKt`: the guide pages in `content/<language>/docs/guides/` from the library's guides in the jar (`GuidePages`), run by hand with `./gradlew :core:content:writeGuidePages`; `keyboard-dismissal` is written by hand and left as it is |
+| `tools/content` | Programs that run at build time or by hand. `MainKt`: `content/<language>/**.md` with the site's pieces (`:::steps`, `:::facts`, `:::aside`, `:::sketch`, …) to JSON, with the changelog and the components read from the `com.pantrixui:mcp` jar and Pantrix UI Android's components from the `com.pantrixui.android:mcp` jar (each a `ComponentPage` of its library, under `android/`), and the search index. `LiveMainKt`: the examples the site runs, as Kotlin: the demo's, or the site's own where it writes some (`SiteExamples`). `GuidesMainKt`: the guide pages in `content/<language>/docs/guides/` from the library's guides in the jar (`GuidePages`), run by hand with `./gradlew :core:content:writeGuidePages`; `keyboard-dismissal` is written by hand and left as it is |
 | `tools/prerender` | Run after each web distribution: every page's static `index.html` in the folder of its address (its head, its other language, what a shared link shows, and its words as plain HTML, hidden where the browser runs the app), the `404.html`, `sitemap.xml`, `robots.txt`, and `llms.txt` with its links led to the site's pages |
 | `tools/render` | Draws the app with Compose on the JVM at build time: the landing pages' words read from their semantics (`LandingMainKt`; parts marked `Modifier.live()` and the controls are left out) and each page's share image (`ShareMainKt`); both run only when what they read has changed |
 | `tools/fonts` | `site_fonts.py`, run by hand with fontTools: the site's two fallback fonts in `core/designsystem`, cut from Noto's, Noto Sans Arabic's Arabic block and Pantrix Site Symbols (the site's own marks, `↵ ∿ ▦ ◎ ✓ ✗ ⟳`), so that a browser fetches no font from Google. A new mark on a page that neither Plus Jakarta Sans nor a fallback has goes into its `SYMBOLS` |
@@ -125,20 +128,22 @@ are the owner's on top of them.
   `/mcp`, the build machine's paths in the Wasm); `deploy/deploy.sh stop` stops it. The owner's other containers run
   in the same Docker: touch only the stack `pantrix-ui-site`.
 - The pages' screenshots, when a page's look changes: `./gradlew :app:shared:verifyRoborazziJvm` (about six minutes).
-  `PageScreenshotTest` draws one page of each kind (16, and the home page and Installation in Turkish too) at 1440×900,
-  834×1194 and 390×844, and the home page at 951×669 too (a foldable open on its side), light and dark, on the
-  desktop's Skia: 116 images in `app/shared/screenshots/jvm/`. A change
-  that is meant is recorded again with `recordRoborazziJvm`, and the dark images are looked at too. A plain `jvmTest`
-  leaves them out (`site.screenshots`). The system's theme and the screen's clock are fixed in the test, so a picture
-  changes with neither the machine nor the day.
+  `PageScreenshotTest` draws one page of each kind (17, a component's page and a guide with Jetpack Compose chosen, and
+  the home page, `/android` and Installation in Turkish too) at 1440×900, 834×1194 and 390×844, and the home page at
+  951×669 too (a foldable open on its side), light and dark, on the desktop's Skia: 140 images in
+  `app/shared/screenshots/jvm/`. A change that is meant is recorded again with `recordRoborazziJvm`, and the dark images
+  are looked at too. A plain `jvmTest` leaves them out (`site.screenshots`). The system's theme and the screen's clock
+  are fixed in the test, so a picture changes with neither the machine nor the day.
 - When the library's version changes: `pantrix` in `gradle/libs.versions.toml` (and `android-compileSdkMinor`, where
   the library asks for a newer platform), `LibraryFacts.RELEASE` once it is released, the content's own lines
   (`installation.md`, `ai-assistants.md` and the demo's download in `references.json`), the roadmap (`RoadmapSay`),
   and the skill written again with the new jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), and
   the rough sizes of the AI page's files (`FilesSay`): the release's jar and zip, and the site's documents.
-- When Pantrix UI Android's version changes: `pantrixAndroid` in `gradle/libs.versions.toml` (its MCP server, from its
-  own GitHub Packages with the same token), `LibraryFacts.ANDROID_RELEASE`, and the content's own lines (the Jetpack
-  Compose tabs of `installation.md` and `ai-assistants.md`). An app takes it from a Maven repository with no token.
+- When Pantrix UI Android's version changes: `pantrixAndroid` in `gradle/libs.versions.toml` (its MCP jar, which the
+  server answers from and the components' pages are read from, from its own GitHub Packages with the same token),
+  `LibraryFacts.ANDROID_RELEASE` with the lines beside it (`ANDROID_APK_TENTHS`, the demo's size, and
+  `ANDROID_COMPOSE_BOM`), and the content's own lines (the Jetpack Compose tabs of `installation.md` and
+  `ai-assistants.md`). An app takes it from a Maven repository with no token.
 - When the library's guides change: take its new version (a release, or a `-SNAPSHOT` published to `mavenLocal`), run
   `./gradlew :core:content:writeGuidePages`
   and look at the diff of `content/*/docs/guides/` before handing it over. A new guide needs its line in

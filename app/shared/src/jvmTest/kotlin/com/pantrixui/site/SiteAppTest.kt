@@ -3,12 +3,17 @@ package com.pantrixui.site
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import com.pantrixui.testing.onPantrixNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * The site's frame as a visitor uses it, at a phone's size, a tablet's and a desktop's: the menu, the header's links
@@ -122,6 +127,80 @@ class SiteAppTest {
         until("the home page") { has(hasPantrixTag("Button", "homeBrowse")) }
     }
 
+    @Test
+    fun the_switch_of_the_libraries_changes_a_component_s_code_and_its_address() =
+        siteAt(Route.Component("button")) {
+            until("Compose Multiplatform's import") { has(importOf("com.pantrixui.components")) }
+            chooseLibrary(Library.Android)
+            untilAt("/android/components/button")
+            until("Jetpack Compose's import") { has(importOf("com.pantrixui.android.components")) }
+            chooseLanguage("tr")
+            untilAt("/tr/android/components/button")
+            press(hasTestTag("Site_nav_component_icon-button"))
+            untilAt("/tr/android/components/icon-button")
+            chooseLibrary(Library.Multiplatform)
+            untilAt("/tr/components/icon-button")
+        }
+
+    @Test
+    fun the_switch_leads_from_the_landing_page_to_the_library_s_own_and_back() = siteAt(Route.Home, SiteSize.Phone) {
+        chooseLibrary(Library.Android)
+        untilAt("/android")
+        chooseLibrary(Library.Multiplatform)
+        untilAt("/")
+    }
+
+    @Test
+    fun a_page_with_no_text_for_the_library_says_so_and_keeps_its_address() =
+        siteAt(Route.Guide("sharing"), SiteSize.Tablet) {
+            val line = hasText("This page is Compose Multiplatform", substring = true)
+            until("the guide") { has(hasPantrixTag("Button", "copyPage")) }
+            assertFalse(has(line))
+            chooseLibrary(Library.Android)
+            until("the line") { has(line) }
+            assertEquals("/docs/guides/sharing", address())
+        }
+
+    @Test
+    fun the_library_being_built_leads_to_the_roadmap() = siteAt(Route.Components) {
+        press(hasPantrixTag("Button", "library"))
+        val swift = hasPantrixTag("MenuItem", "library_swiftui", scope = "Menu_library")
+        untilShown("the menu of the libraries", swift)
+        press(swift)
+        untilAt("/roadmap")
+        assertEquals(Library.Multiplatform, library())
+    }
+
+    @Test
+    fun a_desktop_too_narrow_for_the_search_s_box_keeps_the_links_and_shows_its_icon() {
+        val box = hasTestTag("Site_search")
+        val icon = hasPantrixTag("IconButton", "search")
+        siteAt(Route.Home) { assertTrue(placed(box) && !placed(icon) && placed(LINK), "the box beside the links") }
+        siteAt(Route.Home, SiteSize.Laptop) {
+            assertTrue(!placed(box) && placed(icon) && placed(LINK), "the icon beside the links")
+        }
+        siteAt(Route.Home, SiteSize.NarrowDesktop) {
+            assertTrue(placed(box) && !placed(LINK), "the box beside the menu's button")
+        }
+    }
+
+    @Test
+    fun the_header_s_parts_stand_apart_and_inside_the_window_at_every_width() {
+        SiteSize.entries.forEach { size ->
+            siteAt(Route.Home, size, language = Language.Turkish) {
+                val parts = HEADER.filter(::placed).map(::place).sortedBy { it.left }
+                assertTrue(parts.size >= HEADER_LEAST, "${parts.size} parts at $size")
+                assertTrue(parts.first().left >= 0 && parts.last().right <= size.width, "$size: $parts")
+                parts.zipWithNext().forEach { (one, next) ->
+                    assertTrue(one.right <= next.left + 1, "$one runs into $next at $size")
+                }
+            }
+        }
+    }
+
+    /** What a component's page says it is imported by, from [packageName]. */
+    private fun importOf(packageName: String) = hasText("import $packageName.", substring = true)
+
     /** Chooses the language [code] in the header's menu, and waits until the header's button names it. */
     private fun SiteScreen.chooseLanguage(code: String) {
         press(hasPantrixTag("Button", "language"))
@@ -137,6 +216,26 @@ class SiteAppTest {
         val MENU = hasPantrixTag("Sheet", "menu")
         val INSTALLATION_ITEM = hasTestTag("Site_nav_installation")
         val SEARCH = hasPantrixTag("Modal", "search")
+
+        /** The header's parts, whichever of them a width has room for. */
+        val HEADER = listOf(
+            hasPantrixTag("IconButton", "openMenu"),
+            hasTestTag("Site_home"),
+            hasPantrixTag("Button", "library"),
+            hasPantrixTag("Button", "nav_docs"),
+            hasPantrixTag("Button", "nav_references"),
+            hasTestTag("Site_search"),
+            hasPantrixTag("IconButton", "search"),
+            hasPantrixTag("Button", "language"),
+            hasPantrixTag("IconButton", "repository"),
+            hasPantrixTag("IconButton", "theme")
+        )
+
+        /** How many every width has: the mark, the switch, the search, the language, the theme, and a way on. */
+        const val HEADER_LEAST = 6
+
+        /** One of the header's links. */
+        val LINK = hasPantrixTag("Button", "nav_components")
         val SEARCH_FIELD = hasPantrixTag("TextField", "search")
 
         /** The search's result at [index], in the order it lists them. */

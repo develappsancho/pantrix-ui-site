@@ -8,6 +8,7 @@ import com.pantrixui.site.core.model.ContentFiles
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideTopic
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.References
@@ -20,10 +21,11 @@ import kotlin.math.ceil
 /**
  * Writes the site's content for the app under `--out`: each page of `--pages` (`<language>/<path>.md`), the guides
  * among them with how long each takes to read, and from the library's documents in `--docs`, the `com.pantrixui:mcp`
- * jar, the changelog and the components, their list and each one's page, in both languages. A component the site
- * writes examples of its own for, under `--pages`' `examples` ([SiteExamples]), shows those. The apps built with
- * Pantrix UI come from `--pages`' `references.json` ([ReferencesReader]), one file a language. A page names the site's
- * own address as `{{site}}`, written as `--site` gives it, and how many components the library has as
+ * jar, the changelog and the components, their list and each one's page, in both languages; and from those of the
+ * library for Jetpack Compose in `--android-docs`, the `com.pantrixui.android:mcp` jar, its own components. A component
+ * the site writes examples of its own for, under `--pages`' `examples` ([SiteExamples]), shows those. The apps built
+ * with Pantrix UI come from `--pages`' `references.json` ([ReferencesReader]), one file a language. A page names the
+ * site's own address as `{{site}}`, written as `--site` gives it, and how many components the library has as
  * `{{components}}` ([LibraryFacts.COMPONENTS], which the build counts in the same jar). What `--out` held before is
  * replaced, so that a page taken out of the site is gone from it too.
  */
@@ -39,32 +41,55 @@ fun main(args: Array<String>) {
         .map(SiteGuides::withCatalogue)
     val written = writer.write(sitePages)
     writer.writeMinutes(guides.minutes)
-    val english = ChangelogReader(Language.English).read(documents.text(LibraryDocuments.ENGLISH_CHANGELOG))
-    val turkish = ChangelogReader(Language.Turkish, english).read(documents.text(LibraryDocuments.TURKISH_CHANGELOG))
+    val changelogs = changelogsOf(documents)
     val upcoming = documents.version()
-    writer.writeChangelogs(listOf(english, turkish).map { it.copy(upcoming = upcoming) })
-    val library = documents.text(LibraryDocuments.LIBRARY)
-    val components = ComponentReader(
-        json = library,
-        pages = Language.entries.associateWith(documents::pages),
-        changelogs = mapOf(Language.English to english, Language.Turkish to turkish),
-        siteExamples = SiteExamples.read(File(folder, SiteExamples.FOLDER))
-    )
-    check(components.functions.size == LibraryFacts.COMPONENTS) {
-        "The library lists ${components.functions.size} components and the build counted ${LibraryFacts.COMPONENTS}"
-    }
+    writer.writeChangelogs(changelogs.values.map { it.copy(upcoming = upcoming) })
+    val siteExamples = SiteExamples.read(File(folder, SiteExamples.FOLDER))
+    val components = componentsOf(Library.Multiplatform, documents, changelogs, siteExamples)
     Language.entries.forEach { writer.writeReferences(it, ReferencesReader.read(folder, it, components.functions)) }
     val indexes = Language.entries.associateWith(components::index)
     val componentPages = Language.entries.associateWith(components::pages)
     val count = Language.entries.sumOf { language ->
         writer.writeComponents(indexes.getValue(language), componentPages.getValue(language))
     }
-    val search = SearchIndexer(library, sitePages, indexes, componentPages)
+    val androidDocuments = LibraryDocuments(File(options.getValue("--android-docs")), Library.Android)
+    val android = componentsOf(Library.Android, androidDocuments, changelogsOf(androidDocuments), siteExamples)
+    Language.entries.forEach { writer.writeComponents(android.index(it), android.pages(it), Library.Android) }
+    val search = SearchIndexer(documents.library, sitePages, indexes, componentPages)
     Language.entries.forEach { writer.writeSearch(search.index(it)) }
     println(
         "Wrote ${written.size} pages, ${guides.minutes.size} guides among them, the changelog and " +
-            "${count / Language.entries.size} components to $out"
+            "${count / Language.entries.size} components of each library to $out"
     )
+}
+
+/** The changelog [documents] hold, in each language. */
+private fun changelogsOf(documents: LibraryDocuments): Map<Language, Changelog> {
+    val english = ChangelogReader(Language.English).read(documents.text(LibraryDocuments.ENGLISH_CHANGELOG))
+    val turkish = ChangelogReader(Language.Turkish, english).read(documents.text(LibraryDocuments.TURKISH_CHANGELOG))
+    return mapOf(Language.English to english, Language.Turkish to turkish)
+}
+
+/**
+ * The components of [library], read from its [documents]. The site says one count of components for every library, so
+ * the build stops where a library has another.
+ */
+private fun componentsOf(
+    library: Library,
+    documents: LibraryDocuments,
+    changelogs: Map<Language, Changelog>,
+    siteExamples: Map<Language, Map<String, LibraryPage>>
+): ComponentReader = ComponentReader(
+    json = documents.library,
+    pages = Language.entries.associateWith(documents::pages),
+    changelogs = changelogs,
+    siteExamples = SiteExamples.of(library, siteExamples),
+    library = library
+).also { components ->
+    check(components.functions.size == LibraryFacts.COMPONENTS) {
+        "${library.title}'s library lists ${components.functions.size} components, and the site says " +
+            "${LibraryFacts.COMPONENTS}"
+    }
 }
 
 /**
@@ -233,15 +258,16 @@ internal class ContentWriter(private val out: File) {
         )
     }
 
-    /** Writes the list of the components in a language, [index], and each one's page of [pages]; says how many. */
+    /** Writes [library]'s components in a language, [index], and each one's page of [pages]; says how many. */
     fun writeComponents(
         index: ComponentIndex,
-        pages: List<ComponentPage>
+        pages: List<ComponentPage>,
+        library: Library = Library.Multiplatform
     ): Int {
-        File(out, ContentFiles.componentIndexFile(index.language)).apply { parentFile.mkdirs() }
+        File(out, ContentFiles.componentIndexFile(index.language, library)).apply { parentFile.mkdirs() }
             .writeText(ContentFiles.json.encodeToString(ComponentIndex.serializer(), index))
         pages.forEach { page ->
-            File(out, ContentFiles.componentFile(page.language, page.card.key)).apply { parentFile.mkdirs() }
+            File(out, ContentFiles.componentFile(page.language, page.card.key, library)).apply { parentFile.mkdirs() }
                 .writeText(ContentFiles.json.encodeToString(ComponentPage.serializer(), page))
         }
         return pages.size

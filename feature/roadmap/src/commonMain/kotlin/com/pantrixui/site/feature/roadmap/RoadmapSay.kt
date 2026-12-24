@@ -60,7 +60,7 @@ internal object RoadmapSay {
                         )
                     ),
                     OWN_FIRST,
-                    link = Link.Page(Route.Doc("installation"))
+                    link = Link.Page(Route.Android)
                 ),
                 Item(
                     Area.Library,

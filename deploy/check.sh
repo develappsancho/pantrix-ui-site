@@ -82,6 +82,12 @@ check "/tr/docs/installation is its Turkish page" \
     eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/tr/docs/installation\""'
 fetch GET /components/button
 check "/components/button is a component's page" eval 'is "$(status)" 200 && has "<title>"'
+fetch GET /android
+check "/android is the start page of the library for Jetpack Compose" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/android\""'
+fetch GET /tr/android/components/button
+check "/tr/android/components/button is its component's page, in Turkish and with its own import" \
+    eval 'is "$(status)" 200 && has "import com.pantrixui.android.components.elements.button.PantrixButton"'
 fetch GET /download
 check "/download is the desktop app's page, which leads to the latest release's disk image" \
     eval 'is "$(status)" 200 && has "<title>" && has "releases/latest"'

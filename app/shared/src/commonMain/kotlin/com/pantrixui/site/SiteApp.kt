@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalChooseLanguage
+import com.pantrixui.site.core.designsystem.chrome.LocalChooseLibrary
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SidebarCard
 import com.pantrixui.site.core.designsystem.chrome.SiteHeader
 import com.pantrixui.site.core.designsystem.chrome.SiteMenu
@@ -48,6 +51,7 @@ import com.pantrixui.site.core.designsystem.content.PageSection
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SiteDownloads
@@ -59,6 +63,7 @@ import com.pantrixui.site.core.routing.SiteRoutes
 import com.pantrixui.site.feature.adaptive.AdaptiveRoute
 import com.pantrixui.site.feature.ai.AiRoute
 import com.pantrixui.site.feature.ai.AskRoute
+import com.pantrixui.site.feature.android.AndroidRoute
 import com.pantrixui.site.feature.components.ComponentRoute
 import com.pantrixui.site.feature.components.ComponentsRoute
 import com.pantrixui.site.feature.docs.ChangelogRoute
@@ -82,13 +87,16 @@ import org.koin.core.parameter.parametersOf
  *
  * @param history the platform's own history of pages: the browser's on the web, none elsewhere.
  * @param startLanguage the language the site opens in: the address's on the web, the system's elsewhere.
+ * @param startLibrary the library the address names on the web, or null where it names none: the site opens in the
+ *   one the reader last chose.
  */
 @Composable
 fun SiteApp(
     history: NavigationHistory<Route> = remember { NoNavigationHistory() },
-    startLanguage: Language = systemLanguage()
+    startLanguage: Language = systemLanguage(),
+    startLibrary: Library? = null
 ) {
-    val viewModel = koinViewModel<SiteViewModel> { parametersOf(startLanguage) }
+    val viewModel = koinViewModel<SiteViewModel> { parametersOf(startLanguage, startLibrary) }
     BaseScreen(viewModel) { state, onAction ->
         val systemDark = isSystemInDarkTheme()
         val dark = state.dark ?: systemDark
@@ -102,20 +110,41 @@ fun SiteApp(
                         serializer = Route.serializer(),
                         section = history.startSection()
                     )
-                    val pathOf =
-                        remember(state.language) { { route: Route -> SiteRoutes.addressOf(route, state.language) } }
+                    val pathOf = remember(state.language, state.library) {
+                        { route: Route -> SiteRoutes.addressOf(route, state.language, state.library) }
+                    }
                     history.Bind(navigator, pathOf)
+                    // The start page of the library for Jetpack Compose is its own, however the reader comes to it.
+                    LaunchedEffect(navigator.current) {
+                        if (navigator.current == Route.Android) onAction(SiteAction.ShowLibrary(Library.Android))
+                    }
                     val section = remember(navigator) { NavigatorSection(navigator) }
                     val chooseLanguage: (Language) -> Unit = { onAction(SiteAction.ChooseLanguage(it)) }
+                    val chooseLibrary: (Library) -> Unit = { library ->
+                        navigator.showStartOf(library)
+                        onAction(SiteAction.ChooseLibrary(library))
+                    }
                     CompositionLocalProvider(
                         LocalPageSection provides section,
-                        LocalChooseLanguage provides chooseLanguage
+                        LocalChooseLanguage provides chooseLanguage,
+                        LocalLibrary provides state.library,
+                        LocalChooseLibrary provides chooseLibrary
                     ) {
                         SiteShell(state, systemDark, onAction, navigator)
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * Opens [library]'s own start page where the page on show is a start page: the landing page, which is Compose
+ * Multiplatform's, or that of Jetpack Compose. Any other page stays, and shows the library's own text where it has one.
+ */
+private fun Navigator<Route>.showStartOf(library: Library) {
+    if (current == Route.Home || current == Route.Android) {
+        navigate(if (library == Library.Android) Route.Android else Route.Home)
     }
 }
 
@@ -131,7 +160,8 @@ private fun SiteShell(
     val layout = SiteTheme.layout
     val uriHandler = LocalUriHandler.current
     val route = navigator.current
-    // A link of the site's own opens its page, at the part its `#` names; a `#` alone moves the page on show.
+    // A link of the site's own opens its page, at the part its `#` names; a `#` alone moves the page on show. The page
+    // opens in the reader's language and library: a link says which page, and the header what it is read in.
     val open: (String) -> Unit = { href ->
         val section = href.substringAfter('#', "").ifEmpty { null }
         when {
@@ -155,9 +185,11 @@ private fun SiteShell(
         SiteHeader(
             links = headerLinks(strings, route),
             onNavigate = { key -> navigator.navigate(SitePart.of(key)?.route ?: Route.Home) },
+            library = state.library,
+            onLibrary = LocalChooseLibrary.current,
             onSearch = onSearch,
             onLanguage = { onAction(SiteAction.ChooseLanguage(it)) },
-            addressIn = { SiteRoutes.addressOf(route, it) },
+            addressIn = { SiteRoutes.addressOf(route, it, state.library) },
             dark = state.dark ?: systemDark,
             onToggleTheme = { onAction(SiteAction.ToggleTheme(systemDark)) },
             onOpenMenu = { onAction(SiteAction.OpenMenu) },
@@ -166,8 +198,8 @@ private fun SiteShell(
         Row(Modifier.weight(1f)) {
             if (layout == SiteLayout.Desktop && route is Route.Component) {
                 val content = koinInject<ContentRepository>()
-                val index by produceState<ComponentIndex?>(null, state.language) {
-                    value = runCatching { content.componentIndex(state.language) }.getOrNull()
+                val index by produceState<ComponentIndex?>(null, state.language, state.library) {
+                    value = runCatching { content.componentIndex(state.language, state.library) }.getOrNull()
                 }
                 SiteSidebar(sections = componentsSections(strings, state.language, index, route), onSelect = open)
             }
@@ -290,6 +322,10 @@ private fun SitePage(
 
         Route.Home -> {
             HomeRoute(onNavigate)
+        }
+
+        Route.Android -> {
+            AndroidRoute(onNavigate)
         }
 
         Route.Foundations -> {

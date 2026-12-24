@@ -46,8 +46,8 @@ Three items that stood in the library's open items and were taken here on 2026-1
 The owner's decision (2026-12-24): not a documentation of its own but a library switch in the one site (Compose Multiplatform, Jetpack Compose, then SwiftUI). In the two libraries' 1.0.0 all 108 components and 127 pages are the same; of the 984 examples both have, 823 differ in the package's name alone; and 27 of the 30 guides are in the Android library with a text of its own.
 
 *   [x] **A. Installation, the roadmap and MCP (2026-12-24).** A tab in Installation, "Available · 1.0.0" on the roadmap, `/mcp/android` on the server.
-*   [ ] **B. The switch, `/android` and the components' pages (2026-12-24).** A choice in the header, remembered and shared by a link; a component's page shows the chosen library's import, code and API; a choice of project on the home page. On the design canvas first.
-*   [ ] **C. Guides, changelog, search and the theme builder (2026-12-24).** With the chosen library's own text, versions and packages.
+*   [x] **B. The switch, `/android` and the components' pages (2026-12-24).** A choice in the header, remembered and shared by a link; a component's page shows the chosen library's import, code and API; a choice of project on the home page. Done (2026-12-24): written from the canvas's boards. A page with no text for Android has a line at its top that says so (`LibraryNotice`), which goes from each as C comes.
+*   [ ] **C. Guides, changelog, search and the theme builder (2026-12-24).** With the chosen library's own text, versions and packages. The page that asks the server (`/ai/ask`) asks Compose Multiplatform's alone today, too.
 
 ## 5. Looks
 

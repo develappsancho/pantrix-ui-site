@@ -29,14 +29,24 @@ object ContentFiles {
     /** The file of the library's changelog in [language]: `files/content/en/releases.json`. */
     fun changelogFile(language: Language): String = "files/content/${language.code}/releases.json"
 
-    /** The file of the library's components in [language], by group: `files/content/en/components.json`. */
-    fun componentIndexFile(language: Language): String = "files/content/${language.code}/components.json"
+    /**
+     * The file of [library]'s components in [language], by group: `files/content/en/components.json`, and
+     * `files/content/en/android/components.json` for Jetpack Compose's.
+     */
+    fun componentIndexFile(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): String = "${folderOf(language, library)}/components.json"
 
-    /** The file of the page of the component [key] in [language]: `files/content/en/components/text-area.json`. */
+    /**
+     * The file of the page of the component [key] of [library] in [language]:
+     * `files/content/en/components/text-area.json`.
+     */
     fun componentFile(
         language: Language,
-        key: String
-    ): String = "files/content/${language.code}/components/$key.json"
+        key: String,
+        library: Library = Library.Multiplatform
+    ): String = "${folderOf(language, library)}/components/$key.json"
 
     /** The file of what the site's search finds in [language]: `files/content/en/search.json`. */
     fun searchFile(language: Language): String = "files/content/${language.code}/search.json"
@@ -46,4 +56,10 @@ object ContentFiles {
 
     /** The file of how long each guide takes to read, by its key, the same in every language. */
     const val GUIDE_MINUTES: String = "files/content/guide-minutes.json"
+
+    /** The folder of [library]'s own files in [language]: Compose Multiplatform's stand at the language's root. */
+    private fun folderOf(
+        language: Language,
+        library: Library
+    ): String = "files/content/${language.code}" + if (library == Library.Multiplatform) "" else "/${library.key}"
 }

@@ -128,8 +128,8 @@ internal class ChangelogReader(
         /** What the version still to come is called in each language. */
         private val UNRELEASED = setOf("Unreleased", "Yayınlanmamış")
 
-        /** What a breaking change's line starts with, in each language, without its colon. */
-        private val BREAKING = setOf("Breaking", "Kırıcı")
+        /** What a breaking change's line starts with, in each language and library, without its colon. */
+        private val BREAKING = setOf("Breaking", "Kırıcı", "Kıran")
 
         /** The kinds of change, by what each language calls them. */
         private val KINDS = mapOf(

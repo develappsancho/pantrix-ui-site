@@ -1,5 +1,6 @@
 package com.pantrixui.site.core.i18n
 
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Words
@@ -34,6 +35,19 @@ object LandingHeads {
         )
     )
 
+    /** The start page of the library for Jetpack Compose, `/android`. */
+    val Android = LandingHead(
+        title = Words("Jetpack Compose design system", "Jetpack Compose tasarım sistemi"),
+        description = Words(
+            "Pantrix UI Android, the design system for an app on Google's Jetpack Compose: " +
+                "${LibraryFacts.COMPONENTS} components with no Material, from Android 7.0 on, and a repository that " +
+                "asks for no token.",
+            "Pantrix UI Android, Google'ın Jetpack Compose'uyla yazılan bir uygulamanın tasarım sistemi: " +
+                "Material'sız ${LibraryFacts.COMPONENTS} bileşen, Android 7.0'dan başlayarak, jeton istemeyen " +
+                "bir depodan."
+        )
+    )
+
     /** The components by group, `/components`. */
     val Components = LandingHead(
         title = Words("Components", "Bileşenler"),
@@ -44,6 +58,21 @@ object LandingHeads {
                 "platformdaki stilleriyle."
         )
     )
+
+    /** The components of the library for Jetpack Compose, `/android/components`. */
+    private val AndroidComponents = LandingHead(
+        title = Words("Components · Jetpack Compose", "Bileşenler · Jetpack Compose"),
+        description = Words(
+            "All ${LibraryFacts.COMPONENTS} components of Pantrix UI Android by group, each with its Jetpack Compose " +
+                "code, its API and its examples live.",
+            "Pantrix UI Android'in ${LibraryFacts.COMPONENTS} bileşeni grup grup; her biri Jetpack Compose koduyla, " +
+                "API'siyle ve canlı örnekleriyle."
+        )
+    )
+
+    /** The head of the page of [library]'s components. */
+    fun components(library: Library): LandingHead =
+        if (library == Library.Android) AndroidComponents else Components
 
     /** The tokens, `/foundations`. */
     val Foundations = LandingHead(
@@ -137,6 +166,7 @@ object LandingHeads {
     /** The head of [route], or null where the route's page is one of the site's `content` files or a component's. */
     fun of(route: Route): LandingHead? = when (route) {
         Route.Home -> Home
+        Route.Android -> Android
         Route.Components -> Components
         Route.Foundations -> Foundations
         Route.Theme -> Theme

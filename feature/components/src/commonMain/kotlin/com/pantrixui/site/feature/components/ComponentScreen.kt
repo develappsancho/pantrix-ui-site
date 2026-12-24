@@ -34,6 +34,7 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.Crumb
@@ -55,6 +56,7 @@ import com.pantrixui.site.core.model.ComponentGroups
 import com.pantrixui.site.core.model.ComponentLink
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.ContentsEntry
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Token
@@ -65,7 +67,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * A component's page, with its model: what the site's navigation shows for [Route.Component].
+ * A component's page, with its model: what the site's navigation shows for [Route.Component], in the library the
+ * reader has chosen.
  *
  * @param key the key of the component's page.
  * @param onNavigate what opening a page of the site does, given its path.
@@ -76,8 +79,9 @@ fun ComponentRoute(
     onNavigate: (String) -> Unit
 ) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<ComponentViewModel>(key = "component_${key}_${language.code}") {
-        parametersOf(key, language)
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<ComponentViewModel>(key = "component_${key}_${language.code}_${library.key}") {
+        parametersOf(key, language, library)
     }
     val clipboard = rememberPantrixClipboard()
     val uriHandler = LocalUriHandler.current
@@ -147,7 +151,7 @@ private fun ComponentArticle(
         SiteLayout.Tablet -> 36.dp
         SiteLayout.Phone -> 32.dp
     }
-    PantrixWindowTitle(page.card.name)
+    PantrixWindowTitle(page.windowTitle)
     ArticlePage(
         contents = contents,
         modifier = modifier,
@@ -244,16 +248,25 @@ private fun contentsOf(page: ComponentPage): List<Section> = buildList {
     if (page.changes.isNotEmpty()) add(Section.Changelog)
 }
 
-/** The tags under a component's lead: its group, the platforms it is drawn on, a form's field, its version. */
+/**
+ * The tags under a component's lead: its group, the platforms it is drawn on, or the library that is Android's alone
+ * and its lowest API, a form's field, its version.
+ */
 @Composable
 private fun tagsOf(page: ComponentPage): List<PageTag> {
     val language = LocalLanguage.current
     val phone = SiteTheme.layout == SiteLayout.Phone
     return listOfNotNull(
         PageTag(ComponentGroups.title(page.card.group).of(language), PageTagTone.Accent),
-        PageTag(if (phone) ComponentSay.FourPlatforms.of(language) else PLATFORMS),
+        PageTag(
+            when {
+                page.library == Library.Android -> ANDROID_ALONE
+                phone -> ComponentSay.FourPlatforms.of(language)
+                else -> PLATFORMS
+            }
+        ),
         PageTag(ComponentSay.BindsToForm.of(language)).takeIf { page.bindsToForm },
-        PageTag(ComponentSay.since(page.since ?: LibraryFacts.VERSION).of(language)).takeIf { !phone }
+        PageTag(ComponentSay.since(page.since ?: page.library.firstRelease).of(language)).takeIf { !phone }
     )
 }
 
@@ -404,6 +417,9 @@ private fun NoSuchComponent(
 
 /** The platforms every component is drawn on, as a tag says them. */
 private const val PLATFORMS = "Android · iOS · Desktop · Web"
+
+/** What the library for Android alone is written on, and the lowest API it runs on. */
+private const val ANDROID_ALONE = "Jetpack Compose · API ${LibraryFacts.ANDROID_MIN_API}"
 
 /** A component page's own words, in each language. */
 internal object ComponentSay {

@@ -226,7 +226,7 @@ class MainActivity : ComponentActivity() {
 :::
 
 :::callout
-**Bu sitedeki kod Pantrix UI'ındır.** Jetpack Compose'la yazılan bir Android uygulamasında bileşenler ve adları aynıdır, Android'in işine yaramayan birkaçı dışında parametreleri de; paket `com.pantrixui` yerine `com.pantrixui.android`'dir, bir söz ya da bir resim de `Res` yerine `R`'den gelir.
+**Her bileşenin sayfasında bu kütüphanenin kodu da var.** Sitenin adının yanında Android'i seçin: bir bileşenin sayfası import'unu, örneklerini ve API'sini `com.pantrixui.android`'den gösterir. Bir rehberin kodu Compose Multiplatform'undur: uygulamanızda paket `com.pantrixui` yerine `com.pantrixui.android`'dir, bir söz ya da bir resim de `Res` yerine `R`'den gelir.
 :::
 
 :::callout

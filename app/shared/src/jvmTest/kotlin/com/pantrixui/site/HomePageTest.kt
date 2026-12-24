@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
@@ -30,6 +31,22 @@ class HomePageTest {
             back()
             untilAt("/")
         }
+    }
+
+    @Test
+    fun the_choice_of_a_project_chooses_its_library() = siteAt(Route.Home) {
+        press(hasTestTag("Site_homeProject_android"))
+        untilAt("/android")
+        until("Jetpack Compose chosen") { library() == Library.Android }
+        back()
+        untilAt("/")
+        press(hasTestTag("Site_homeProject_multiplatform"))
+        untilAt("/docs/installation")
+        until("Compose Multiplatform chosen") { library() == Library.Multiplatform }
+        back()
+        untilAt("/")
+        press(hasTestTag("Site_homeProject_swiftui"))
+        untilAt("/roadmap")
     }
 
     /**

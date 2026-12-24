@@ -11,20 +11,20 @@ internal object NativeSay {
     val Title = Words("Take the Pantrix your project is written in", "Projenin yazıldığı Pantrix'i al")
     val Lead = BySize(
         Words(
-            "A Compose Multiplatform project takes today's library. A native Android project will take Pantrix for " +
-                "Jetpack Compose, and a native iOS project Pantrix for SwiftUI. The three are the same library: the " +
+            "A Compose Multiplatform project takes Pantrix UI, and a native Android project Pantrix for Jetpack " +
+                "Compose. A native iOS project will take Pantrix for SwiftUI. The three are the same library: the " +
                 "same components under the same names, the same tokens and presets, the same tags. What differs is " +
                 "the language and the toolkit.",
-            "Bir Compose Multiplatform projesi bugünkü kütüphaneyi alır. Yerel bir Android projesi Jetpack Compose " +
-                "için Pantrix'i, yerel bir iOS projesi de SwiftUI için Pantrix'i alacak. Üçü aynı kütüphanedir: aynı " +
+            "Bir Compose Multiplatform projesi Pantrix UI'ı, yerel bir Android projesi Jetpack Compose için " +
+                "Pantrix'i alır. Yerel bir iOS projesi SwiftUI için Pantrix'i alacak. Üçü aynı kütüphanedir: aynı " +
                 "adlarla aynı bileşenler, aynı tokenlar ve hazır ayarlar, aynı etiketler. Değişen, dil ve araç " +
                 "takımıdır."
         ),
         tablet = Words(
-            "A Compose Multiplatform project takes today’s library, a native Android project Pantrix for Jetpack " +
+            "A Compose Multiplatform project takes Pantrix UI, a native Android project Pantrix for Jetpack " +
                 "Compose, a native iOS project Pantrix for SwiftUI. The same components under the same names, the " +
                 "same tokens, presets and tags; only the language and the toolkit differ.",
-            "Bir Compose Multiplatform projesi bugünkü kütüphaneyi, yerel bir Android projesi Jetpack Compose için " +
+            "Bir Compose Multiplatform projesi Pantrix UI'ı, yerel bir Android projesi Jetpack Compose için " +
                 "Pantrix'i, yerel bir iOS projesi SwiftUI için Pantrix'i alır. Aynı adlarla aynı bileşenler, aynı " +
                 "tokenlar, hazır ayarlar ve etiketler; yalnızca dil ve araç takımı değişir."
         ),
@@ -45,7 +45,7 @@ internal object NativeSay {
                 "Today’s library: one Kotlin codebase for every platform.",
                 "Bugünkü kütüphane: her platform için tek bir Kotlin kod tabanı."
             ),
-            availability = Availability.Today,
+            release = LibraryFacts.RELEASE,
             targets = listOf(
                 Words("Android", "Android"),
                 Words("iOS", "iOS"),
@@ -59,11 +59,11 @@ internal object NativeSay {
             project = Words("A native Android project", "Yerel bir Android projesi"),
             name = Words("Pantrix for Jetpack Compose", "Jetpack Compose için Pantrix"),
             body = Words(
-                "The same library written again for an Android-only app, on Google’s Jetpack Compose libraries.",
+                "The same library written for an Android-only app, on Google’s Jetpack Compose libraries.",
                 "Yalnızca Android'de çalışan bir uygulama için, Google'ın Jetpack Compose kütüphaneleri üzerinde " +
                     "yeniden yazılan aynı kütüphane."
             ),
-            availability = Availability.Building,
+            release = LibraryFacts.ANDROID_RELEASE,
             targets = listOf(Words("Android", "Android")),
             file = "app · Kotlin",
             code = { _ -> kotlin("R") }
@@ -75,7 +75,7 @@ internal object NativeSay {
                 "The same library written again in Swift, as SwiftUI views.",
                 "Swift'te, SwiftUI görünümleri olarak yeniden yazılan aynı kütüphane."
             ),
-            availability = Availability.Building,
+            release = null,
             targets = listOf(Words("iOS", "iOS")),
             file = "Checkout.swift · Swift",
             code = { label -> swift(label) }
@@ -174,7 +174,7 @@ internal object NativeSay {
  * @property project the project it is for.
  * @property name what it is called.
  * @property body what it is.
- * @property availability whether it can be taken today.
+ * @property release the version it can be taken in today, or null while it is being built.
  * @property targets the platforms it runs on.
  * @property file where its sample stands.
  * @property code its sample, given the label a Swift field is called by.
@@ -183,25 +183,21 @@ internal class Library(
     val project: Words,
     val name: Words,
     val body: Words,
-    val availability: Availability,
+    val release: String?,
     val targets: List<Words>,
     val file: String,
     val code: (String) -> List<CodeLine>
-)
-
-/**
- * Whether a library can be taken today, which says its status and what its sample is.
- *
- * @property status what its card says it is.
- * @property note what its sample is: today's code or a sketch.
- */
-internal enum class Availability(
-    val status: Words,
-    val note: Words
 ) {
-    Today(
-        Words("Available · ${LibraryFacts.RELEASE}", "Kullanılabilir · ${LibraryFacts.RELEASE}"),
-        Words("Today", "Bugün")
-    ),
-    Building(Words("Being built", "Yapılıyor"), Words("A sketch", "Bir taslak"))
+    /** Whether it can be taken today. */
+    val isOut: Boolean = release != null
+
+    /** What its card says it is. */
+    val status: Words = if (release != null) {
+        Words("Available · $release", "Kullanılabilir · $release")
+    } else {
+        Words("Being built", "Yapılıyor")
+    }
+
+    /** What its sample is: today's code or a sketch. */
+    val note: Words = if (isOut) Words("Today", "Bugün") else Words("A sketch", "Bir taslak")
 }

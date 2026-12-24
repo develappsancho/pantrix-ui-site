@@ -44,8 +44,11 @@ are the owner's on top of them.
   place, which the build gives the static pages, the content (a page writes `{{site}}`), the share images and the apps
   (`BUILT_SITE_ADDRESS`); the app gives `SiteAddress` (the web app the address it was opened at); a running stack is
   served at `SITE_URL`.
-- **A backend is Spring Boot**: `:server`, which serves the library's MCP server at `/mcp` (`PantrixMcp.http()`),
-  without the Ktor the MCP SDK brings.
+- **A backend is Spring Boot**: `:server`, which serves the library's MCP server at `/mcp` (`PantrixMcp.http()`), and
+  the one of the library for Jetpack Compose at `/mcp/android`, without the Ktor the MCP SDK brings.
+- **Pantrix UI Android on the site** (owner, 2026-12-24): one site with a library switch in its header, not a
+  documentation of its own; what is done and what is left is in `docs/OPEN_ITEMS`. Its repository,
+  `develappsancho/pantrix-ui-android`, is public, and the site links to it.
 
 ## Project map
 
@@ -77,7 +80,7 @@ are the owner's on top of them.
 | `tools/prerender` | Run after each web distribution: every page's static `index.html` in the folder of its address (its head, its other language, what a shared link shows, and its words as plain HTML, hidden where the browser runs the app), the `404.html`, `sitemap.xml`, `robots.txt`, and `llms.txt` with its links led to the site's pages |
 | `tools/render` | Draws the app with Compose on the JVM at build time: the landing pages' words read from their semantics (`LandingMainKt`; parts marked `Modifier.live()` and the controls are left out) and each page's share image (`ShareMainKt`); both run only when what they read has changed |
 | `tools/fonts` | `site_fonts.py`, run by hand with fontTools: the site's two fallback fonts in `core/designsystem`, cut from Noto's, Noto Sans Arabic's Arabic block and Pantrix Site Symbols (the site's own marks, `↵ ∿ ▦ ◎ ✓ ✗ ⟳`), so that a browser fetches no font from Google. A new mark on a page that neither Plus Jakarta Sans nor a fallback has goes into its `SYMBOLS` |
-| `server` | The site's server, Spring Boot on the JVM, which runs beside the site on its host: the library's MCP server over Streamable HTTP at `/mcp` (`McpEndpoint`, `PantrixMcp.http()`), its allowed origins in `application.properties` (`pantrix.mcp.origins`); `./gradlew :server:bootJar` makes the jar that runs by itself, on `PORT` or 8080 |
+| `server` | The site's server, Spring Boot on the JVM, which runs beside the site on its host: the library's MCP server over Streamable HTTP at `/mcp`, and Pantrix UI Android's at `/mcp/android` (`McpEndpoint`, each library's `PantrixMcp.http()`; the two libraries name their jars alike, and `bootJar` gives Android's a name of its own), its allowed origins in `application.properties` (`pantrix.mcp.origins`); `./gradlew :server:bootJar` makes the jar that runs by itself, on `PORT` or 8080 |
 | `.claude/skills/pantrix-ui`, `.mcp.json` | The library's skill and its MCP server, as an app of the library takes them: the skill written by the library's jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), the server the same jar, which each machine names in `PANTRIX_MCP_JAR`: the jar attached to the library's release, or `~/.m2/repository/com/pantrixui/mcp/<version>/mcp-<version>-all.jar` after a local publish |
 | `content` | The pages, in English and Turkish (a page writes the library's count of components as `{{components}}`, and how many groups the site shows them in as `{{groups}}`, a word in its language); `references.json`: the apps built with Pantrix UI, an app that draws with every component writing `"components": "all"`; `examples/<language>/<key>.md`: a component's examples the site writes itself, in place of the demo's (the data table's) |
 | `deploy` | Putting the site up: two images built on this machine from Gradle's outputs, the site's files behind nginx (`web/Dockerfile`, `web/default.conf`) and the server (`server/Dockerfile`), in one Compose stack (`compose.yaml`; `compose.local.yaml` builds them here, opens port 4004 and serves the site at `http://localhost:4004`); `SITE_URL`, the address a stack is served at, is written into the files as the web container starts (`web/05-site-address.envsh`, `web/40-site-address.sh`) and allowed by the server; `deploy.sh local` builds, runs and checks it, `check.sh` checks any address. Nothing is compiled on the host: `deploy.sh web` pushes both images to GHCR and has Coolify put them up (`CoolifyUrl`, `CoolifyToken`, `CoolifySiteUuid` in `~/.gradle/gradle.properties`), `deploy.sh desktop` makes the macOS app a signed and notarized DMG (`desktop/macos-dmg.sh`) on the release's GitHub page, `deploy.sh release` does both. A version is the date, `YY.M.D`; `--dry-run` sends nothing |
@@ -133,6 +136,9 @@ are the owner's on top of them.
   (`installation.md`, `ai-assistants.md` and the demo's download in `references.json`), the roadmap (`RoadmapSay`),
   and the skill written again with the new jar (`java -jar "$PANTRIX_MCP_JAR" skill .claude/skills`), and
   the rough sizes of the AI page's files (`FilesSay`): the release's jar and zip, and the site's documents.
+- When Pantrix UI Android's version changes: `pantrixAndroid` in `gradle/libs.versions.toml` (its MCP server, from its
+  own GitHub Packages with the same token), `LibraryFacts.ANDROID_RELEASE`, and the content's own lines (the Jetpack
+  Compose tabs of `installation.md` and `ai-assistants.md`). An app takes it from a Maven repository with no token.
 - When the library's guides change: take its new version (a release, or a `-SNAPSHOT` published to `mavenLocal`), run
   `./gradlew :core:content:writeGuidePages`
   and look at the diff of `content/*/docs/guides/` before handing it over. A new guide needs its line in

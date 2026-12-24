@@ -47,6 +47,22 @@ internal object RoadmapSay {
             ),
             listOf(
                 Item(
+                    Area.Native,
+                    BySize(Words("Pantrix for Jetpack Compose", "Jetpack Compose için Pantrix")),
+                    BySize(
+                        Words(
+                            "For a native Android project: the same library, on Jetpack Compose.",
+                            "Yerel bir Android projesi için: aynı kütüphane, Jetpack Compose üzerinde."
+                        ),
+                        phone = Words(
+                            "For a native Android project, on Jetpack Compose.",
+                            "Yerel bir Android projesi için, Jetpack Compose üzerinde."
+                        )
+                    ),
+                    OWN_FIRST,
+                    link = Link.Page(Route.Doc("installation"))
+                ),
+                Item(
                     Area.Library,
                     BySize(
                         Words("The first stable version", "İlk kararlı sürüm"),
@@ -291,23 +307,6 @@ internal object RoadmapSay {
             listOf(
                 Item(
                     Area.Native,
-                    BySize(Words("Pantrix for Jetpack Compose", "Jetpack Compose için Pantrix")),
-                    BySize(
-                        Words(
-                            "For a native Android project: the same library, on Jetpack Compose.",
-                            "Yerel bir Android projesi için: aynı kütüphane, Jetpack Compose üzerinde."
-                        ),
-                        phone = Words(
-                            "For a native Android project, on Jetpack Compose.",
-                            "Yerel bir Android projesi için, Jetpack Compose üzerinde."
-                        )
-                    ),
-                    OWN_FIRST,
-                    link = Link.Section(NATIVE),
-                    progress = Progress(ANDROID_PROGRESS, Words("11 of 12 steps", "12 adımdan 11'i"))
-                ),
-                Item(
-                    Area.Native,
                     BySize(Words("Pantrix for SwiftUI", "SwiftUI için Pantrix")),
                     BySize(
                         Words(
@@ -325,7 +324,7 @@ internal object RoadmapSay {
                     ),
                     OWN_FIRST,
                     link = Link.Section(NATIVE),
-                    progress = Progress(IOS_PROGRESS, Words("3 of 8 steps", "8 adımdan 3'ü"))
+                    progress = Progress(IOS_PROGRESS, Words("4 of 8 steps", "8 adımdan 4'ü"))
                 )
             )
         ),
@@ -533,16 +532,16 @@ internal object RoadmapSay {
             )
         ),
         Version(
-            Stage.Building,
+            Stage.Shipped,
             Words("Jetpack Compose · its own 1.0.0", "Jetpack Compose · kendi 1.0.0'ı"),
             Words("The library for native Android", "Yerel Android için kütüphane"),
             Words(
-                "The same library for an Android-only app, on Jetpack Compose, in a project of its own and with " +
-                    "versions of its own: its components, its bridge to Material 3, its demo and its documents are " +
-                    "done, and its first release is left.",
-                "Yalnızca Android'de çalışan bir uygulama için aynı kütüphane, Jetpack Compose üzerinde, kendi " +
-                    "projesinde ve kendi sürümleriyle: bileşenleri, Material 3 köprüsü, demosu ve belgeleri yapıldı, " +
-                    "geriye ilk yayını kaldı."
+                "The same library for an Android-only app, on Jetpack Compose: its ${LibraryFacts.COMPONENTS} " +
+                    "components, tokens and tags, from Android 7.0 (API 24), in a Maven repository that asks for no " +
+                    "token.",
+                "Yalnızca Android'de çalışan bir uygulama için aynı kütüphane, Jetpack Compose üzerinde: " +
+                    "${LibraryFacts.COMPONENTS} bileşeni, token'ları ve etiketleriyle, Android 7.0'dan (API 24) " +
+                    "başlayarak, jeton istemeyen bir Maven deposunda."
             )
         ),
         Version(
@@ -551,9 +550,10 @@ internal object RoadmapSay {
             Words("The library for native iOS", "Yerel iOS için kütüphane"),
             Words(
                 "The same library for an iOS-only app, written in Swift as SwiftUI views, in a project of its own: " +
-                    "its skeleton and its foundation are done, and its components are being written.",
+                    "its foundation and its components are written, and its demo, its documents and its release " +
+                    "are left.",
                 "Yalnızca iOS'ta çalışan bir uygulama için aynı kütüphane, Swift'te SwiftUI görünümleri olarak, " +
-                    "kendi projesinde: iskeleti ve temeli yapıldı, bileşenleri yazılıyor."
+                    "kendi projesinde: temeli ve bileşenleri yazıldı, geriye demosu, belgeleri ve yayını kaldı."
             )
         ),
         Version(
@@ -673,17 +673,10 @@ private val OWN_FIRST = Words("Its own 1.0.0", "Kendi 1.0.0'ı")
 private val WEIGHED = Words("Considered", "Tartılıyor")
 
 /**
- * How far the library for Jetpack Compose has come, out of a hundred: eleven of its plan's twelve steps (the library's
- * ROADMAP.md, part 12), its skeleton, its foundation, the components’ six stages, the bridge to Material 3, the demo
- * and the documents. Its release is left.
+ * How far the library for SwiftUI has come, out of a hundred: four of its plan's eight steps (the library's own
+ * docs/SWIFTUI_LIBRARY.md), its design, its skeleton, its foundation and its components.
  */
-private const val ANDROID_PROGRESS = 92
-
-/**
- * How far the library for SwiftUI has come, out of a hundred: three of its plan's eight steps (the library's
- * ROADMAP.md, part 13), its design, its skeleton and its foundation. Its components are being written.
- */
-private const val IOS_PROGRESS = 38
+private const val IOS_PROGRESS = 50
 
 /** The part of the page about server-driven UI. */
 internal const val SDUI = "sdui"

@@ -38,14 +38,22 @@ Three items that stood in the library's open items and were taken here on 2026-1
 
 *   [x] **A compatibility page, `/docs/compatibility` (2026-12-23).** What 1.x promises and what it does not; the calls that change from 0.3 and 0.4 to 1.0.0. Done (2026-12-24): the calls the tables give for 1.0.0 and the two examples were compiled with the library's 1.0.0. The changelog's link to `CONTRIBUTING.md#compatibility` leads to this page.
 *   [x] **Icon sizes and shadows in Foundations (2026-12-23).** Done (2026-12-24): two sections in the layout of Elevation's, `icon-sizes` and `shadows`, their steps read from `PantrixTheme.iconSizes` and `PantrixTheme.shadows`. The search and `llms.txt` lead the library's `icon-sizes` page there (`DemoPages`). The design canvas has no drawing of the two.
-*   [ ] **The Jetpack Compose tab comes back to Installation (2026-12-24).** Once `com.pantrixui.android` is published. In 26.12.3 the tab gave a version that was not (`0.1.0`), and it was taken out.
+*   [x] **The Jetpack Compose tab comes back to Installation (2026-12-24).** In 26.12.3 the tab gave a version that was not published (`0.1.0`), and it was taken out. Done (2026-12-24): `com.pantrixui.android` 1.0.0 is out, and the tab is back with its repository that asks for no token, its version and its tests' lines.
 *   [x] **The parts in the home page's tour are drawn by the site (2026-11-05).** Done (2026-12-24): they are `PantrixChip`s (`HomeTour.kt`, `ApiChips`). `ChipStyle.labelRole` takes a role of the type scale and not a size, so the design's code at 12.5 is given by the `code` role of a theme around the chips.
 
-## 4. Looks
+## 4. The Library for Jetpack Compose on the Site
+
+The owner's decision (2026-12-24): not a documentation of its own but a library switch in the one site (Compose Multiplatform, Jetpack Compose, then SwiftUI). In the two libraries' 1.0.0 all 108 components and 127 pages are the same; of the 984 examples both have, 823 differ in the package's name alone; and 27 of the 30 guides are in the Android library with a text of its own.
+
+*   [x] **A. Installation, the roadmap and MCP (2026-12-24).** A tab in Installation, "Available · 1.0.0" on the roadmap, `/mcp/android` on the server.
+*   [ ] **B. The switch, `/android` and the components' pages (2026-12-24).** A choice in the header, remembered and shared by a link; a component's page shows the chosen library's import, code and API; a choice of project on the home page. On the design canvas first.
+*   [ ] **C. Guides, changelog, search and the theme builder (2026-12-24).** With the chosen library's own text, versions and packages.
+
+## 5. Looks
 
 *   [x] **The simulator's menu title runs under the frame's corner (2026-12-24).** `/adaptive`, the laptop's size: "Shop admin" was drawn with no room at its sides, and its first letter was under the window's round corner. Done (2026-12-24): a `PantrixSidebar`'s header gives itself its room, and the site gives it now (`SimApps.kt`).
 
-## 5. Seen in Compose
+## 6. Seen in Compose
 
 *   [x] **On the web the screen reader's copy stops at a link within a link (2026-12-23).**
     *   Where: Compose Multiplatform 1.13.0, `splitTextAndLinks` (`A11YImplementationUtils.kt`); on the site, `/docs/ai-assistants`.

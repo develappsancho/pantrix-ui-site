@@ -21,6 +21,17 @@ pluginManagement {
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
     repositories {
+        // Pantrix UI Android's MCP server, which the site's server answers with too. The library's own Maven repository,
+        // which asks for no token, holds what an app takes and not the server: it is on GitHub Packages alone, read
+        // with the same token as Pantrix UI's.
+        maven("https://maven.pkg.github.com/develappsancho/pantrix-ui-android") {
+            name = "GitHubPackagesOfPantrixAndroid"
+            credentials {
+                username = providers.gradleProperty("GitHubPackagesUsername").orNull
+                password = providers.gradleProperty("GitHubPackagesPassword").orNull
+            }
+            content { includeGroup("com.pantrixui.android") }
+        }
         // Pantrix UI, and nothing else, from two places that the version in the catalogue chooses between: a release
         // from GitHub Packages, with the token in ~/.gradle/gradle.properties (GitHubPackagesUsername,
         // GitHubPackagesPassword); a -SNAPSHOT from the local Maven repository, published from the library's own.
@@ -28,11 +39,11 @@ dependencyResolutionManagement {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/develappsancho/pantrix-ui-cmp-package")
             credentials(PasswordCredentials::class)
-            content { includeGroupAndSubgroups("com.pantrixui") }
+            content { includeGroup("com.pantrixui") }
             mavenContent { releasesOnly() }
         }
         mavenLocal {
-            content { includeGroupAndSubgroups("com.pantrixui") }
+            content { includeGroup("com.pantrixui") }
             mavenContent { snapshotsOnly() }
         }
         google {

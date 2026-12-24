@@ -38,14 +38,22 @@ Kütüphanenin açık maddelerinde duran, 2026-12-23'te sitenin kendi işi olara
 
 *   [x] **Uyumluluk sayfası, `/docs/compatibility` (2026-12-23).** 1.x'in neye söz verdiği ve neye vermediği; 0.3 ve 0.4'ten 1.0.0'a geçerken değişen çağrılar. Tamamlandı (2026-12-24): tablodaki 1.0.0 çağrıları ve iki örnek kütüphanenin 1.0.0'ıyla derlendi. Değişiklik günlüğündeki `CONTRIBUTING.md#compatibility` bağlantısı bu sayfaya gider.
 *   [x] **Temeller'de ikon boyutları ve gölgeler (2026-12-23).** Tamamlandı (2026-12-24): Yükselti bölümünün düzeniyle iki bölüm, `icon-sizes` ve `shadows`; adımlar `PantrixTheme.iconSizes` ve `PantrixTheme.shadows`'tan okunur. Arama ve `llms.txt`, kütüphanenin `icon-sizes` sayfasını oraya götürür (`DemoPages`). Tasarım tuvalinde bu iki bölümün çizimi yok.
-*   [ ] **Jetpack Compose sekmesi Kurulum'a döner (2026-12-24).** `com.pantrixui.android` yayımlanınca. Sekme 26.12.3'te yayımlanmamış bir sürümü (`0.1.0`) veriyordu, kaldırıldı.
+*   [x] **Jetpack Compose sekmesi Kurulum'a döner (2026-12-24).** Sekme 26.12.3'te yayımlanmamış bir sürümü (`0.1.0`) veriyordu, kaldırıldı. Tamamlandı (2026-12-24): `com.pantrixui.android` 1.0.0 yayımlandı; sekme onun jetonsuz deposuyla, sürümüyle ve test satırlarıyla geri geldi.
 *   [x] **Ana sayfanın turundaki parçalar kendi çizimi (2026-11-05).** Tamamlandı (2026-12-24): `PantrixChip` oldular (`HomeTour.kt`, `ApiChips`). `ChipStyle.labelRole` yazı ölçeğinin bir rolünü alır, bir boyu değil; tasarımın 12.5'lik kod yazısı bu yüzden çiplerin çevresindeki bir temanın `code` rolüyle verilir.
 
-## 4. Görünüş
+## 4. Jetpack Compose Kütüphanesi Sitede
+
+Sahibinin kararı (2026-12-24): ayrı bir belge bölümü değil, tek sitede bir kütüphane seçici (Compose Multiplatform, Jetpack Compose, sonra SwiftUI). İki kütüphanenin 1.0.0'ında 108 bileşenin ve 127 sayfanın hepsi aynı; ortak 984 örneğin 823'ünde yalnızca paket adı farklı; 30 rehberin 27'si Android'de kendi metniyle var.
+
+*   [x] **A. Kurulum, yol haritası ve MCP (2026-12-24).** Kurulum'da sekme, yol haritasında "Kullanılabilir · 1.0.0", sunucuda `/mcp/android`.
+*   [ ] **B. Seçici, `/android` ve bileşen sayfaları (2026-12-24).** Üst çubukta, hatırlanan ve bağlantıyla paylaşılan bir seçim; bir bileşenin sayfası seçilen kütüphanenin import'unu, kodunu ve API'sini gösterir; ana sayfada proje seçimi. Önce tasarım tuvalinde.
+*   [ ] **C. Rehberler, değişiklik günlüğü, arama ve tema oluşturucu (2026-12-24).** Seçilen kütüphanenin kendi metni, sürümleri ve paketleriyle.
+
+## 5. Görünüş
 
 *   [x] **Simülatörün menü başlığı çerçevenin köşesine giriyor (2026-12-24).** `/adaptive`, dizüstü boyutu: "Shop admin" yazısı kenar boşluğu olmadan çiziliyordu, ilk harfi pencerenin yuvarlak köşesinin altında kalıyordu. Tamamlandı (2026-12-24): `PantrixSidebar`'ın başlığı kendi boşluğunu kendisi verir; site artık veriyor (`SimApps.kt`).
 
-## 5. Compose'da Görülenler
+## 6. Compose'da Görülenler
 
 *   [x] **Web'de ekran okuyucunun kopyası iç içe bağlantıda durur (2026-12-23).**
     *   Nerede: Compose Multiplatform 1.13.0, `splitTextAndLinks` (`A11YImplementationUtils.kt`); sitede `/docs/ai-assistants`.

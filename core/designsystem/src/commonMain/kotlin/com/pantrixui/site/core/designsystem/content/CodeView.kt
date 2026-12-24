@@ -291,6 +291,8 @@ private fun CodeTab(
     small: Boolean = false
 ) {
     val desktop = layout == SiteLayout.Desktop
+    // A small tab beside a label, and a phone's, wrap their words rather than cutting them, as the design's do.
+    val wraps = small || layout == SiteLayout.Phone
     PantrixButton(
         onClick = onClick,
         contentDescription = label,
@@ -323,10 +325,9 @@ private fun CodeTab(
                     else -> 13.sp
                 },
                 fontWeight = FontWeight.Bold,
-                lineHeight = if (small) 16.sp else TextUnit.Unspecified
+                lineHeight = if (wraps) 16.sp else TextUnit.Unspecified
             ),
-            // A small tab beside a label wraps its words rather than cutting them, as the design's does on a phone.
-            maxLines = if (small) 2 else 1,
+            maxLines = if (wraps) 2 else 1,
             textAlign = TextAlign.Center
         )
     }

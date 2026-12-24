@@ -19,6 +19,10 @@ object SiteAddress {
     val mcp: String
         get() = "$origin/mcp"
 
+    /** Where it serves the MCP server of Pantrix UI Android, the library for Jetpack Compose. */
+    val mcpAndroid: String
+        get() = "$mcp/android"
+
     /** The index of the documents for coding assistants: the site's own `llms.txt`. */
     val llms: String
         get() = "$origin/llms.txt"

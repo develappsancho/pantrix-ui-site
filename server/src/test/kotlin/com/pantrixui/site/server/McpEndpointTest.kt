@@ -19,8 +19,10 @@ import java.net.http.HttpResponse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import com.pantrixui.android.mcp.PantrixMcp as PantrixAndroidMcp
 
 /**
  * The server as an assistant reaches it: over HTTP, at `/mcp`, one POST for each message, with no session between two
@@ -68,6 +70,24 @@ class McpEndpointTest(
         assertTrue("**Snackbar**" in prompt.toString())
     }
 
+    /** The library for Jetpack Compose answers at its own address, from its own documents, with its own packages. */
+    @Test
+    fun the_library_for_jetpack_compose_answers_at_an_address_of_its_own() {
+        val address = URI.create("$endpoint/android")
+        val initialized = result(post(request(1, "initialize", INITIALIZE), to = address))
+        assertEquals(
+            "pantrix-ui-android",
+            initialized.getValue("serverInfo").jsonObject.getValue("name").jsonPrimitive.content
+        )
+        val tools = result(post(request(2, "tools/list"), to = address)).getValue("tools").jsonArray
+        assertEquals(PantrixAndroidMcp.tools, tools.map { it.jsonObject.getValue("name").jsonPrimitive.content })
+        val button = call(3, "get_component_metadata", "name", "Button")
+        assertTrue("com.pantrixui.android.components.elements.button" in result(post(button, to = address)).toString())
+        assertFalse("com.pantrixui.android" in result(post(button)).toString(), "each library names its own packages")
+        val elsewhere = post(request(4, "tools/list"), "Origin" to "https://elsewhere.example", to = address)
+        assertEquals(403, elsewhere.statusCode())
+    }
+
     @Test
     fun what_is_not_a_message_from_an_assistant_or_the_site_is_refused() {
         val get = send(HttpRequest.newBuilder(endpoint).header("Accept", "text/event-stream").GET())
@@ -90,11 +110,12 @@ class McpEndpointTest(
 
     private fun post(
         body: String,
-        vararg headers: Pair<String, String>
+        vararg headers: Pair<String, String>,
+        to: URI = endpoint
     ): HttpResponse<String> {
         val given = mapOf("Content-Type" to "application/json", "Accept" to "application/json, text/event-stream") +
             headers
-        val builder = HttpRequest.newBuilder(endpoint).POST(HttpRequest.BodyPublishers.ofString(body))
+        val builder = HttpRequest.newBuilder(to).POST(HttpRequest.BodyPublishers.ofString(body))
         given.forEach { (name, value) -> builder.header(name, value) }
         return send(builder)
     }

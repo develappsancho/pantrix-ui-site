@@ -10,6 +10,8 @@ composeMultiplatform = "1.13.0"
 # The Pantrix UI library: a release from GitHub Packages, a -SNAPSHOT from the local Maven repository
 # (./gradlew publishToMavenLocal in pantrix-ui-cmp), as settings.gradle.kts says.
 pantrix = "1.0.0"
+# Pantrix UI Android, the library for Jetpack Compose alone: its MCP server, which the site's server answers with too.
+pantrixAndroid = "1.0.0"
 androidx-activity = "1.13.1"
 androidx-lifecycle = "2.11.0"
 navigation3 = "1.2.0"
@@ -31,6 +33,7 @@ spring-boot = "4.2.1"
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }
 pantrix-testing = { module = "com.pantrixui:testing", version.ref = "pantrix" }
 pantrix-mcp = { module = "com.pantrixui:mcp", version.ref = "pantrix" }
+pantrix-android-mcp = { module = "com.pantrixui.android:mcp", version.ref = "pantrixAndroid" }
 pantrix-detektRules = { module = "com.pantrixui:detekt-rules", version.ref = "pantrix" }
 
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }

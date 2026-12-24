@@ -1,3 +1,5 @@
+import org.springframework.boot.gradle.tasks.bundling.BootJar
+
 plugins {
     id("site.server")
 }
@@ -9,7 +11,18 @@ dependencies {
         // UI's server has none. McpEndpointTest asks for each kind of message without it.
         exclude(group = "io.ktor")
     }
+    // The same server for the library for Jetpack Compose, at an address of its own.
+    implementation(libs.pantrix.android.mcp) {
+        exclude(group = "io.ktor")
+    }
     implementation(libs.spring.boot.starter.webflux)
     implementation(libs.kotlinx.coroutines.reactor)
     testImplementation(libs.kotlinx.serialization.json)
+}
+
+// The two libraries name their servers alike, mcp-1.0.0.jar, and a jar holds a name once: Jetpack Compose's gets its own.
+tasks.named<BootJar>("bootJar") {
+    rootSpec.filesMatching("**/mcp-*.jar") {
+        if (Regex("pantrixui[./]android") in file.invariantSeparatorsPath) name = "android-$name"
+    }
 }

@@ -22,6 +22,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **Compatibility:** a page about what 1.x promises an app and what it does not, with the calls that change on the way
   to 1.0.0 from 0.4 and from 0.3, beside the changelog.
 - **Foundations:** the icon sizes and the shadows, each of their five steps drawn from the theme.
+- **Jetpack Compose:** an MCP server for an Android app's assistant at `/mcp/android`, which gives it the documents of
+  Pantrix UI Android 1.0.0, and how to add it and its skill on the AI assistants' page.
 
 ### Changed
 
@@ -33,16 +35,14 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **A page that is late to open on the web:** after fifteen seconds its words are shown to be read while the app goes on
   loading under them, and the app takes the page once it is there.
 - **Changelog:** it says what 1.x promises: an app that compiles with one version of 1.x compiles with every later one.
-- **Roadmap:** the library for SwiftUI is being built; it and the library for Jetpack Compose are said to be not
-  published yet; and server-driven UI is planned for 1.x.
-
-### Removed
-
-- **Installation:** the Jetpack Compose tab, and its line among what is needed. It gave a dependency that has not been
-  published yet, `com.pantrixui.android`; it comes back with that library's first release.
+- **Roadmap:** the library for Jetpack Compose can be taken today, in its own 1.0.0; the library for SwiftUI is being
+  built; and server-driven UI is planned for 1.x.
 
 ### Fixed
 
+- **Installation:** the Jetpack Compose tab gives Pantrix UI Android 1.0.0, from its own repository, which asks for no
+  token, with what its tests need; it named a version, 0.1.0, that was never published.
+- **Code on a phone:** the names of a block's tabs take a second line where three stand side by side; they were cut.
 - **A component's page:** the styles of nine components, the code editor, the diff view, the empty state, the graph,
   the icon button, the keycaps, the list item, the status bar and the toolbar, are shown with their values on each
   platform; the page left them out.

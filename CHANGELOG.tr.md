@@ -19,6 +19,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Uyumluluk:** 1.x'in bir uygulamaya neye söz verdiğini, neye vermediğini ve 1.0.0'a 0.4'ten ve 0.3'ten gelirken
   değişen çağrıları anlatan bir sayfa, değişiklik günlüğünün yanında.
 - **Temeller:** ikon boyutları ve gölgeler, her birinin beş adımı temadan çizilmiş.
+- **Jetpack Compose:** bir Android uygulamasının asistanı için `/mcp/android`'de bir MCP sunucusu; ona Pantrix UI Android
+  1.0.0'ın belgelerini verir. Yapay zekâ asistanları sayfası onun ve becerisinin nasıl ekleneceğini anlatır.
 
 ### Değişenler
 
@@ -30,16 +32,14 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Web'de geç açılan bir sayfa:** on beş saniye sonra sözleri okunsun diye gösterilir, uygulama onların altında
   yüklenmeyi sürdürür ve gelince sayfayı alır.
 - **Değişiklik günlüğü:** 1.x'in sözünü söyler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin hepsiyle derlenir.
-- **Yol haritası:** SwiftUI kütüphanesi yapılıyor; onun ve Jetpack Compose kütüphanesinin henüz yayımlanmadığı
-  yazıyor; sunucu güdümlü UI 1.x için planlandı.
-
-### Kaldırılanlar
-
-- **Kurulum:** Jetpack Compose sekmesi ve gerekenler arasındaki satırı. Henüz yayımlanmamış bir bağımlılığı,
-  `com.pantrixui.android`'i veriyordu; o kütüphanenin ilk yayınıyla geri gelir.
+- **Yol haritası:** Jetpack Compose kütüphanesi bugün alınabilir, kendi 1.0.0'ıyla; SwiftUI kütüphanesi yapılıyor;
+  sunucu güdümlü UI 1.x için planlandı.
 
 ### Düzeltilenler
 
+- **Kurulum:** Jetpack Compose sekmesi Pantrix UI Android 1.0.0'ı verir, jeton istemeyen kendi deposundan ve testlerinin
+  istedikleriyle; hiç yayımlanmamış bir sürümü, 0.1.0'ı söylüyordu.
+- **Telefonda kod:** üçü yan yana duran sekmelerin adları ikinci bir satıra iner; kesiliyordu.
 - **Bir bileşenin sayfası:** dokuz bileşenin stilleri, kod editörünün, fark görünümünün, boş durumun, çizgenin, ikon
   düğmesinin, tuş kapaklarının, liste satırının, durum çubuğunun ve araç çubuğunun, her platformdaki değerleriyle
   görünür; sayfa onları göstermiyordu.

@@ -171,14 +171,14 @@ private fun LibraryWords(
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
     val colors = PantrixTheme.colors
-    val (statusGround, statusInk) = if ((library.availability == Availability.Today)) {
+    val (statusGround, statusInk) = if (library.isOut) {
         colors.success.container to colors.success.onContainer
     } else {
         SiteTheme.colors.violet to SiteTheme.colors.onViolet
     }
     val status = @Composable {
         Pill(
-            library.availability.status.of(language),
+            library.status.of(language),
             statusGround,
             statusInk,
             size = if (layout ==
@@ -259,9 +259,9 @@ private fun LibraryCode(
             val type = strong(if (phone) 11.5.sp else 12.sp, FontWeight.Bold)
             PantrixText(text = library.file, style = type, color = code.comment, modifier = Modifier.weight(1f))
             PantrixText(
-                text = library.availability.note.of(language),
+                text = library.note.of(language),
                 style = type,
-                color = if ((library.availability == Availability.Today)) TODAY_INK else SKETCH_INK
+                color = if (library.isOut) TODAY_INK else SKETCH_INK
             )
         }
         CodeLines(
@@ -564,10 +564,10 @@ private fun VersionWords(version: Version) {
     PantrixText(text = version.body.of(language), style = small(13.5.sp), color = colors.textSecondary)
 }
 
-/** The edge of a library's card: the brand's for today's, the quiet one for those to come. */
+/** The edge of a library's card: the brand's for one that is out, the quiet one for one to come. */
 @Composable
 private fun libraryEdge(library: Library): Color =
-    if ((library.availability == Availability.Today)) SiteTheme.colors.accentLine else PantrixTheme.colors.border
+    if (library.isOut) SiteTheme.colors.accentLine else PantrixTheme.colors.border
 
 private const val BIG_HEADING_LINE = 1.1f
 private const val DESKTOP_CODE_LINE = 1.75f

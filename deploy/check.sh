@@ -187,6 +187,11 @@ fetch POST /mcp "${MCP_HEADERS[@]}" --data-binary "$TOOLS"
 check "tools/list lists search_components" eval 'is "$(status)" 200 && has "search_components"'
 fetch POST /mcp "${MCP_HEADERS[@]}" --data-binary "$SEARCH"
 check "search_components finds the snackbar for a toast" eval 'is "$(status)" 200 && has "Snackbar"'
+fetch POST /mcp/android "${MCP_HEADERS[@]}" --data-binary "$INITIALIZE"
+check "initialize at /mcp/android is answered by pantrix-ui-android" \
+    eval 'is "$(status)" 200 && is "$(header Content-Type)" application/json && has "\"name\":\"pantrix-ui-android\""'
+fetch POST /mcp/android "${MCP_HEADERS[@]}" --data-binary "$SEARCH"
+check "it finds the snackbar for a toast too" eval 'is "$(status)" 200 && has "Snackbar"'
 fetch GET /mcp -H 'Accept: text/event-stream'
 check "GET is refused: the server opens no stream" eval 'is "$(status)" 405'
 fetch POST /mcp "${MCP_HEADERS[@]}" -H "Origin: $BASE" --data-binary "$TOOLS"

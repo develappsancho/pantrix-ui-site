@@ -49,6 +49,12 @@ object LibraryFacts {
     /** The version the roadmap plans next, which the changelog's foot leads to: a minor one of 1.x, not yet chosen. */
     const val PLANNED_VERSION: String = "1.x"
 
+    /**
+     * The latest release of Pantrix UI Android, the library for Jetpack Compose, which has numbers of its own: raised
+     * with each of its releases, with `pantrixAndroid` in the catalogue and the content's lines.
+     */
+    const val ANDROID_RELEASE: String = "1.0.0"
+
     /** The library's repository, where its sources and guides are read and its problems reported. */
     const val REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-cmp"
 

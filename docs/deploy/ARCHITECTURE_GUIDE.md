@@ -11,7 +11,7 @@ Adım adım yayın [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md)'dedir; bu belge, o adım
 Site iki parçadan oluşur, ikisi de bu depodan derlenir:
 
 *   **Sitenin dosyaları:** Gradle'ın derlediği web uygulaması (Kotlin/Wasm ile Compose; Wasm sürümünü çalıştıramayan bir tarayıcı için Kotlin/JS ile de), her sayfanın statik HTML'i (284 sayfa ve 404 sayfası), paylaşım görselleri, `sitemap.xml`, `robots.txt`, `llms.txt`. Toplam yaklaşık 77 MB. Bunlar değişmeyen dosyalardır: onları sunan şeyin yalnızca göndermesi gerekir, hesaplayacağı bir şey yoktur.
-*   **Sitenin sunucusu:** Spring Boot üzerinde, kütüphanenin MCP sunucusunu `/mcp` adresinde HTTP ile sunan küçük bir uygulama. Kodlama asistanları (Claude Code, Cursor…) kütüphanenin belgelerini buradan sorar. Bu, çalışan koddur.
+*   **Sitenin sunucusu:** Spring Boot üzerinde, kütüphanenin MCP sunucusunu `/mcp` adresinde, Jetpack Compose kütüphanesininkini `/mcp/android` adresinde HTTP ile sunan küçük bir uygulama. Kodlama asistanları (Claude Code, Cursor…) kütüphanenin belgelerini buradan sorar. Bu, çalışan koddur.
 
 İkisi iki ayrı konteynerde, tek bir Docker Compose yığınında çalışır. Dışarıdan gelen her istek önce nginx'e uğrar: dosyaları nginx kendisi verir, `/mcp`'yi arkadaki sunucuya geçirir.
 
@@ -45,7 +45,7 @@ flowchart LR
 | `web` (nginx) | Sitenin dosyalarını sunar, `/mcp`'yi sunucuya geçirir, `www`'yi ana ada yönlendirir | Konteyner | Yalnızca Traefik'e (lokalde `localhost:4004`'e) |
 | `server` (Spring Boot) | MCP mesajlarını yanıtlar | Konteyner | Hayır: yalnızca nginx ulaşır |
 
-> **Tek kapı ilkesi.** Yığına tek bir kapıdan girilir: nginx. Sunucunun portu hiçbir yere yayımlanmaz; ona ancak nginx'in izin verdiği tek yol, `/mcp`, ulaşır.
+> **Tek kapı ilkesi.** Yığına tek bir kapıdan girilir: nginx. Sunucunun portu hiçbir yere yayımlanmaz; ona ancak nginx'in izin verdiği tek yol, altındaki `/mcp/android` ile `/mcp`, ulaşır.
 
 ## 2. Bir İsteğin Yolu
 
@@ -170,7 +170,7 @@ Ayarların hepsi tek bir dosyadadır: [`deploy/web/default.conf.template`](../..
 | Markdown | `location ~* \.md$`, `default_type text/markdown` | nginx `.md` için bir tür bilmez ve dosyayı kaydedilecek bir dosya olarak gönderir; kodlama asistanlarının belgeleri (beceri, API başvuruları) tarayıcıda okunan metin olarak, UTF-8'le gider |
 | Sıkıştırma | `gzip_static on` | Dosyaların `.gz` kopyaları imaj yapılırken bir kez hazırlanır; nginx her istekte yeniden sıkıştırmaz, hazırını gönderir |
 | Önbellek | `map $uri $site_cache` ve `Cache-Control` | Bölüm 8: adı içeriğinin karması olan dosya bir yıl, diğerleri her seferinde sorulur |
-| `/mcp`'yi geçirmek | `location = /mcp`, `proxy_pass` | Sunucu dışarıya kapalı kalır; nginx yalnızca bu yolu ona iletir |
+| `/mcp`'yi geçirmek | `location ~ ^/mcp(/android)?$`, `proxy_pass` | Sunucu dışarıya kapalı kalır; nginx yalnızca bu iki adresi ona iletir |
 | İkinci ad | `server_name www.${SITE_HOST}`, `return 301` | `www.pantrixui.com` kalıcı olarak `pantrixui.com`'a gider: sitenin tek bir adı olur (bölüm 6.2) |
 | Boyut sınırı | `client_max_body_size 64k` | 64 KB'tan büyük bir mesaj sunucuya ulaşmadan reddedilir (413) |
 | İstek sınırı | `limit_req_zone`, `limit_req` | Bir adres `/mcp`'ye saniyede en çok 10 kez sorar, bir kerede 20 isteklik bir taşma geçer; ötesini nginx 429'la kendisi yanıtlar ve istek sunucuya hiç ulaşmaz |

@@ -56,6 +56,16 @@ class SiteNavigationTest {
     }
 
     @Test
+    fun the_site_opens_at_the_start_page_of_the_library_chosen_and_any_other_page_stays() {
+        assertEquals(listOf<Route>(Route.Android), listOf<Route>(Route.Home).openedIn(Library.Android))
+        assertEquals(listOf<Route>(Route.Home), listOf<Route>(Route.Home).openedIn(Library.Multiplatform))
+        // A reload opens the stack the browser kept: the pages below the one on show are as they were.
+        val kept = listOf(Route.Home, Route.Components)
+        assertEquals(kept, kept.openedIn(Library.Android))
+        assertEquals(listOf(Route.Theme, Route.Android), listOf(Route.Theme, Route.Home).openedIn(Library.Android))
+    }
+
+    @Test
     fun the_sidebar_stands_beside_the_documentation_and_the_page_for_no_page() {
         assertTrue(Route.Doc("installation").hasDocsSidebar)
         assertTrue(Route.NotFound("/nowhere").hasDocsSidebar)

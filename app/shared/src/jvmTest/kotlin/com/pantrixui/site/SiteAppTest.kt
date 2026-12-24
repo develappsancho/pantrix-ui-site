@@ -182,6 +182,15 @@ class SiteAppTest {
         }
 
     @Test
+    fun the_site_opens_at_the_start_page_of_the_library_last_chosen() =
+        siteAt(Route.Home, SiteSize.Phone, library = Library.Android) {
+            untilAt("/android")
+            until("the page of Pantrix UI Android") { has(hasPantrixTag("Button", "androidBrowse")) }
+            chooseLibrary(Library.Multiplatform)
+            untilAt("/")
+        }
+
+    @Test
     fun a_page_with_no_text_for_the_library_says_so_and_keeps_its_address() =
         siteAt(Route.Doc("detekt-settings"), SiteSize.Tablet) {
             val line = hasText("This page is Compose Multiplatform", substring = true)

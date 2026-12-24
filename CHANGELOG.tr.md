@@ -22,8 +22,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Projenizin kütüphanesi:** sitenin adının yanında Compose Multiplatform ile Jetpack Compose arasında bir seçici.
   Jetpack Compose seçiliyken bir bileşenin sayfası import'unu, örneklerini, API'sini ve stillerini Pantrix UI
   Android'deki hâliyle gösterir; bunun kendi adresi vardır (`/android/components/button`) ve paylaşıldığı yerde aynı
-  kütüphaneyle açılır. Sitenin adı seçilen kütüphanenin başlangıç sayfasını açar. Seçim sonraki ziyarette hatırlanır;
-  yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
+  kütüphaneyle açılır. Sitenin adı seçilen kütüphanenin başlangıç sayfasını açar. Seçim sonraki ziyarette hatırlanır
+  ve site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
 - **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix

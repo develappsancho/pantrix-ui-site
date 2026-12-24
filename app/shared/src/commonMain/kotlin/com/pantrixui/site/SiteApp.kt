@@ -107,7 +107,7 @@ fun SiteApp(
             if (PantrixTheme.window.isSizeKnown) {
                 CompositionLocalProvider(LocalPantrixWindowTitleFormat provides SiteTitleFormat) {
                     val navigator = rememberNavigator(
-                        start = history.startStack(listOf(START_PAGE)),
+                        start = history.startStack(listOf(state.library.startPage)).openedIn(state.library),
                         serializer = Route.serializer(),
                         section = history.startSection()
                     )
@@ -386,9 +386,6 @@ internal fun systemLanguage(): Language =
 
 /** A page's title as its window's: `Installation · Pantrix UI`. */
 private val SiteTitleFormat = PantrixWindowTitleFormat { "$it · Pantrix UI" }
-
-/** The page the site opens at where no address names one. */
-private val START_PAGE: Route = Route.Home
 
 /** The part of the page on show, as the site's [Navigator] keeps it and the browser's address shows it. */
 private class NavigatorSection(private val navigator: Navigator<Route>) : PageSection {

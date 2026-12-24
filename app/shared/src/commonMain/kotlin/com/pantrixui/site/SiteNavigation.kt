@@ -14,6 +14,7 @@ import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SiteDownloads
 import com.pantrixui.site.core.model.ThemingLink
 import com.pantrixui.site.core.routing.SiteRoutes
+import com.pantrixui.site.core.routing.startPage
 
 /**
  * The parts of the site its header links to, in the header's order, each with the page it opens.
@@ -62,6 +63,13 @@ internal val Route.part: SitePart?
  */
 internal val Route.isSitePart: Boolean
     get() = this == Route.Home || this == Route.Android || SitePart.entries.any { it.route == this }
+
+/**
+ * [this] stack as the site opens with it for a reader of [library]: the landing page names no library, so where the
+ * reader's is another one its own start page is on show in the landing page's place. Any other page stays.
+ */
+internal fun List<Route>.openedIn(library: Library): List<Route> =
+    if (lastOrNull() == Route.Home) dropLast(1) + library.startPage else this
 
 /** Whether a desktop shows the components' sidebar beside [this] page: a component's page does. */
 internal val Route.hasComponentsSidebar: Boolean

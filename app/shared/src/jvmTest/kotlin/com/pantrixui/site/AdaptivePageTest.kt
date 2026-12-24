@@ -2,10 +2,12 @@ package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The window simulator: a device chosen, an app chosen, the app used inside it, and the way to the guides. */
 class AdaptivePageTest {
@@ -55,6 +57,13 @@ class AdaptivePageTest {
     fun it_leads_to_the_guides() = siteAt(Route.Adaptive) {
         press(hasTestTag("Site_adaptiveGuides"))
         until("a guide") { address().startsWith("/docs/guides") }
+    }
+
+    @Test
+    fun it_speaks_of_android_alone_to_a_reader_of_its_library() = siteAt(Route.Adaptive, library = Library.Android) {
+        until("Android's code") { words().any { "R.string.comments" in it } }
+        assertTrue(words().none { "Res.string" in it || "iPhone" in it || "iOS" in it }, "${words()}")
+        assertTrue(words().any { it == "Chromebook" })
     }
 
     private companion object {

@@ -51,6 +51,13 @@ enum class Library(
         compose = "Compose BOM ${LibraryFacts.ANDROID_COMPOSE_BOM}"
     );
 
+    /** What a coding assistant knows it by: its MCP server's name, its skill's and that of the file of its data. */
+    val assistants: String
+        get() = when (this) {
+            Multiplatform -> "pantrix-ui"
+            Android -> "pantrix-ui-android"
+        }
+
     /** Its repository, where its sources and guides are read and its problems reported. */
     val repository: String
         get() = when (this) {

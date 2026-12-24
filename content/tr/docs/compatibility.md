@@ -11,7 +11,7 @@ section: Proje
 :::rows
 - **Kaynak**: 1.x'in bir sürümüyle derlenen uygulama, sonrakilerin hepsiyle derlenir. Bir çağrının dayandığı bir ad, bir parametre, bir tür ya da bir varsayılan ancak 2.0.0'da gider.
 - **Önce bir uyarı**: Gidecek olan, gitmeden önce yerine geçenle birlikte kullanımdan kalkacak diye işaretlenir.
-- **Otomasyon etiketleri**: Biçimlerini korurlar, çünkü bir uygulamanın testleri bileşenleri onlarla bulur.
+- **Etiketler**: Otomasyon etiketleri biçimlerini korur, çünkü bir uygulamanın testleri bileşenleri onlarla bulur.
 :::
 
 ## Neye söz vermez {#limits}

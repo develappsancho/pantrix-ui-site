@@ -81,6 +81,18 @@ internal object FoundationsSay {
             "etiketin rolünde yazar."
     )
 
+    val TypeLeadOnAndroid = Words(
+        "Nine roles in Plus Jakarta Sans, which the library bundles, and one for code. A text given no role is a " +
+            "label, or the body's in a card or a dialog; a field types in the body's role, as Android's own do.",
+        "Kütüphanenin birlikte getirdiği Plus Jakarta Sans'ta dokuz rol ve kod için bir tane. Rolü verilmeyen metin " +
+            "bir etikettir, kartta ve iletişim kutusunda gövdedir; bir alan, Android'in kendi alanları gibi, " +
+            "gövdenin rolünde yazar."
+    )
+    val TypeLeadShortOnAndroid = Words(
+        "Nine roles in Plus Jakarta Sans, and one for code. A field types in the body's role.",
+        "Plus Jakarta Sans'ta dokuz rol ve kod için bir tane. Bir alan gövdenin rolünde yazar."
+    )
+
     /** What each type role is shown saying, by its name. */
     val samples: Map<String, Words> = mapOf(
         "display" to Words("Every platform's manners", "Her platformun alışkanlıkları"),
@@ -96,6 +108,8 @@ internal object FoundationsSay {
         "caption" to Words("Updated 2 minutes ago", "2 dakika önce güncellendi"),
         "code" to Words("PantrixTheme.typography.body", "PantrixTheme.typography.body")
     )
+
+    val DisplayOnAndroid = Words("Android's own manners", "Android'in alışkanlıkları")
 
     // Spacing.
     val SpacingLeadStart = Words("Seven steps, from ", "Yedi adım, ")
@@ -143,6 +157,12 @@ internal object FoundationsSay {
         " ister; tasarımın gölgelerini kendisi yazdığı yer içindir: kayması, bulanıklığı ve yayılması olan " +
             "katmanlar, her platformda aynı."
     )
+    val ShadowLeadEndOnAndroid = Words(
+        " in place of an elevation where a design writes its shadows: layers with an offset, a blur and a spread, " +
+            "drawn as the design has them.",
+        " ister; tasarımın gölgelerini kendisi yazdığı yer içindir: kayması, bulanıklığı ve yayılması olan " +
+            "katmanlar, tasarımdaki gibi çizilir."
+    )
     val Blur = Words("blur", "bulanık")
 
     // Motion.
@@ -164,6 +184,16 @@ internal object FoundationsSay {
     val DensityLeadShort = Words(
         "Compact never makes a touch target smaller than the platform's own; Spacious makes it larger.",
         "Compact bir dokunma hedefini asla platformun kendininkinden küçültmez; Spacious büyütür."
+    )
+    val DensityLeadOnAndroid = Words(
+        "Comfortable unless the app asks for another. Compact suits a mouse and never makes a touch target smaller " +
+            "than Android's 48dp; Spacious makes it larger.",
+        "Uygulama başkasını istemedikçe Comfortable. Compact fareye uyar ve bir dokunma hedefini asla Android'in " +
+            "48dp'sinden küçültmez; Spacious büyütür."
+    )
+    val DensityLeadShortOnAndroid = Words(
+        "Compact never makes a touch target smaller than Android's 48dp; Spacious makes it larger.",
+        "Compact bir dokunma hedefini asla Android'in 48dp'sinden küçültmez; Spacious büyütür."
     )
     val AddToCart = Words("Add to cart", "Sepete ekle")
 

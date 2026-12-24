@@ -85,13 +85,19 @@ class WebApplicationConventionPlugin : Plugin<Project> {
             isCanBeResolved = true
         }
         dependencies.add(tool.name, dependencies.siteProject(":tools:prerender"))
-        // The library's documents for coding assistants: the jar alone, not what it runs on.
+        // The libraries' documents for coding assistants: each one's jar alone, not what it runs on.
         val documents = configurations.create("sitePrerenderDocuments") {
             isCanBeConsumed = false
             isCanBeResolved = true
             isTransitive = false
         }
         dependencies.add(documents.name, libs.pantrix.mcp)
+        val androidDocuments = configurations.create("sitePrerenderAndroidDocuments") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
         val render = configurations.create("siteRenderTool") {
             isCanBeConsumed = false
             isCanBeResolved = true
@@ -127,6 +133,7 @@ class WebApplicationConventionPlugin : Plugin<Project> {
                 site.set(siteUrl)
                 landingWords.set(landing.flatMap { it.wordsFile })
                 libraryDocuments.from(documents)
+                androidLibraryDocuments.from(androidDocuments)
                 shareImages.set(shareManifest)
                 outputDirectory.set(layout.buildDirectory.dir("dist/wasmJs/$folder"))
             }
@@ -257,6 +264,11 @@ abstract class PrerenderSite : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val libraryDocuments: ConfigurableFileCollection
 
+    /** Those of Pantrix UI Android, the `com.pantrixui.android:mcp` jar, which are written under `/android`. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidLibraryDocuments: ConfigurableFileCollection
+
     /** Where the list of the pages' share images goes, for `drawShareImages`. */
     @get:Internal
     abstract val shareImages: RegularFileProperty
@@ -279,7 +291,8 @@ abstract class PrerenderSite : JavaExec() {
                     outputDirectory.get().asFile.absolutePath
                 ) + landingWords.orNull?.let { listOf("--landing", it.asFile.absolutePath) }.orEmpty() +
                     shareImages.orNull?.let { listOf("--share", it.asFile.absolutePath) }.orEmpty() +
-                    libraryDocuments.singleOrNull()?.let { listOf("--docs", it.absolutePath) }.orEmpty()
+                    libraryDocuments.singleOrNull()?.let { listOf("--docs", it.absolutePath) }.orEmpty() +
+                    androidLibraryDocuments.singleOrNull()?.let { listOf("--android-docs", it.absolutePath) }.orEmpty()
             }
         )
     }

@@ -15,9 +15,9 @@ class AndroidPageTest {
     fun its_ways_in_lead_to_their_pages_in_the_library_s_own_code() = siteAt(Route.Android) {
         until("the library of the page, whatever was chosen before") { library() == Library.Android }
         mapOf(
-            hasPantrixTag("Button", "androidGetStarted") to "/docs/installation",
+            hasPantrixTag("Button", "androidGetStarted") to "/android/docs/installation",
             hasPantrixTag("Button", "androidBrowse") to "/android/components",
-            hasPantrixTag("Card", "androidNext_installation") to "/docs/installation",
+            hasPantrixTag("Card", "androidNext_installation") to "/android/docs/installation",
             hasPantrixTag("Card", "androidNext_components") to "/android/components",
             hasPantrixTag("Card", "androidNext_material3") to "/android/docs/guides/material3"
         ).forEach { (way, path) ->
@@ -59,7 +59,7 @@ class AndroidPageTest {
     @Test
     fun the_installation_opens_at_the_library_s_own_lines() = siteAt(Route.Android) {
         press(hasPantrixTag("Button", "androidGetStarted"))
-        untilAt("/docs/installation")
+        untilAt("/android/docs/installation")
         until("Jetpack Compose's dependency") {
             has(hasText("com.pantrixui.android:components", substring = true))
         }

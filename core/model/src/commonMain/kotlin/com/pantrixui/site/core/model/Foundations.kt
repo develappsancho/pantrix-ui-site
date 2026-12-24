@@ -41,5 +41,8 @@ enum class ThemingLink(
     PlatformPresets("platforms", Words("Platform presets", "Platform hazır ayarları"), Route.Doc("platforms"), null),
     ComponentStyles("styles", Words("Component styles", "Bileşen stilleri"), Route.Doc("theming"), "styles"),
     NestedThemes("nested", Words("Nested themes", "İç içe temalar"), Route.Doc("theming"), "nested"),
-    ThemeBuilder("builder", Words("Theme builder", "Tema oluşturucu"), Route.Theme, null)
+    ThemeBuilder("builder", Words("Theme builder", "Tema oluşturucu"), Route.Theme, null);
+
+    /** Whether a reader of [library] is shown it: a library for one platform has one preset for it, and no choice. */
+    fun isFor(library: Library): Boolean = this != PlatformPresets || library == Library.Multiplatform
 }

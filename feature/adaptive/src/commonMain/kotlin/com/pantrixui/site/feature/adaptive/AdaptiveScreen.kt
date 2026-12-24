@@ -43,12 +43,12 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
+import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.landingBandPadding
 import com.pantrixui.site.core.designsystem.content.landingGutter
 import com.pantrixui.site.core.designsystem.device.SimDevice
@@ -72,7 +72,10 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun AdaptiveRoute(onNavigate: (String) -> Unit) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<AdaptiveViewModel>(key = "adaptive_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<AdaptiveViewModel>(key = "adaptive_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     BaseScreen(viewModel) { state, onAction ->
         AdaptiveScreen(state, onAction, onGuides = {
             onNavigate(SiteRoutes.addressOf(Route.Guide("adaptive"), language))
@@ -100,7 +103,6 @@ fun AdaptiveScreen(
     val code = state.code.valueOrNull.orEmpty()
     PantrixWindowTitle(LandingHeads.Adaptive.title.of(language))
     Column(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState())) {
-        LibraryNoticeBand(LibraryNote.Code, onLink = {})
         Hero()
         LandingBand(
             PaddingValues(
@@ -162,8 +164,9 @@ private fun Hero() {
             color = PantrixTheme.colors.textPrimary,
             modifier = Modifier.widthIn(max = 900.dp).semantics { heading() }
         )
+        val lead = if (phone) AdaptiveSay.LeadShort else AdaptiveSay.Lead.orOfAndroid(AdaptiveSay.LeadOnAndroid)
         PantrixText(
-            text = (if (phone) AdaptiveSay.LeadShort else AdaptiveSay.Lead).of(language),
+            text = lead.of(language),
             style = SiteTheme.type.lead,
             color = PantrixTheme.colors.textSecondary,
             modifier = Modifier.widthIn(max = 760.dp)
@@ -180,7 +183,7 @@ private fun Classes(device: SimDevice) {
     LandingBand(landingBandPadding(), ground = SiteTheme.colors.canvas, gap = if (phone) 12.dp else 24.dp) {
         Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             H2(AdaptiveSay.ClassesTitle.of(language))
-            if (!phone) Lead(AdaptiveSay.ClassesLead.of(language))
+            if (!phone) Lead(AdaptiveSay.ClassesLead.orOfAndroid(AdaptiveSay.ClassesLeadOnAndroid).of(language))
         }
         val classes = listOf(
             Triple("Compact", "${AdaptiveSay.Under.of(language)} ${MEDIUM_FROM}dp", MEDIUM_FROM),
@@ -222,7 +225,7 @@ private fun Classes(device: SimDevice) {
         } else {
             Marker(device, classes)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                AdaptiveSay.Heights.forEach { (title, range, body) ->
+                AdaptiveSay.heights(LocalLibrary.current).forEach { (title, range, body) ->
                     Column(
                         Modifier.weight(
                             1f
@@ -281,7 +284,7 @@ private fun Marker(
             }
         }
         PantrixText(
-            text = "${AdaptiveSay.device(device).of(language)} · ${device.width}dp",
+            text = "${AdaptiveSay.device(device, LocalLibrary.current).of(language)} · ${device.width}dp",
             style = strong(12.sp),
             color = PantrixTheme.colors.primary.onColor,
             maxLines = 1,
@@ -357,7 +360,7 @@ private fun Helpers() {
                 )
             }
         }
-        AdaptiveSay.Helpers.forEachIndexed { index, (need, write) ->
+        AdaptiveSay.helpers(LocalLibrary.current).forEachIndexed { index, (need, write) ->
             if (index > 0 || !phone) Hairline()
             if (phone) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -398,7 +401,7 @@ private fun Patterns(code: Map<String, Block.Code>) {
             H2(AdaptiveSay.PatternsTitle.of(language))
             if (layout != SiteLayout.Phone) Lead(AdaptiveSay.PatternsLead.of(language))
         }
-        AdaptiveSay.Patterns.forEach { pattern ->
+        AdaptiveSay.patterns(LocalLibrary.current).forEach { pattern ->
             val shape = RoundedCornerShape(if (desktop) 20.dp else 16.dp)
             val card = Modifier
                 .fillMaxWidth()
@@ -450,7 +453,11 @@ private fun Pitfalls(
     val frame: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             H2(AdaptiveSay.FrameTitle.of(language), small = true)
-            Lead("", "PantrixWindowFrame", AdaptiveSay.FrameLeadEnd.of(language))
+            Lead(
+                "",
+                "PantrixWindowFrame",
+                AdaptiveSay.FrameLeadEnd.orOfAndroid(AdaptiveSay.FrameLeadEndOnAndroid).of(language)
+            )
             code["frame"]?.let { CodeView(it) }
         }
     }
@@ -486,7 +493,7 @@ private fun PitfallList() {
     }
     if (phone) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AdaptiveSay.Pitfalls.forEach { (bad, good) ->
+            AdaptiveSay.pitfalls(LocalLibrary.current).forEach { (bad, good) ->
                 Column(
                     Modifier.fillMaxWidth().framed(12.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -500,7 +507,7 @@ private fun PitfallList() {
         }
     } else {
         Column(Modifier.fillMaxWidth().framed()) {
-            AdaptiveSay.Pitfalls.forEachIndexed { index, (bad, good) ->
+            AdaptiveSay.pitfalls(LocalLibrary.current).forEachIndexed { index, (bad, good) ->
                 if (index > 0) Hairline()
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

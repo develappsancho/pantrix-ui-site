@@ -227,7 +227,7 @@ class AskTest {
         val hit = DocumentHit(key = "skill/forms", kind = "reference", title = "Forms", summary = "")
         val reference = assertIs<AskAction.OpenUrl>(documentAction(hit, Language.English, Library.Android))
         assertEquals(
-            "${Library.Android.repository}/blob/main/ai/skills/pantrix-ui-android/references/forms.md",
+            "${SiteAddress.origin}/android/llms/skills/pantrix-ui-android/references/forms.md",
             reference.url
         )
     }

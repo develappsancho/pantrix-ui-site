@@ -7,10 +7,13 @@ import com.pantrixui.site.core.base.UiEffect
 import com.pantrixui.site.core.base.UiState
 import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.content.ContentRepository
+import com.pantrixui.site.core.model.AssistantFiles
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.codeByHeading
+import com.pantrixui.site.core.model.inLibrary
 import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -63,17 +66,21 @@ sealed interface AiEffect : UiEffect {
 
 /**
  * The model of the page for coding assistants: the conversation's steps and the setup shown, and the code the
- * conversation ends with, read in [language].
+ * conversation ends with, read in [language] and written for an app on [library].
  */
 class AiViewModel(
     private val language: Language,
-    private val content: ContentRepository
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
 ) : BaseViewModel<AiUiState, AiAction, AiEffect>(AiUiState()) {
     private var replay: Job? = null
 
     init {
         launch {
-            val answers = loadState { answersOf(content.page(language, Route.Ai)?.codeByHeading().orEmpty()) }
+            val answers = loadState {
+                answersOf(content.page(language, Route.Ai)?.codeByHeading().orEmpty())
+                    .mapValues { (_, code) -> code.inLibrary(library) }
+            }
             updateState { copy(answers = answers) }
         }
     }
@@ -96,7 +103,7 @@ class AiViewModel(
             }
 
             AiAction.ReadLlms -> {
-                sendEffect(AiEffect.OpenUrl(LLMS_ADDRESS))
+                sendEffect(AiEffect.OpenUrl(AssistantFiles(library).llms))
             }
 
             is AiAction.Open -> {

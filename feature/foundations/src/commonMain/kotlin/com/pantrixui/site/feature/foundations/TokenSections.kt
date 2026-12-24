@@ -47,6 +47,7 @@ import com.pantrixui.foundation.token.shape.PantrixShapes
 import com.pantrixui.site.core.designsystem.PantrixPreset
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.FoundationSection
 import kotlin.math.roundToInt
@@ -70,7 +71,11 @@ internal fun TypeSection(modifier: Modifier) {
     )
     Section(FoundationSection.Type.title.of(language), modifier) {
         if (layout != SiteLayout.Phone) {
-            val lead = if (layout == SiteLayout.Desktop) FoundationsSay.TypeLead else FoundationsSay.TypeLeadShort
+            val lead = if (layout == SiteLayout.Desktop) {
+                FoundationsSay.TypeLead.orOfAndroid(FoundationsSay.TypeLeadOnAndroid)
+            } else {
+                FoundationsSay.TypeLeadShort.orOfAndroid(FoundationsSay.TypeLeadShortOnAndroid)
+            }
             Lead(lead.of(language))
         }
         Framed {
@@ -91,7 +96,9 @@ private fun TypeRow(
 ) {
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
-    val sample = FoundationsSay.samples[name]?.of(language).orEmpty()
+    val said = FoundationsSay.samples[name]
+    val sample =
+        (if (name == "display") said?.orOfAndroid(FoundationsSay.DisplayOnAndroid) else said)?.of(language).orEmpty()
     val spec = "$name · ${style.fontSize.value.roundToInt()}/${style.lineHeight.value.roundToInt()}" +
         if (layout == SiteLayout.Tablet) "" else weightName(style.fontWeight)?.let { " $it" }.orEmpty()
     val specStyle = mono(if (layout == SiteLayout.Desktop) 12.sp else 11.5.sp)
@@ -421,7 +428,11 @@ internal fun ShadowSection(modifier: Modifier) {
     )
     Section(FoundationSection.Shadow.title.of(language), modifier) {
         if (SiteTheme.layout == SiteLayout.Desktop) {
-            Lead(FoundationsSay.ShadowLeadStart.of(language), "ShadowRole", FoundationsSay.ShadowLeadEnd.of(language))
+            Lead(
+                FoundationsSay.ShadowLeadStart.of(language),
+                "ShadowRole",
+                FoundationsSay.ShadowLeadEnd.orOfAndroid(FoundationsSay.ShadowLeadEndOnAndroid).of(language)
+            )
         }
         Steps(steps, onGround = true) { (name, shadow), tile ->
             val widest = shadow.layers.maxBy { it.blur }
@@ -598,7 +609,11 @@ internal fun DensitySection(modifier: Modifier) {
     // A phone shows the buttons in its motion's section.
     if (layout == SiteLayout.Phone) return
     Section(FoundationSection.Density.title.of(language), modifier) {
-        val lead = if (layout == SiteLayout.Desktop) FoundationsSay.DensityLead else FoundationsSay.DensityLeadShort
+        val lead = if (layout == SiteLayout.Desktop) {
+            FoundationsSay.DensityLead.orOfAndroid(FoundationsSay.DensityLeadOnAndroid)
+        } else {
+            FoundationsSay.DensityLeadShort.orOfAndroid(FoundationsSay.DensityLeadShortOnAndroid)
+        }
         Lead(lead.of(language))
         DensityButtons()
     }

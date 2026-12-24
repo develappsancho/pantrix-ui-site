@@ -1,10 +1,14 @@
 ---
 title: Installation
-description: Add Pantrix UI to a Compose Multiplatform project, or to an Android app on Jetpack Compose, wrap the app in its theme and draw the first component.
+description: Add Pantrix UI to a Compose Multiplatform project, wrap the app in its theme and draw the first component.
 section: Getting started
 ---
 
 ## What it needs {#requirements}
+
+:::callout
+**An app for Android alone, on Jetpack Compose, takes Pantrix UI Android:** the same components in a package of their own, from Android 7.0, with no token. [Its installation](/android/docs/installation).
+:::
 
 :::facts
 - Kotlin: 2.5.0 or newer
@@ -13,7 +17,6 @@ section: Getting started
 - Android build: compileSdk 37.2, which Pantrix UI 1.0.0 asks for; built with AGP 9.5.3
 - iOS: Arm64, simulator
 - Desktop and web: JVM, Wasm, JS
-- Android alone, with Jetpack Compose: Pantrix UI Android 1.0.0; API 24, Android 7.0; the Compose BOM 2026.12.00 or newer
 :::
 
 :::steps
@@ -55,22 +58,6 @@ GitHubPackagesPassword=ghp_your-token
 dependencyResolutionManagement {
     repositories {
         mavenLocal()
-        google()
-        mavenCentral()
-    }
-}
-```
-
-### Jetpack Compose
-
-An Android app on Jetpack Compose alone takes Pantrix UI Android, which has a Maven repository of its own. It asks for no account and no token:
-
-```kotlin settings.gradle.kts
-dependencyResolutionManagement {
-    repositories {
-        maven("https://develappsancho.github.io/pantrix-ui-android/maven") {
-            content { includeGroup("com.pantrixui.android") }
-        }
         google()
         mavenCentral()
     }
@@ -131,28 +118,6 @@ kotlin {
     }
 }
 ```
-
-### Jetpack Compose
-
-The same components, tokens and tags, written for Android, under `com.pantrixui.android`. `foundation` comes with it, and the other modules below have the same names there. Its tests draw on Robolectric, which reads the library's typefaces, icons and words as Android resources.
-
-```kotlin app/build.gradle.kts
-dependencies {
-    implementation("com.pantrixui.android:components:1.0.0")
-    testImplementation("com.pantrixui.android:testing:1.0.0")
-    testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation("androidx.compose.ui:ui-test-junit4")
-    testImplementation(kotlin("test-junit"))
-    // The activity a test draws in.
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
-
-android {
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
-    }
-}
-```
 :::
 
 :::table The other modules
@@ -165,9 +130,6 @@ android {
 ## Wrap the app in the theme {#theme toc="The theme"}
 
 The theme reads the platform, the system's dark mode, its reduced motion and its language. Every component under it follows them.
-
-:::tabs
-### Compose Multiplatform
 
 ```kotlin App.kt
 import androidx.compose.runtime.Composable
@@ -191,44 +153,6 @@ fun App() {
     <string name="save">Save</string>
 </resources>
 ```
-
-### Jetpack Compose
-
-The theme stands at the root of what the activity draws, once, and the app draws edge to edge.
-
-```kotlin MainActivity.kt
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.res.stringResource
-import com.pantrixui.android.components.elements.button.PantrixButton
-import com.pantrixui.android.foundation.theme.PantrixTheme
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            PantrixTheme {
-                PantrixButton(text = stringResource(R.string.save), onClick = { /* … */ }, tagKey = "save")
-            }
-        }
-    }
-}
-```
-
-```xml res/values/strings.xml
-<resources>
-    <string name="save">Save</string>
-</resources>
-```
-:::
-
-:::callout
-**Each component's page has this library's code too.** Choose Android beside the site's name: a component's page then shows its import, its examples and its API from `com.pantrixui.android`. A guide's code is Compose Multiplatform's: in your app the package is `com.pantrixui.android` in place of `com.pantrixui`, and a string or a picture comes from `R` in place of `Res`.
-:::
-
 :::callout
 **A project from Android Studio's wizard starts with Material:** its `App.kt` draws `MaterialTheme`, `Button` and `Text`, and `app/shared` depends on `compose-material3`. Take that line out of its dependencies, or keep it beside `com.pantrixui:material3` to move a screen at a time ([the bridge](/docs/guides/material3)); write `App.kt` as above; and delete the wizard's `Greeting.kt` and its `compose_multiplatform` image.
 :::

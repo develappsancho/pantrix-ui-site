@@ -27,6 +27,7 @@ import com.pantrixui.site.core.designsystem.content.PageHeader
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideEntry
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.routing.SiteRoutes
@@ -130,9 +131,11 @@ private fun DocArticle(
     val anchors = remember(page) { PageAnchors() }
     val onLink: (String) -> Unit = { onAction(DocAction.OpenLink(it)) }
     val language = LocalLanguage.current
-    PantrixWindowTitle(page.title)
+    val library = SiteRoutes.locationOf(page.path).library
+    PantrixWindowTitle((library ?: Library.Multiplatform).windowTitle(page.title))
     ArticlePage(contents = page.contents, modifier = modifier, anchors = anchors) {
-        if (page.path !in OF_BOTH_LIBRARIES) LibraryNotice(LibraryNote.Code, onLink)
+        // A page the other library has none of its own of says whose it is.
+        if (library == null) LibraryNotice(LibraryNote.Files, onLink)
         PageHeader(
             trail = listOfNotNull(
                 page.section?.let { Crumb(it, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language)) }
@@ -155,9 +158,6 @@ private fun DocArticle(
         ContentBlocks(page.blocks, onLink, anchors = anchors)
     }
 }
-
-/** The pages that say what each library asks for, so that neither's reader is told the page is the other's. */
-private val OF_BOTH_LIBRARIES = setOf("/docs/installation", "/docs/ai-assistants")
 
 /** The first page of the documentation, where a breadcrumb's first step leads. */
 internal const val FIRST_PAGE = "introduction"

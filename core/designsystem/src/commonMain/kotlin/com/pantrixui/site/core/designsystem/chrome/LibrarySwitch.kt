@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.Words
 
 /**
  * The library the reader has chosen in the site's header: a page that has a text for each shows this one's. A page
@@ -180,3 +182,8 @@ private val NOTE_WIDTH = 290.dp
 
 /** A library's name's line, times its size. */
 private const val NAME_LINE = 1.3f
+
+/** What a page says of the library the reader has chosen: [android]'s words, or these. */
+@Composable
+@ReadOnlyComposable
+fun Words.orOfAndroid(android: Words): Words = if (LocalLibrary.current == Library.Android) android else this

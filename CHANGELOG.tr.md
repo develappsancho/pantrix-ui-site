@@ -30,6 +30,12 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
   kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`
   altında kendi adresi vardır.
+- **Jetpack Compose'un kendi belgeleri:** Jetpack Compose seçiliyken Giriş, Kurulum, Tema, Android'de, Formlar, Test,
+  yapay zekâ asistanları sayfası ve Uyumluluk bir Android uygulaması için yazılmıştır, `/android/docs` altındaki
+  adreslerde; Temeller, Uyarlanabilir ve yapay zekâ sayfası seçilen kütüphane için, onun koduyla ve dosyalarıyla
+  konuşur.
+- **Asistanlar için:** Pantrix UI Android'in belgeleri `/android/llms.txt` ve `/android/llms-full.txt`'de, veri olarak
+  kütüphane ve becerisiyle; Compose Multiplatform'unkiler sitenin kökünde durduğu gibi.
 - **Tema oluşturucu:** Kotlin, seçilen kütüphane için yazılır; Jetpack Compose seçiliyken önizleme Android'indir.
 - **Sunucuya sormak:** Jetpack Compose seçiliyken sayfa Pantrix UI Android'in sunucusuna sorar ve onu bir asistana
   ekleyen adresi ve komutları verir.
@@ -55,8 +61,9 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 ### Düzeltilenler
 
 - **Rehberler:** bir adı küçük harfle yazan altı başlık, "sözler kotlin'de" gibi.
-- **Kurulum:** Jetpack Compose sekmesi Pantrix UI Android 1.0.0'ı verir, jeton istemeyen kendi deposundan ve testlerinin
-  istedikleriyle; hiç yayımlanmamış bir sürümü, 0.1.0'ı söylüyordu.
+- **Kurulum:** Jetpack Compose'la yazılan bir Android uygulamasına Pantrix UI Android 1.0.0'ı verir, jeton istemeyen
+  kendi deposundan ve testlerinin istedikleriyle; o sayfanın yerini aldığı sekme hiç yayımlanmamış bir sürümü, 0.1.0'ı
+  söylüyordu.
 - **Telefonda kod:** üçü yan yana duran sekmelerin adları ikinci bir satıra iner; kesiliyordu.
 - **Bir bileşenin sayfası:** dokuz bileşenin stilleri, kod editörünün, fark görünümünün, boş durumun, çizgenin, ikon
   düğmesinin, tuş kapaklarının, liste satırının, durum çubuğunun ve araç çubuğunun, her platformdaki değerleriyle

@@ -10,9 +10,11 @@ import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.designsystem.device.SimDevice
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.codeByHeading
+import com.pantrixui.site.core.model.inLibrary
 
 /**
  * The adaptive page, as its screen draws it.
@@ -50,18 +52,22 @@ sealed interface AdaptiveEffect : UiEffect
 
 /**
  * The model of the adaptive page: the window and the app its simulator draws, and the code its sections show, read in
- * [language].
+ * [language] and written for an app on [library].
  *
  * @param language the language the code's comments are read in.
  * @param content where the code is read from.
+ * @param library the library the code is written for.
  */
 class AdaptiveViewModel(
     private val language: Language,
-    private val content: ContentRepository
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
 ) : BaseViewModel<AdaptiveUiState, AdaptiveAction, AdaptiveEffect>(AdaptiveUiState()) {
     init {
         launch {
-            val code = loadState { codeOf(content.page(language, Route.Adaptive)) }
+            val code = loadState {
+                codeOf(content.page(language, Route.Adaptive)).mapValues { (_, code) -> code.inLibrary(library) }
+            }
             updateState { copy(code = code) }
         }
     }

@@ -45,6 +45,7 @@ import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.LandingButtonKind
@@ -358,7 +359,7 @@ private fun ToolCard(call: ToolCall) {
                 PantrixIcon(imageVector = SiteIcons.Wrench, contentDescription = null, tint = muted, size = 14.dp)
             }
             PantrixText(
-                text = "pantrix-ui · " + call.tool,
+                text = "${LocalLibrary.current.assistants} · ${call.tool}",
                 style = small(if (layout == SiteLayout.Phone) 11.5.sp else 12.sp).copy(fontWeight = FontWeight.Bold),
                 color = muted
             )

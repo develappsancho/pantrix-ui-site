@@ -43,6 +43,7 @@ fun main(args: Array<String>) {
     val writer = ContentWriter(out)
     val sitePages = SitePages.read(folder, options.getValue("--site"))
         .map { page -> guides.fold(page) { read, ofLibrary -> ofLibrary.withCatalogue(ofLibrary.withMinutes(read)) } }
+    checkEachLibraryHasItsPages(sitePages)
     val written = writer.write(sitePages)
     guides.forEach { writer.writeMinutes(it.minutes, it.library) }
     val siteExamples = SiteExamples.read(File(folder, SiteExamples.FOLDER))
@@ -66,6 +67,20 @@ fun main(args: Array<String>) {
         "Wrote ${written.size} pages, ${guides.sumOf { it.minutes.size }} guides among them, and the changelog and " +
             "${LibraryFacts.COMPONENTS} components of each library to $out"
     )
+}
+
+/**
+ * Stops the build where a page the site has for each library ([SiteRoutes.hasLibraries]) is written for one of them
+ * alone, or a page stands under a library at an address the site has no page for.
+ */
+private fun checkEachLibraryHasItsPages(pages: List<Page>) {
+    val written = pages.map { page -> page.language to SiteRoutes.locationOf(page.path) }
+    val lost = pages.map { it.path }.filter { SiteRoutes.locationOf(it).route is Route.NotFound }
+    check(lost.isEmpty()) { "The site has no page at $lost" }
+    val alone = written.filter { (_, location) -> SiteRoutes.hasLibraries(location.route) }
+        .groupBy { (language, location) -> language to location.route }
+        .filterValues { it.size < Library.entries.size }.keys
+    check(alone.isEmpty()) { "Pages written for one library alone: $alone" }
 }
 
 /** The changelog [documents] hold, in each language. */

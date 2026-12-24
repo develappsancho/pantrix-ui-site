@@ -1,6 +1,7 @@
 package com.pantrixui.site.feature.adaptive
 
 import com.pantrixui.site.core.designsystem.device.SimDevice
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /** The adaptive page's words, in each language. */
@@ -15,6 +16,14 @@ internal object AdaptiveSay {
             "işaretçiyi. İskeletler gezinmeyi taşır, bölmeleri ayırır ve katlanma yerinde kendiliğinden buluşur. " +
             "Aşağıdan bir pencere seç ve bir uygulamanın kendini nasıl yerleştirdiğine bak."
     )
+    val LeadOnAndroid = Words(
+        "Pantrix reads the window, not the device: its width class, its height and a foldable's posture. The " +
+            "scaffolds move the navigation, split the panes and meet at the fold by themselves. Pick a window below " +
+            "and watch one app lay itself out.",
+        "Pantrix cihazı değil pencereyi okur: genişlik sınıfını, yüksekliğini ve katlanan bir cihazın duruşunu. " +
+            "İskeletler gezinmeyi taşır, bölmeleri ayırır ve katlanma yerinde kendiliğinden buluşur. Aşağıdan bir " +
+            "pencere seç ve bir uygulamanın kendini nasıl yerleştirdiğine bak."
+    )
     val LeadShort = Words(
         "Pantrix reads the window, not the device. Pick a window and watch one app lay itself out.",
         "Pantrix cihazı değil pencereyi okur. Bir pencere seç ve bir uygulamanın kendini yerleştirişine bak."
@@ -26,14 +35,28 @@ internal object AdaptiveSay {
     val WhyItLooks = Words("Why it looks like this: ", "Neden böyle görünüyor: ")
 
     /** What a window of the simulator is called. */
-    fun device(device: SimDevice): Words = when (device) {
+    fun device(
+        device: SimDevice,
+        library: Library
+    ): Words = when (device) {
         SimDevice.Phone -> Words("Phone", "Telefon")
+
         SimDevice.PhoneSide -> Words("Phone on its side", "Yan duran telefon")
+
         SimDevice.Book -> Words("Foldable, book", "Katlanan, kitap")
+
         SimDevice.Table -> Words("Foldable, table", "Katlanan, masa")
+
         SimDevice.Tablet -> Words("Tablet", "Tablet")
-        SimDevice.Laptop -> Words("Laptop", "Dizüstü")
-        SimDevice.Desktop -> Words("Wide desktop", "Geniş masaüstü")
+
+        SimDevice.Laptop ->
+            if (library == Library.Android) Words("Chromebook", "Chromebook") else Words("Laptop", "Dizüstü")
+
+        SimDevice.Desktop -> if (library == Library.Android) {
+            Words("Large window", "Büyük pencere")
+        } else {
+            Words("Wide desktop", "Geniş masaüstü")
+        }
     }
 
     // The inbox the simulator draws.
@@ -197,9 +220,19 @@ internal object AdaptiveSay {
             "bölünmüş ekrandaki bir uygulama, boyutu değişmiş bir masaüstü penceresi ya da bir tarayıcı sekmesi o " +
             "pencere kadar geniştir. İşaret, yukarıda seçilen penceredir."
     )
+    val ClassesLeadOnAndroid = Words(
+        "The breakpoints are Android's window size classes. What is measured is the window: an app in a split " +
+            "screen, in a tablet's desktop mode or on a Chromebook is as wide as that window. The marker is the " +
+            "window chosen above.",
+        "Sınırlar Android'in pencere boyut sınıflarıdır. Ölçülen pencerenin kendisidir: bölünmüş ekrandaki, bir " +
+            "tabletin masaüstü modundaki ya da bir Chromebook'taki bir uygulama o pencere kadar geniştir. İşaret, " +
+            "yukarıda seçilen penceredir."
+    )
     val Under = Words("under", "altı")
     val AndUp = Words("and up", "ve üstü")
-    val Heights = listOf(
+
+    /** The three heights: each with its measure and what has it, in [library]'s apps. */
+    fun heights(library: Library): List<Triple<Words, Words, Words>> = listOf(
         Triple(
             Words("Height Compact", "Yükseklik Compact"),
             Words("under 480dp", "480dp altı"),
@@ -216,7 +249,11 @@ internal object AdaptiveSay {
         Triple(
             Words("Height Expanded", "Yükseklik Expanded"),
             Words("900dp and up", "900dp ve üstü"),
-            Words("A tablet upright, a desktop window.", "Dik duran tablet, bir masaüstü penceresi.")
+            if (library == Library.Android) {
+                Words("A tablet upright, a large window.", "Dik duran tablet, büyük bir pencere.")
+            } else {
+                Words("A tablet upright, a desktop window.", "Dik duran tablet, bir masaüstü penceresi.")
+            }
         )
     )
 
@@ -230,7 +267,9 @@ internal object AdaptiveSay {
     val WhichHelper = Words("Which helper, when", "Hangi yardımcı, ne zaman")
     val YouNeed = Words("You need", "Gereken")
     val Write = Words("Write", "Yaz")
-    val Helpers = listOf(
+
+    /** Which helper answers which need, as an app on [library] writes it. */
+    fun helpers(library: Library): List<Pair<Words, String>> = listOf(
         Words("A value by width", "Genişliğe göre bir değer") to "window.byWidth(compact = 2, medium = 4)",
         Words("The same in a composable", "Aynısı bir composable'da") to
             "responsive(compact = 1, medium = 2, large = 3)",
@@ -243,7 +282,11 @@ internal object AdaptiveSay {
         Words("From this class on", "Bu sınıftan itibaren") to "widthClass >= WindowWidthClass.Expanded",
         Words("A threshold of your own", "Kendi eşiğin") to "rememberWindowIsAtLeast(1000.dp)",
         Words("The component’s own room", "Bileşenin kendi yeri") to "BoxWithPantrixWindow { box -> … }",
-        Words("A finger or a mouse", "Parmak mı fare mi") to "PantrixTheme.platform.isTouch"
+        if (library == Library.Android) {
+            Words("The room a finger needs", "Bir parmağın istediği yer") to "PantrixTheme.platform.minTouchTarget"
+        } else {
+            Words("A finger or a mouse", "Parmak mı fare mi") to "PantrixTheme.platform.isTouch"
+        }
     )
 
     // The patterns.
@@ -252,7 +295,10 @@ internal object AdaptiveSay {
         "Each is a component that measures its own room, keeps its state while it moves, and knows the fold.",
         "Her biri kendi yerini ölçen, yer değiştirirken durumunu koruyan ve katlanma yerini bilen bir bileşen."
     )
-    val Patterns = listOf(
+
+    /** The six patterns, as an app on [library] meets them. */
+    @Suppress("LongMethod") // A list of the page's words: an entry a pattern, each in two languages.
+    fun patterns(library: Library): List<Pattern> = listOf(
         Pattern(
             "1 · PantrixScaffold",
             Words("Navigation that moves with the width", "Genişlikle yer değiştiren gezinme"),
@@ -274,14 +320,7 @@ internal object AdaptiveSay {
         Pattern(
             "2 · PantrixListDetailScaffold",
             Words("List and detail", "Liste ve ayrıntı"),
-            Words(
-                "An inbox, settings, contacts. In one pane the detail slides in over the list and the back gesture " +
-                    "brings it back, Android's predictive back and iOS's edge swipe included. The focus follows the " +
-                    "pane, and the list's width can be dragged.",
-                "Bir gelen kutusu, ayarlar, kişiler. Tek bölmede ayrıntı listenin üstüne kayar ve geri hareketi " +
-                    "listeyi getirir; Android'in öngörülü geri hareketi ve iOS'un kenar kaydırması da. Odak bölmeyi " +
-                    "izler, listenin genişliği sürüklenebilir."
-            ),
+            if (library == Library.Android) ListDetailOnAndroid else ListDetail,
             "list-detail",
             listOf(
                 Words("One pane", "Tek bölme"),
@@ -354,6 +393,21 @@ internal object AdaptiveSay {
             listOf(Words("Table, then list", "Tablo, sonra liste"))
         )
     )
+
+    private val ListDetail = Words(
+        "An inbox, settings, contacts. In one pane the detail slides in over the list and the back gesture " +
+            "brings it back, Android's predictive back and iOS's edge swipe included. The focus follows the " +
+            "pane, and the list's width can be dragged.",
+        "Bir gelen kutusu, ayarlar, kişiler. Tek bölmede ayrıntı listenin üstüne kayar ve geri hareketi " +
+            "listeyi getirir; Android'in öngörülü geri hareketi ve iOS'un kenar kaydırması da. Odak bölmeyi " +
+            "izler, listenin genişliği sürüklenebilir."
+    )
+    private val ListDetailOnAndroid = Words(
+        "An inbox, settings, contacts. In one pane the detail slides in over the list and the system's back gesture " +
+            "brings the list again. The focus follows the pane, and the list's width can be dragged.",
+        "Bir gelen kutusu, ayarlar, kişiler. Tek bölmede ayrıntı listenin üstüne kayar ve sistemin geri hareketi " +
+            "listeyi getirir. Odak bölmeyi izler, listenin genişliği sürüklenebilir."
+    )
     val ColumnsNote = Words("From Large the content keeps to 1040dp: ", "Large'dan itibaren içerik 1040dp'de kalır: ")
     val InTheMainArea = Words("In the main area: a table", "Ana alanda: bir tablo")
     val InASidePanel = Words("In a side panel: a list", "Yan panelde: bir liste")
@@ -369,10 +423,18 @@ internal object AdaptiveSay {
         " bir kutuyu, köşesinden ölçülen bir menteşesiyle kendi başına bir pencere yapar. Demonun kartları iPhone " +
             "Duo'nun iç ekranını böyle, kitap gibi ve masada çizer."
     )
+    val FrameLeadEndOnAndroid = Words(
+        " makes a box a window of its own, with a hinge measured from its corner. The demo's cards draw a " +
+            "foldable's inner screen this way, as a book and on a table.",
+        " bir kutuyu, köşesinden ölçülen bir menteşesiyle kendi başına bir pencere yapar. Demonun kartları bir " +
+            "katlananın iç ekranını böyle, kitap gibi ve masada çizer."
+    )
     val PitfallsTitle = Words("Pitfalls", "Tuzaklar")
     val NotThis = Words("Not this", "Böyle değil")
     val ButThis = Words("But this", "Şöyle")
-    val Pitfalls = listOf(
+
+    /** What not to do, and what to do in its place, in an app on [library]. */
+    fun pitfalls(library: Library): List<Pair<Words, Words>> = listOf(
         Words("Calling the same content from two places by class", "Aynı içeriği sınıfa göre iki yerden çağırmak") to
             Words(
                 "Call it from one place; give what changes by parameter, or move it",
@@ -394,12 +456,21 @@ internal object AdaptiveSay {
                 "A phone on its side is Expanded: isShort tells it",
                 "Yan duran telefon Expanded'dır: isShort söyler"
             ),
-        Words("Looking at the platform for \"touch\"", "\"Dokunma\" için platforma bakmak") to
-            Words(
-                "PantrixTheme.platform.isTouch: a phone’s browser is the web",
-                "PantrixTheme.platform.isTouch: telefonun tarayıcısı web'dir"
-            )
+        if (library == Library.Android) {
+            Words("Asking whether the device is a tablet", "Cihazın tablet olup olmadığını sormak") to
+                Words(
+                    "Read the window: a tablet in split screen gives a phone's",
+                    "Pencereyi oku: bölünmüş ekrandaki bir tablet bir telefonunkini verir"
+                )
+        } else {
+            Words("Looking at the platform for \"touch\"", "\"Dokunma\" için platforma bakmak") to
+                Words(
+                    "PantrixTheme.platform.isTouch: a phone’s browser is the web",
+                    "PantrixTheme.platform.isTouch: telefonun tarayıcısı web'dir"
+                )
+        }
     )
+
     val ReadTheGuides = Words("Read the two adaptive guides", "İki uyarlanabilirlik rehberini oku")
 }
 

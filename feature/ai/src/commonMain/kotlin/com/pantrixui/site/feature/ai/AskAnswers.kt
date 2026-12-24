@@ -67,6 +67,7 @@ import com.pantrixui.site.core.designsystem.content.withCode
 import com.pantrixui.site.core.designsystem.siteClickable
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.AskComponent
+import com.pantrixui.site.core.model.AssistantFiles
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.ComponentGroups
 import com.pantrixui.site.core.model.ComponentHit
@@ -78,7 +79,6 @@ import com.pantrixui.site.core.model.Highlighter
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
-import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.routing.SiteRoutes
 
 /** The tools called, under their heading: one under another on a desktop, two to a row on a tablet. */
@@ -901,25 +901,14 @@ internal fun pageAddress(
     return SiteRoutes.addressOf(SiteRoutes.routeOf(path), language) + (section?.let { "#$it" } ?: "")
 }
 
-/**
- * What opens the document [hit] of [library]: a page or a guide of the site, or the skill's reference, which the site
- * serves for Compose Multiplatform and Pantrix UI Android's repository holds for its own.
- */
+/** What opens the document [hit] of [library]: a page or a guide of the site, or the skill's reference it serves. */
 internal fun documentAction(
     hit: DocumentHit,
     language: Language,
     library: Library = Library.Multiplatform
 ): AskAction = when (hit.kind) {
     GUIDE -> AskAction.Open(SiteRoutes.addressOf(Route.Guide(hit.key.removePrefix("guide/")), language))
-
-    REFERENCE -> {
-        val references = when (library) {
-            Library.Multiplatform -> "${SiteAddress.origin}/llms/skills/pantrix-ui/references"
-            Library.Android -> "${library.repository}/blob/main/ai/skills/pantrix-ui-android/references"
-        }
-        AskAction.OpenUrl("$references/${hit.key.removePrefix("skill/")}.md")
-    }
-
+    REFERENCE -> AskAction.OpenUrl("${AssistantFiles(library).references}/${hit.key.removePrefix("skill/")}.md")
     else -> AskAction.Open(pageAddress(hit.key, language))
 }
 

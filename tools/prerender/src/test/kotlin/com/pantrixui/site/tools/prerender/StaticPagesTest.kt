@@ -95,7 +95,8 @@ class StaticPagesTest {
         val file = StaticDocument(TEMPLATE, SITE).of(android, button(Language.English, Library.Android))
         assertTrue("hreflang=\"en\" href=\"$SITE/android/components/button\"" in file, file)
         assertTrue("<a href=\"/tr/android/components\">" in file, file)
-        assertTrue("<a href=\"/tr/docs/introduction\">" in file, file)
+        assertTrue("<a href=\"/tr/android/docs/introduction\">" in file, file)
+        assertTrue("<a href=\"/tr/theme\">" in file, "a page that is one for both")
     }
 
     @Test
@@ -119,6 +120,26 @@ class StaticPagesTest {
         language: Language,
         title: String
     ) = StaticPage(Route.Doc("forms"), language, title, "$title'ın açıklaması", "Docs", "<h1>$title</h1>")
+
+    @Test
+    fun the_other_library_s_llms_txt_leads_to_its_own_pages_and_documents() {
+        val llms = LlmsFiles(File("unused.jar"), SITE, Library.Android)
+        val pages = mapOf("text-field" to "text-field")
+        assertEquals("$SITE/android/components/text-field", llms.addressOf("pages/text-field.md", pages))
+        assertEquals("$SITE/foundations#colour", llms.addressOf("pages/colors.md", pages))
+        assertEquals("$SITE/android/docs/guides/files", llms.addressOf("guides/files.md", pages))
+        assertEquals("$SITE/android/changelog", llms.addressOf("CHANGELOG.md", pages))
+        assertEquals("$SITE/android/llms-full.txt", llms.addressOf("llms-full.txt", pages))
+        assertEquals("$SITE/android/llms/api/components.md", llms.addressOf("api/components.md", pages))
+    }
+
+    @Test
+    fun a_link_to_the_other_library_s_page_keeps_it_and_any_other_stays_in_its_own() {
+        val turkish = Html(Language.Turkish)
+        assertEquals("/tr/android/docs/installation#next", turkish.addressOf("/android/docs/installation#next"))
+        assertEquals("/tr/docs/installation", turkish.addressOf("/docs/installation"))
+        assertEquals("/android/docs/forms", Html(Language.English, Library.Android).addressOf("/docs/forms"))
+    }
 
     private companion object {
         const val SITE = "https://pantrixui.com"

@@ -4,8 +4,10 @@ import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.designsystem.SiteLayout
+import com.pantrixui.site.core.model.AssistantFiles
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.SiteAddress
@@ -31,6 +33,9 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AiTest {
+    /** Compose Multiplatform's files, which the page names unless the reader has chosen the other library. */
+    private val site = AssistantFiles(Library.Multiplatform)
+
     private val dispatcher = StandardTestDispatcher()
 
     @BeforeTest
@@ -106,46 +111,49 @@ class AiTest {
     @Test
     fun opening_a_file_opens_its_address() = runTest(dispatcher) {
         val model = AiViewModel(Language.Turkish, FakeContentRepository(emptyList()))
-        model.onAction(AiAction.Open(SiteAddress.json))
+        model.onAction(AiAction.Open(AssistantFiles(Library.Multiplatform).json))
         assertEquals(AiEffect.OpenUrl("${SiteAddress.origin}/llms/pantrix-ui.json"), model.effects.first())
     }
 
     @Test
     fun the_release_s_files_come_from_its_page_and_the_documents_from_the_site() {
         val release = "https://github.com/${LibraryFacts.PACKAGES_REPOSITORY}/releases"
-        val files = FilesSay.Files.associateBy { it.name }
+        val files = FilesSay.files(Library.Multiplatform).associateBy { it.name }
         val jar = files.getValue("mcp-${LibraryFacts.RELEASE}-all.jar")
         val skill = files.getValue("pantrix-ui-skill-${LibraryFacts.RELEASE}.zip")
         assertEquals("$release/download/v${LibraryFacts.RELEASE}/${jar.name}", jar.url)
         assertEquals("$release/download/v${LibraryFacts.RELEASE}/${skill.name}", skill.url)
         assertEquals("$release/tag/v${LibraryFacts.RELEASE}", files.getValue("v${LibraryFacts.RELEASE}").url)
         // The two the release has are downloaded, with the line that uses each; the site's are opened and read.
-        assertEquals(listOf(jar.name, skill.name), FilesSay.Files.filter { it.download }.map { it.name })
+        assertEquals(
+            listOf(jar.name, skill.name),
+            FilesSay.files(Library.Multiplatform).filter { it.download }.map { it.name }
+        )
         listOf(jar, skill).forEach { file -> assertTrue(file.name in file.code.orEmpty(), file.name) }
         assertEquals("unzip ${skill.name} -d .claude/skills", skill.code)
-        val site = FilesSay.Files.filterNot { it.url.startsWith(release) }
+        val served = FilesSay.files(Library.Multiplatform).filterNot { it.url.startsWith(release) }
         assertEquals(
-            listOf(SiteAddress.skill, SiteAddress.llms, SiteAddress.llmsFull, SiteAddress.json, SiteAddress.schema),
-            site.map { it.url }
+            listOf(site.skill, site.llms, site.llmsFull, site.json, site.schema),
+            served.map { it.url }
         )
-        site.forEach { file -> assertTrue(file.url.endsWith("/${file.name}"), file.url) }
+        served.forEach { file -> assertTrue(file.url.endsWith("/${file.name}"), file.url) }
     }
 
     @Test
     fun the_steps_download_the_release_s_files_and_the_cards_open_the_site_s() {
         assertEquals(
-            listOf(LibraryFacts.releaseFile(LibraryFacts.MCP_JAR), LibraryFacts.releaseFile(LibraryFacts.SKILL_ZIP)),
-            SetupSay.Steps.mapNotNull { it.link }
+            listOf(site.releaseFile(site.jar), site.releaseFile(site.skillZip)),
+            SetupSay.steps(Library.Multiplatform).mapNotNull { it.link }
         )
-        SetupSay.Steps.filter { it.link != null }.forEach { step ->
+        SetupSay.steps(Library.Multiplatform).filter { it.link != null }.forEach { step ->
             assertTrue(step.link.orEmpty().endsWith("/${step.code}"), step.code)
         }
         // The server is for an assistant, which a browser cannot read: its card names it and leads nowhere.
         assertEquals(
-            listOf(null, SiteAddress.skill, SiteAddress.llms, SiteAddress.json),
-            AiSay.Ways.map { it.link }
+            listOf(null, site.skill, site.llms, site.json),
+            AiSay.ways(Library.Multiplatform).map { it.link }
         )
-        assertEquals("pantrix-ui.json", AiSay.Ways.last().where)
+        assertEquals("pantrix-ui.json", AiSay.ways(Library.Multiplatform).last().where)
     }
 
     @Test
@@ -157,52 +165,74 @@ class AiTest {
 
     @Test
     fun each_setup_line_is_a_comment_or_code_and_every_setup_names_the_server_or_its_documents() {
-        // The plugin brings the server at the site's address.
-        val names =
-            listOf("mcp-${LibraryFacts.RELEASE}-all.jar", SiteAddress.mcp, "pantrix-ui@pantrix-ui", "/llms.txt")
-        SiteLayout.entries.forEach { layout ->
-            val clients = SetupSay.Clients.filter { layout != SiteLayout.Phone || it.onPhone }
-            clients.forEach { client ->
-                val lines = client.lines.of(layout)
-                lines.forEach { line ->
-                    assertTrue(line.comment == null || line.code.isEmpty(), client.name.desktop.english)
-                    line.comment?.let { assertTrue(it.english.startsWith("# ") && it.turkish.startsWith("# ")) }
+        Library.entries.forEach { library ->
+            val files = AssistantFiles(library)
+            // Compose Multiplatform's plugin brings the server at the site's address.
+            val names = listOf(files.jar, files.mcp, "pantrix-ui@pantrix-ui", files.llms)
+            SiteLayout.entries.forEach { layout ->
+                val clients = clientsOf(library).filter { layout != SiteLayout.Phone || it.onPhone }
+                clients.forEach { client ->
+                    val lines = client.lines.of(layout)
+                    val setup = "$library $layout ${client.name.desktop.english}"
+                    lines.forEach { line ->
+                        assertTrue(line.comment == null || line.code.isEmpty(), setup)
+                        line.comment?.let { assertTrue(it.english.startsWith("# ") && it.turkish.startsWith("# ")) }
+                    }
+                    // The server by its address, its jar or the plugin, or the documents without one.
+                    assertTrue(lines.any { line -> names.any { it in line.code } }, setup)
                 }
-                // The server by its address, its jar or the plugin, or the documents without one.
-                assertTrue(
-                    lines.any { line -> names.any { it in line.code } },
-                    "$layout ${client.name.desktop.english}"
-                )
             }
+            assertEquals(3, clientsOf(library).count { it.onPhone }, "a phone has three setups")
         }
-        assertEquals(3, SetupSay.Clients.count { it.onPhone }, "a phone has three setups")
     }
 
     @Test
-    fun the_page_says_everything_in_both_languages_in_every_size() {
+    fun the_page_says_everything_in_both_languages_in_every_size() = Library.entries.forEach { library ->
         val sized: List<BySize<Words>> = AiSay.Stats.map { it.second } + AiSay.ToolCalls.map { it.result } +
-            AiSay.Checks + AiSay.Ways.map { it.body } + SetupSay.Clients.flatMap { listOf(it.name, it.note) } +
+            AiSay.Checks + AiSay.ways(library).map { it.body } +
+            clientsOf(library).flatMap { listOf(it.name, it.note) } +
             ServerSay.Tools.map { it.second } + ServerSay.Rules.flatMap { it.toList() } +
-            listOf(AiSay.Conversation, AiSay.WaysLead, SetupSay.SetupTitle, SetupSay.SetupLead) +
+            listOf(AiSay.Conversation, AiSay.WaysLead, SetupSay.SetupTitle, SetupSay.lead(library)) +
             AiSay.Lead.let { lead ->
                 listOf(BySize(lead.desktop.first), BySize(lead.tablet.first), BySize(lead.phone.first))
             }
         val words: List<Words> = sized.flatMap { size -> SiteLayout.entries.map { size.of(it) } } +
-            AiSay.Ways.map { it.title } + AiSay.Give.flatMap { listOfNotNull(it.case, it.start, it.end) } +
-            SetupSay.Steps.map { it.words } + ServerSay.PromptList.map { it.second } + ServerSay.Drift.desktop +
+            AiSay.ways(library).map { it.title } +
+            AiSay.give(library).flatMap { listOfNotNull(it.case, it.start, it.end) } +
+            SetupSay.steps(library).map { it.words } + ServerSay.PromptList.map { it.second } +
+            ServerSay.Drift.desktop +
             ServerSay.Drift.tablet + listOf(ServerSay.DriftPhoneStart, ServerSay.DriftPhone) +
-            FilesSay.Files.flatMap { listOf(it.title, it.size, it.how) } +
-            listOf(FilesSay.Title, FilesSay.Download, FilesSay.Open)
+            FilesSay.files(library).flatMap { listOf(it.title, it.size, it.how) } +
+            listOf(FilesSay.title(library), FilesSay.Download, FilesSay.Open)
         words.forEach { assertTrue(it.english.isNotBlank() && it.turkish.isNotBlank(), it.english) }
     }
 
     @Test
     fun a_smaller_size_says_it_shorter_or_the_same() {
-        val sized = ServerSay.Tools.map { it.second } + AiSay.Ways.map { it.body } + ServerSay.Rules.map { it.second }
+        val sized =
+            ServerSay.Tools.map { it.second } + AiSay.ways(Library.Multiplatform).map { it.body } +
+                ServerSay.Rules.map { it.second }
         sized.forEach { words ->
             assertTrue(words.tablet.english.length <= words.desktop.english.length, words.tablet.english)
             assertTrue(words.phone.english.length <= words.tablet.english.length, words.phone.english)
         }
+    }
+
+    @Test
+    fun the_other_library_s_page_names_its_own_server_files_and_code() = runTest(dispatcher) {
+        val android = AssistantFiles(Library.Android)
+        val names = FilesSay.files(Library.Android).map { it.name }
+        assertEquals(listOf(android.jar, android.skillZip, "SKILL.md", "llms.txt"), names.take(4))
+        assertTrue(FilesSay.files(Library.Android).none { "pantrix-ui-cmp" in it.url }, "$names")
+        val lines =
+            clientsOf(Library.Android).flatMap { it.lines.desktop + it.lines.of(SiteLayout.Phone) }.map { it.code }
+        assertTrue(lines.any { android.mcp in it } && lines.any { android.llms in it })
+        assertTrue(lines.none { "plugin" in it }, "Pantrix UI Android has no plugin: $lines")
+        assertEquals("/android/components/data-table", AiSay.give(Library.Android)[1].code)
+        val content = FakeContentRepository(listOf(page(ANSWER, ANSWER_TABLET, ANSWER_PHONE)))
+        val model = AiViewModel(Language.Turkish, content, Library.Android)
+        model.onAction(AiAction.ReadLlms)
+        assertEquals(AiEffect.OpenUrl(android.llms), model.effects.first())
     }
 
     private companion object {

@@ -52,13 +52,14 @@ object SiteRoutes {
     }
 
     /**
-     * Whether [route] is a page the site has for each library, with its own packages, code and API: the components, the
-     * guides and the changelog. Such a page's address names the library, so that a link to it opens in the library it
-     * was shared in. Any other page is one page whatever library the reader has chosen, and so is a guide that Pantrix
-     * UI Android has none of, one about a browser's fonts.
+     * Whether [route] is a page the site has for each library, with its own packages, code and API: the documentation,
+     * the components, the guides and the changelog. Such a page's address names the library, so that a link to it opens
+     * in the library it was shared in. Any other page is one page whatever library the reader has chosen, and so is a
+     * guide that Pantrix UI Android has none of, one about a browser's fonts.
      */
     fun hasLibraries(route: Route): Boolean = when (route) {
         Route.Components, is Route.Component, Route.Guides, Route.Changelog -> true
+        is Route.Doc -> route.slug in LIBRARY_DOCS
         is Route.Guide -> GuideCatalogue.of(route.key, Library.Android) != null
         else -> false
     }
@@ -86,6 +87,12 @@ object SiteRoutes {
             else -> "/${language.code}$path"
         }
     }
+
+    /**
+     * The library [href], a link of the site's own, names by itself: a link says which page and no more, and opens it
+     * in the reader's library, but for one that leads from a page of the one library to the other's, under `/android`.
+     */
+    fun libraryNamedBy(href: String): Library? = locationOf(href).library?.takeIf { it != Library.Multiplatform }
 
     /**
      * What [address] asks for: its language, from its first segment, its route, and the library whose page it is,
@@ -119,6 +126,21 @@ object SiteRoutes {
 
     /** The first segment of the addresses of Pantrix UI Android: its start page's, and its own pages'. */
     private const val ANDROID = "android"
+
+    /**
+     * The documentation's pages that each library has a text of its own for: all but detekt's settings, which are files
+     * of Compose Multiplatform's repository.
+     */
+    private val LIBRARY_DOCS = setOf(
+        "introduction",
+        "installation",
+        "theming",
+        "platforms",
+        "forms",
+        "testing",
+        "ai-assistants",
+        "compatibility"
+    )
 
     private val SINGLE: Map<String, Route> = mapOf(
         ANDROID to Route.Android,

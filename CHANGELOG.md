@@ -31,6 +31,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
   UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
   releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.
+- **Jetpack Compose's own documentation:** Introduction, Installation, Theming, On Android, Forms, Testing, the AI
+  assistants' page and Compatibility are written for an Android app where Jetpack Compose is chosen, at addresses under
+  `/android/docs`; Foundations, Adaptive UI and the AI page speak for the library chosen, with its code and its files.
+- **For assistants:** Pantrix UI Android's documents at `/android/llms.txt` and `/android/llms-full.txt`, with the
+  library as data and its skill, as Compose Multiplatform's are at the site's root.
 - **Theme builder:** the Kotlin is written for the library chosen, and with Jetpack Compose the preview is Android's.
 - **Asking the server:** with Jetpack Compose chosen the page asks Pantrix UI Android's server, and gives the address
   and the commands that add it to an assistant.
@@ -56,8 +61,9 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 ### Fixed
 
 - **Guides:** six headings that wrote a name in small letters, as in "Opening the tags to android's automation".
-- **Installation:** the Jetpack Compose tab gives Pantrix UI Android 1.0.0, from its own repository, which asks for no
-  token, with what its tests need; it named a version, 0.1.0, that was never published.
+- **Installation:** an Android app on Jetpack Compose is given Pantrix UI Android 1.0.0, from its own repository, which
+  asks for no token, with what its tests need; the tab that page takes the place of named a version, 0.1.0, that was
+  never published.
 - **Code on a phone:** the names of a block's tabs take a second line where three stand side by side; they were cut.
 - **A component's page:** the styles of nine components, the code editor, the diff view, the empty state, the graph,
   the icon button, the keycaps, the list item, the status bar and the toolbar, are shown with their values on each

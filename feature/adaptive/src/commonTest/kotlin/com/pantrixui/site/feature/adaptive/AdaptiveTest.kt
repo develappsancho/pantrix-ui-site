@@ -10,6 +10,7 @@ import com.pantrixui.site.core.designsystem.device.SimFold
 import com.pantrixui.site.core.designsystem.device.windowOf
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Token
@@ -25,6 +26,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -94,5 +96,19 @@ class AdaptiveTest {
         val missing = AdaptiveViewModel(Language.English, FakeContentRepository(listOf(page)))
         advanceUntilIdle()
         assertTrue(missing.state.value.code is LoadState.Failed, "no English page: no code, and the page says so")
+    }
+
+    @Test
+    fun what_the_page_says_to_an_android_reader_names_no_other_platform() {
+        val elsewhere =
+            Regex("iOS|iPhone|browser|tarayıcı|desktop window|Wide desktop|masaüstü penceresi|Geniş masaüstü|isTouch")
+        val android = Library.Android
+        val said = SimDevice.entries.map { AdaptiveSay.device(it, android) } +
+            AdaptiveSay.patterns(android).map { it.body } + AdaptiveSay.helpers(android).map { it.first } +
+            AdaptiveSay.heights(android).map { it.third } + AdaptiveSay.pitfalls(android).flatMap { it.toList() } +
+            listOf(AdaptiveSay.LeadOnAndroid, AdaptiveSay.ClassesLeadOnAndroid, AdaptiveSay.FrameLeadEndOnAndroid)
+        said.flatMap { listOf(it.english, it.turkish) }.forEach { assertFalse(elsewhere.containsMatchIn(it), it) }
+        assertTrue(AdaptiveSay.helpers(android).none { "isTouch" in it.second }, "Android's platform has no isTouch")
+        assertEquals(AdaptiveSay.patterns(Library.Multiplatform).size, AdaptiveSay.patterns(android).size)
     }
 }

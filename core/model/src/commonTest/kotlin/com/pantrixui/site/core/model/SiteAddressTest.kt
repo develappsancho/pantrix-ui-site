@@ -13,7 +13,6 @@ class SiteAddressTest {
         assertFalse(origin.endsWith("/"), origin)
         assertEquals("$origin/mcp", SiteAddress.mcp)
         assertEquals("$origin/mcp/android", SiteAddress.mcpAndroid)
-        assertEquals("$origin/llms.txt", SiteAddress.llms)
         assertEquals(origin.substringAfter("://"), SiteAddress.host)
     }
 

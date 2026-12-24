@@ -17,17 +17,15 @@ import com.pantrixui.foundation.platform.PantrixWindowTitle
 import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.FollowPageSection
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.pageAnchor
 import com.pantrixui.site.core.designsystem.content.pageAnchorRoot
 import com.pantrixui.site.core.designsystem.content.rememberScrollToAnchor
 import com.pantrixui.site.core.i18n.LandingHeads
 import com.pantrixui.site.core.i18n.LocalLanguage
-import com.pantrixui.site.core.model.SiteAddress
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -39,7 +37,10 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun AiRoute(onNavigate: (String) -> Unit) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<AiViewModel>(key = "ai_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<AiViewModel>(key = "ai_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     val uriHandler = LocalUriHandler.current
     BaseScreen(
         viewModel = viewModel,
@@ -74,7 +75,6 @@ fun AiScreen(
     PantrixWindowTitle(LandingHeads.Ai.title.of(language))
     Column(modifier.fillMaxSize().pantrixVerticalScroll(scroll)) {
         Column(Modifier.fillMaxWidth().pageAnchorRoot(anchors)) {
-            LibraryNoticeBand(LibraryNote.Assistants) { onAction(AiAction.Open(it)) }
             Hero(state, onAction, scrollTo)
             WaysIn(onAction, Modifier.pageAnchor(anchors, DOCUMENTS))
             Setup(state, onAction, Modifier.pageAnchor(anchors, SETUP))
@@ -110,13 +110,6 @@ internal const val SETUP = "setup"
 
 /** The part of the page the four ways in stand in. */
 internal const val DOCUMENTS = "documents"
-
-/**
- * The index of the documents for coding assistants, which "Read llms.txt" opens and the setup without a server names:
- * the site's own `llms.txt`, at the address the site is opened at ([SiteAddress]).
- */
-internal val LLMS_ADDRESS: String
-    get() = SiteAddress.llms
 
 /** How far apart the page's lines are, in their size. */
 private const val LINE = 1.5f

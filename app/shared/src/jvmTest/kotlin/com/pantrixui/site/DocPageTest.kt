@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.text.font.FontFamily
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteType
@@ -76,6 +77,18 @@ class DocPageTest {
         untilAt("/docs/installation")
         press(hasPantrixTag("Item", "0", scope = "Breadcrumb_page"))
         until("the section's first page") { address() != "/docs/installation" }
+    }
+
+    @Test
+    fun it_leads_an_android_reader_to_the_other_library_s_page() = siteAt(Route.Doc("installation")) {
+        until("the page") { has(hasText("GitHubPackagesUsername", substring = true)) }
+        val callout = onAllNodes(hasText("Its installation", substring = true), useUnmergedTree = true).onFirst()
+        callout.performFirstLinkClick()
+        untilAt("/android/docs/installation")
+        until("its own lines") { has(hasText("com.pantrixui.android:components", substring = true)) }
+        assertEquals(Library.Android, library(), "the link chose the library it leads to")
+        chooseLibrary(Library.Multiplatform)
+        untilAt("/docs/installation")
     }
 
     @Test

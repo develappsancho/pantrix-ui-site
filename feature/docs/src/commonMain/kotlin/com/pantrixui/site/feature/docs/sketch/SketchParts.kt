@@ -34,7 +34,6 @@ import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.OnPlatform
 import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.model.Library
-import com.pantrixui.site.core.model.Words
 import kotlinx.coroutines.awaitCancellation
 
 /**
@@ -185,8 +184,3 @@ internal fun sketchPlatform(wide: Boolean = false): PlatformType = when {
     wide -> PlatformType.Desktop
     else -> PlatformType.Ios
 }
-
-/** What a sketch says for the library the reader has chosen: [android]'s words, or these. */
-@Composable
-@ReadOnlyComposable
-internal fun Words.orOfAndroid(android: Words): Words = if (LocalLibrary.current == Library.Android) android else this

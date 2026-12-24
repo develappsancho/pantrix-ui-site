@@ -1,9 +1,13 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import com.pantrixui.site.core.model.AssistantFiles
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The page for coding assistants: its clients, its files, its conversation played again, and the way to ask. */
@@ -46,5 +50,17 @@ class AiPageTest {
         untilAt("/ai")
         press(hasPantrixTag("Link", "aiAsk"))
         untilAt("/ai/ask")
+    }
+
+    @Test
+    fun the_library_chosen_has_its_own_files_and_setup() = siteAt(Route.Ai) {
+        chooseLibrary(Library.Android)
+        val zip = AssistantFiles(Library.Android).skillZip
+        until("its skill's zip") { has(hasText(zip, substring = true)) }
+        assertTrue(words().none { "claude plugin" in it }, "it has no plugin")
+        assertTrue(words().any { it == "pantrix-ui-android · get_component" }, "the conversation is with its server")
+        press(hasPantrixTag("Button", "aiReadLlms"))
+        until("its own llms.txt") { services.opened.singleOrNull()?.endsWith("/android/llms.txt") == true }
+        assertEquals("/ai", address())
     }
 }

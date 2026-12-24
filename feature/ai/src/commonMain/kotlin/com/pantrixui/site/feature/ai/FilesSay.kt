@@ -1,7 +1,7 @@
 package com.pantrixui.site.feature.ai
 
-import com.pantrixui.site.core.model.LibraryFacts
-import com.pantrixui.site.core.model.SiteAddress
+import com.pantrixui.site.core.model.AssistantFiles
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -10,35 +10,42 @@ import com.pantrixui.site.core.model.Words
  * release's, said roughly: they are said again when the site takes a new release.
  */
 internal object FilesSay {
-    val Title = Words("The files of Pantrix UI ${LibraryFacts.RELEASE}", "Pantrix UI ${LibraryFacts.RELEASE} dosyaları")
+    /** The heading over [library]'s files. */
+    fun title(library: Library): Words {
+        val name = if (library == Library.Android) "Pantrix UI Android" else "Pantrix UI"
+        return Words("The files of $name ${library.release}", "$name ${library.release} dosyaları")
+    }
+
     val Download = Words("Download", "İndir")
     val Open = Words("Open", "Aç")
 
-    /** The files, the release's first and then the site's documents, and the release itself last. */
-    val Files: List<FileRow>
-        get() = listOf(
+    /** [library]'s files, the release's first and then the site's documents, and the release itself last. */
+    @Suppress("LongMethod") // A list of the page's words: an entry a file, each in two languages.
+    fun files(library: Library): List<FileRow> {
+        val files = AssistantFiles(library)
+        return listOf(
             FileRow(
                 title = Words("The MCP server's jar", "MCP sunucusunun jar'ı"),
-                name = LibraryFacts.MCP_JAR,
+                name = files.jar,
                 size = Words("about 19 MB", "yaklaşık 19 MB"),
                 how = Words(
                     "A client that starts a command runs it, on JDK 17 or newer: ",
                     "Komut başlatan bir istemci onu çalıştırır, JDK 17 ya da üstünde: "
                 ),
-                code = "java -jar ${LibraryFacts.MCP_JAR}",
-                url = LibraryFacts.releaseFile(LibraryFacts.MCP_JAR),
+                code = "java -jar ${files.jar}",
+                url = files.releaseFile(files.jar),
                 download = true
             ),
             FileRow(
                 title = Words("The skill", "Beceri"),
-                name = LibraryFacts.SKILL_ZIP,
+                name = files.skillZip,
                 size = Words("about 56 KB", "yaklaşık 56 KB"),
                 how = Words(
                     "Unzipped into the project, where the team gets it through git: ",
                     "Projeye açılır, ekip onu git'ten alır: "
                 ),
-                code = "unzip ${LibraryFacts.SKILL_ZIP} -d .claude/skills",
-                url = LibraryFacts.releaseFile(LibraryFacts.SKILL_ZIP),
+                code = "unzip ${files.skillZip} -d .claude/skills",
+                url = files.releaseFile(files.skillZip),
                 download = true
             ),
             FileRow(
@@ -49,7 +56,7 @@ internal object FilesSay {
                     "Its rules, and the references beside it that it leads to.",
                     "Kuralları ve yanında durup götürdüğü referanslar."
                 ),
-                url = SiteAddress.skill
+                url = files.skill
             ),
             FileRow(
                 title = Words("The index", "Dizin"),
@@ -59,7 +66,7 @@ internal object FilesSay {
                     "What an assistant reads first; its links lead to this site's pages.",
                     "Bir asistanın önce okuduğu; bağlantıları bu sitenin sayfalarına gider."
                 ),
-                url = SiteAddress.llms
+                url = files.llms
             ),
             FileRow(
                 title = Words("Every document", "Bütün belgeler"),
@@ -69,36 +76,41 @@ internal object FilesSay {
                     "Every page, guide and API reference in one file, for a wide context.",
                     "Her sayfa, rehber ve API başvurusu tek dosyada, geniş bir bağlam için."
                 ),
-                url = SiteAddress.llmsFull
+                url = files.llmsFull
             ),
             FileRow(
                 title = Words("The library as data", "Veri olarak kütüphane"),
-                name = "pantrix-ui.json",
-                size = Words("about 6.2 MB", "yaklaşık 6,2 MB"),
+                name = files.jsonName,
+                size = if (library == Library.Android) {
+                    Words("about 6.1 MB", "yaklaşık 6,1 MB")
+                } else {
+                    Words("about 6.2 MB", "yaklaşık 6,2 MB")
+                },
                 how = Words(
                     "Its pages, its components and every public declaration, for tools and code generators.",
                     "Sayfaları, bileşenleri ve her genel bildirimi; araçlar ve kod üreticileri için."
                 ),
-                url = SiteAddress.json
+                url = files.json
             ),
             FileRow(
                 title = Words("Its JSON Schema", "JSON Şeması"),
-                name = "pantrix-ui.schema.json",
+                name = files.schemaName,
                 size = Words("about 19 KB", "yaklaşık 19 KB"),
-                how = Words("What pantrix-ui.json holds.", "pantrix-ui.json'ın ne tuttuğu."),
-                url = SiteAddress.schema
+                how = Words("What ${files.jsonName} holds.", "${files.jsonName}'ın ne tuttuğu."),
+                url = files.schema
             ),
             FileRow(
                 title = Words("The release", "Sürüm"),
-                name = "v${LibraryFacts.RELEASE}",
-                size = Words("5 files", "5 dosya"),
+                name = "v${library.release}",
+                size = if (library == Library.Android) Words("3 files", "3 dosya") else Words("5 files", "5 dosya"),
                 how = Words(
                     "Every file of the release, with its notes, on GitHub.",
                     "Sürümün her dosyası, notlarıyla, GitHub'da."
                 ),
-                url = LibraryFacts.RELEASE_PAGE
+                url = files.releasePage
             )
         )
+    }
 }
 
 /**

@@ -88,6 +88,9 @@ check "/android is the start page of the library for Jetpack Compose" \
 fetch GET /tr/android/components/button
 check "/tr/android/components/button is its component's page, in Turkish and with its own import" \
     eval 'is "$(status)" 200 && has "import com.pantrixui.android.components.elements.button.PantrixButton"'
+fetch GET /android/docs/installation
+check "/android/docs/installation is its own Installation, with its own repository" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/android/docs/installation\"" && has "github.io/pantrix-ui-android/maven"'
 fetch GET /android/docs/guides/sharing
 check "/android/docs/guides/sharing is its own guide, written on Android's chooser" \
     eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/android/docs/guides/sharing\"" && has "Intent.createChooser"'
@@ -121,6 +124,12 @@ check "its JSON Schema is JSON" eval 'is "$(status)" 200 && contains "$(header C
 fetch GET /llms/skills/pantrix-ui/SKILL.md
 check "the skill is Markdown a browser shows, in UTF-8, and not a file to save" \
     eval 'is "$(status)" 200 && is "$(header Content-Type)" "text/markdown; charset=utf-8" && has "name: pantrix-ui"'
+fetch GET /android/llms.txt
+check "/android/llms.txt is the other library's index, and leads to its own pages" \
+    eval 'is "$(status)" 200 && has "# Pantrix UI Android" && has "]($BASE/android/components/button)"'
+fetch HEAD /android/llms/pantrix-ui-android.json
+check "the other library as data is JSON" \
+    eval 'is "$(status)" 200 && contains "$(header Content-Type)" application/json'
 fetch GET /sitemap.xml
 check "/sitemap.xml lists the pages at this address" eval 'is "$(status)" 200 && has "<urlset" && has "<loc>$BASE/"'
 fetch GET /robots.txt

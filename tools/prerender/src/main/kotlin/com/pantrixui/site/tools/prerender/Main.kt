@@ -2,6 +2,7 @@ package com.pantrixui.site.tools.prerender
 
 import com.pantrixui.site.core.model.ContentFiles
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.ShareImage
 import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.serialization.builtins.ListSerializer
@@ -14,7 +15,8 @@ import java.io.File
  * output) in both languages, from the app's `index.html` at `--template`, with `--site` as the site's address. The
  * landing pages take their words from `--landing`, as `:tools:render` read them from the app, where it is given; the
  * list of the pages' share images goes to `--share`, for `:tools:render` to draw. The library's documents for coding
- * assistants in `--docs`, the `com.pantrixui:mcp` jar, are written at the site's root ([LlmsFiles]).
+ * assistants in `--docs`, the `com.pantrixui:mcp` jar, are written at the site's root, and Pantrix UI Android's in
+ * `--android-docs`, the `com.pantrixui.android:mcp` jar, under `/android` ([LlmsFiles]).
  */
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it.first() to it.last() }
@@ -29,6 +31,7 @@ fun main(args: Array<String>) {
     }
     val written = StaticSite(pages, document, site).write(out)
     options["--docs"]?.let { LlmsFiles(File(it), site).write(out) }
+    options["--android-docs"]?.let { LlmsFiles(File(it), site, Library.Android).write(out) }
     options["--share"]?.let { File(it) }?.apply { parentFile.mkdirs() }?.writeText(
         ContentFiles.json.encodeToString(
             ListSerializer(ShareImage.serializer()),

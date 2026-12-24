@@ -2,6 +2,9 @@ package com.pantrixui.site.tools.prerender
 
 import com.pantrixui.site.core.model.ContentFiles
 import com.pantrixui.site.core.model.DemoPages
+import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.Route
+import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -9,22 +12,31 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * The library's documents for coding assistants at the site's root: `llms.txt` and `llms-full.txt`, as the
- * `com.pantrixui:mcp` jar holds them, with `llms.txt`'s links led to the site's pages, so an assistant reads what a
- * reader sees. A document `llms.txt` leads to that the site has no page for (a module's API, the skill and what it
- * refers to, the library as JSON) is served under `/llms/`, as the jar holds it.
+ * [library]'s documents for coding assistants, Compose Multiplatform's at the site's root and Pantrix UI Android's
+ * under `/android`: `llms.txt` and `llms-full.txt`, as the library's `mcp` jar holds them, with the links of `llms.txt`
+ * led to the site's pages, so an assistant reads what a reader sees. A document it leads to that the site has no page
+ * for (a module's API, the skill and what it refers to, the library as JSON) is served under `llms/` beside it, as the
+ * jar holds it.
  *
- * @param jar the `com.pantrixui:mcp` jar.
+ * @param jar the library's `mcp` jar.
  * @param site the site's address, with no slash at its end.
+ * @param library the library whose documents they are.
  */
 internal class LlmsFiles(
     private val jar: File,
-    private val site: String
+    private val site: String,
+    private val library: Library = Library.Multiplatform
 ) {
+    /** Where the documents stand in the jar, and where they go on the site. */
+    private val root = "${library.assistants}/"
+    private val folder = if (library == Library.Multiplatform) "" else "${library.key}/"
+
     /** Writes the files under [out], the web app's folder. */
-    fun write(out: File) = ZipFile(jar).use { zip ->
-        fun text(name: String) = zip.getInputStream(zip.getEntry(ROOT + name)).readBytes().decodeToString()
-        val index = relinked(text(INDEX), componentPages(text(LIBRARY)))
+    fun write(site: File) = ZipFile(jar).use { zip ->
+        val out = File(site, folder).apply { mkdirs() }
+
+        fun text(name: String) = zip.getInputStream(zip.getEntry(root + name)).readBytes().decodeToString()
+        val index = relinked(text(INDEX), componentPages(text("${library.assistants}.json")))
         File(out, INDEX).writeText(index)
         File(out, FULL).writeText(text(FULL))
         // What the index leads to under /llms/, a file, or the skill's folder with the references its file leads to.
@@ -32,9 +44,9 @@ internal class LlmsFiles(
             .map { if (it.startsWith(SKILLS)) it.substringBeforeLast('/') + "/" else it }
             .toSet()
         zip.entries().asSequence()
-            .filter { entry -> !entry.isDirectory && served.any { entry.name.removePrefix(ROOT).startsWith(it) } }
+            .filter { entry -> !entry.isDirectory && served.any { entry.name.removePrefix(root).startsWith(it) } }
             .forEach { entry ->
-                File(out, LLMS + entry.name.removePrefix(ROOT)).apply { parentFile.mkdirs() }
+                File(out, LLMS + entry.name.removePrefix(root)).apply { parentFile.mkdirs() }
                     .writeBytes(zip.getInputStream(entry).readBytes())
             }
     }
@@ -65,17 +77,19 @@ internal class LlmsFiles(
         if ("://" in target) return target
         val key = target.substringAfterLast('/').removeSuffix(MARKDOWN)
         val path = when {
-            target == FULL -> "/$FULL"
+            target == FULL -> "/$folder$FULL"
 
-            target == CHANGELOG -> "/changelog"
+            target == CHANGELOG -> SiteRoutes.pathOf(Route.Changelog, library)
 
-            target.startsWith(GUIDES) -> "/docs/guides/$key"
+            target.startsWith(GUIDES) -> SiteRoutes.pathOf(Route.Guide(key), library)
 
-            target.startsWith(PAGES) -> pages[key]?.let { "/components/$it" }
-                ?: DemoPages.placeOf(key)?.let { (place, section) -> place + section?.let { "#$it" }.orEmpty() }
-                ?: "/$LLMS$target"
+            target.startsWith(PAGES) -> pages[key]?.let { SiteRoutes.pathOf(Route.Component(it), library) }
+                ?: DemoPages.placeOf(key)?.let { (place, section) ->
+                    SiteRoutes.pathOf(SiteRoutes.routeOf(place), library) + section?.let { "#$it" }.orEmpty()
+                }
+                ?: "/$folder$LLMS$target"
 
-            else -> "/$LLMS$target"
+            else -> "/$folder$LLMS$target"
         }
         return site + path
     }
@@ -90,11 +104,9 @@ internal class LlmsFiles(
             }
 
     private companion object {
-        const val ROOT = "pantrix-ui/"
         const val LLMS = "llms/"
         const val INDEX = "llms.txt"
         const val FULL = "llms-full.txt"
-        const val LIBRARY = "pantrix-ui.json"
         const val CHANGELOG = "CHANGELOG.md"
         const val GUIDES = "guides/"
         const val PAGES = "pages/"

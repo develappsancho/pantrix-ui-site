@@ -39,6 +39,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
@@ -78,7 +79,7 @@ internal fun WaysIn(
         }
         when (layout) {
             SiteLayout.Desktop -> {
-                WayCards(columns = AiSay.Ways.size, onAction = onAction)
+                WayCards(columns = AiSay.ways(LocalLibrary.current).size, onAction = onAction)
                 WhatToGive()
             }
 
@@ -104,7 +105,7 @@ private fun WayCards(
     val desktop = layout == SiteLayout.Desktop
     val colors = PantrixTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(if (desktop) 14.dp else 12.dp)) {
-        AiSay.Ways.chunked(columns).forEach { row ->
+        AiSay.ways(LocalLibrary.current).chunked(columns).forEach { row ->
             Row(
                 Modifier.height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(if (desktop) 14.dp else 12.dp)
@@ -167,7 +168,7 @@ private fun WayList() {
     val language = LocalLanguage.current
     val colors = PantrixTheme.colors
     Column(Modifier.fillMaxWidth().landingCard(colors.surface, colors.border, corner = 16.dp)) {
-        AiSay.Ways.forEachIndexed { index, way ->
+        AiSay.ways(LocalLibrary.current).forEachIndexed { index, way ->
             if (index > 0) Hairline()
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -203,7 +204,7 @@ private fun WhatToGive() {
                 .background(SiteTheme.colors.surfaceAlt)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         )
-        AiSay.Give.forEachIndexed { index, give ->
+        AiSay.give(LocalLibrary.current).forEachIndexed { index, give ->
             // The caption stands over a line of the table's own; the rows have hairlines between them.
             if (index == 0) Hairline(color = colors.border) else Hairline()
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp)) {
@@ -241,7 +242,7 @@ internal fun Setup(
         LandingBand(landingBandPadding(), modifier, gap = if (phone) 12.dp else 16.dp) {
             LandingHeading(SetupSay.SetupTitle.of(layout).of(language))
             PantrixText(
-                text = SetupSay.SetupLead.of(layout).of(language),
+                text = SetupSay.lead(LocalLibrary.current).of(layout).of(language),
                 style = SiteTheme.type.body.sized(if (phone) 14.5.sp else 16.sp),
                 color = PantrixTheme.colors.textSecondary
             )
@@ -273,9 +274,9 @@ private fun SetupSteps(
     val colors = PantrixTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         LandingHeading(SetupSay.SetupTitle.desktop.of(language))
-        LandingLead(SetupSay.SetupLead.desktop.of(language))
+        LandingLead(SetupSay.lead(LocalLibrary.current).desktop.of(language))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SetupSay.Steps.forEachIndexed { index, step ->
+            SetupSay.steps(LocalLibrary.current).forEachIndexed { index, step ->
                 val code = step.code
                 val link = step.link
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -330,7 +331,7 @@ private fun Clients(
     val code = SiteTheme.colors.code
     val desktop = layout == SiteLayout.Desktop
     val phone = layout == SiteLayout.Phone
-    val clients = if (phone) SetupSay.Clients.filter { it.onPhone } else SetupSay.Clients
+    val clients = clientsOf(LocalLibrary.current).filter { it.onPhone || !phone }
     // A setup picked in a wider window that a phone leaves out shows the first.
     val picked = state.client.takeIf { it in clients.indices } ?: 0
     val client = clients[picked]
@@ -439,7 +440,7 @@ private fun Files(onAction: (AiAction) -> Unit) {
     val colors = PantrixTheme.colors
     Column(Modifier.fillMaxWidth().landingCard(colors.surface, colors.border)) {
         PantrixText(
-            text = FilesSay.Title.of(language),
+            text = FilesSay.title(LocalLibrary.current).of(language),
             style = strong(14.sp),
             color = colors.textPrimary,
             modifier = Modifier
@@ -447,7 +448,7 @@ private fun Files(onAction: (AiAction) -> Unit) {
                 .background(SiteTheme.colors.surfaceAlt)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         )
-        FilesSay.Files.forEachIndexed { index, file ->
+        FilesSay.files(LocalLibrary.current).forEachIndexed { index, file ->
             // The caption stands over a line of the table's own; the rows have hairlines between them.
             if (index == 0) Hairline(color = colors.border) else Hairline()
             FileLine(file, tag = "file_$index") { onAction(AiAction.Open(file.url)) }

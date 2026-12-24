@@ -54,11 +54,13 @@ class ResourceContentRepositoryTest {
         assertEquals("/android/docs/guides/sharing", android?.path)
         assertNotEquals(repository.page(Language.English, route)?.description, android?.description)
         // A page of no library is the same one for both.
-        val installation = Route.Doc("installation")
+        val settings = Route.Doc("detekt-settings")
         assertSame(
-            repository.page(Language.English, installation),
-            repository.page(Language.English, installation, Library.Android)
+            repository.page(Language.English, settings),
+            repository.page(Language.English, settings, Library.Android)
         )
+        val installation = repository.page(Language.Turkish, Route.Doc("installation"), Library.Android)
+        assertTrue("com.pantrixui.android:components" in installation?.markdown.orEmpty())
         assertEquals("1.0.0", repository.changelog(Language.Turkish, Library.Android).releases.last().version)
         assertFalse("web-fonts" in repository.guideMinutes(Library.Android))
         val found = repository.searchIndex(Language.English, Library.Android).entries

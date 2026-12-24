@@ -107,7 +107,8 @@ internal class Html(
     fun addressOf(href: String): String {
         if (!href.startsWith("/")) return href
         val anchor = href.substringAfter('#', "").let { if (it.isEmpty()) "" else "#$it" }
-        return SiteRoutes.addressOf(SiteRoutes.routeOf(href.substringBefore('#')), language, library) + anchor
+        val named = SiteRoutes.libraryNamedBy(href) ?: library
+        return SiteRoutes.addressOf(SiteRoutes.locationOf(href).route, language, named) + anchor
     }
 
     private fun code(block: Block.Code): String {

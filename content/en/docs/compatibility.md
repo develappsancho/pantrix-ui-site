@@ -11,7 +11,7 @@ From 1.0.0 on the versions follow [Semantic Versioning](https://semver.org/spec/
 :::rows
 - **The source**: An app that compiles with one version of 1.x compiles with every later one. A name, a parameter, a type or a default a call relies on goes only in 2.0.0.
 - **A warning first**: What is to go is deprecated before it goes, with what takes its place.
-- **Automation tags**: They keep their form, since an app's tests find the components by them.
+- **Tags**: The automation tags keep their form, since an app's tests find the components by them.
 :::
 
 ## What it does not {#limits}

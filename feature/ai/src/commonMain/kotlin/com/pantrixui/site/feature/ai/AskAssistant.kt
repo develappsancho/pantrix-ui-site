@@ -233,7 +233,7 @@ internal fun KeyPanel(onAction: (AskAction) -> Unit) {
  */
 internal fun cursorLink(library: Library = Library.Multiplatform): String {
     val config = """{"url":"${SiteAddress.mcpOf(library)}"}"""
-    return "cursor://anysphere.cursor-deeplink/mcp/install?name=${serverOf(library)}&config=" +
+    return "cursor://anysphere.cursor-deeplink/mcp/install?name=${library.assistants}&config=" +
         Base64.encode(config.encodeToByteArray())
 }
 
@@ -242,7 +242,7 @@ internal fun cursorLink(library: Library = Library.Multiplatform): String {
  * configuration).
  */
 internal fun vsCodeCommand(library: Library = Library.Multiplatform): String =
-    """code --add-mcp '{"name":"${serverOf(library)}","type":"http","url":"${SiteAddress.mcpOf(library)}"}'"""
+    """code --add-mcp '{"name":"${library.assistants}","type":"http","url":"${SiteAddress.mcpOf(library)}"}'"""
 
 /**
  * Claude Code's commands that add the server of [library] for the whole project, whose files the team gets through
@@ -256,14 +256,8 @@ internal fun claudeCodeCommands(library: Library): List<String> = when (library)
     )
 
     Library.Android -> listOf(
-        "claude mcp add -t http --scope project ${serverOf(library)} ${SiteAddress.mcpOf(library)}"
+        "claude mcp add -t http --scope project ${library.assistants} ${SiteAddress.mcpOf(library)}"
     )
-}
-
-/** What an assistant is told the server of [library] is called: the name of the library's own skill. */
-private fun serverOf(library: Library): String = when (library) {
-    Library.Multiplatform -> "pantrix-ui"
-    Library.Android -> "pantrix-ui-android"
 }
 
 /** How wide a desktop's card of the key runs at most. */

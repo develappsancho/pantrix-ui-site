@@ -7,12 +7,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.module
 
-/**
- * What the pages for coding assistants are made of: their models, each given its language, and the one that asks a
- * library's server the library too.
- */
+/** What the pages for coding assistants are made of: their models, each given its language and its library. */
 val aiModule: Module = module {
-    viewModel { (language: Language) -> AiViewModel(language, get()) }
+    viewModel { (language: Language, library: Library) -> AiViewModel(language, get(), library) }
     viewModel { (language: Language, library: Library) ->
         AskViewModel(language, get { parametersOf(library) })
     }

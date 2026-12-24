@@ -161,12 +161,18 @@ private fun SiteShell(
     val uriHandler = LocalUriHandler.current
     val route = navigator.current
     // A link of the site's own opens its page, at the part its `#` names; a `#` alone moves the page on show. The page
-    // opens in the reader's language and library: a link says which page, and the header what it is read in.
+    // opens in the reader's language and library: a link says which page, and the header what it is read in. A link
+    // from a page of the one library to the other's says so itself, and chooses it.
     val open: (String) -> Unit = { href ->
         val section = href.substringAfter('#', "").ifEmpty { null }
         when {
             href.startsWith("#") -> section?.let(navigator::showSection)
-            href.startsWith("/") -> navigator.navigate(SiteRoutes.locationOf(href.substringBefore('#')).route, section)
+
+            href.startsWith("/") -> {
+                SiteRoutes.libraryNamedBy(href)?.let { onAction(SiteAction.ChooseLibrary(it)) }
+                navigator.navigate(SiteRoutes.locationOf(href).route, section)
+            }
+
             else -> uriHandler.openUri(href)
         }
     }
@@ -201,10 +207,16 @@ private fun SiteShell(
                 val index by produceState<ComponentIndex?>(null, state.language, state.library) {
                     value = runCatching { content.componentIndex(state.language, state.library) }.getOrNull()
                 }
-                SiteSidebar(sections = componentsSections(strings, state.language, index, route), onSelect = open)
+                SiteSidebar(
+                    sections = componentsSections(strings, state.language, index, route, state.library),
+                    onSelect = open
+                )
             }
             if (layout == SiteLayout.Desktop && route == Route.Foundations) {
-                SiteSidebar(sections = foundationsSections(strings, state.language, navigator.section), onSelect = open)
+                SiteSidebar(
+                    sections = foundationsSections(strings, state.language, navigator.section, state.library),
+                    onSelect = open
+                )
             }
             if (layout == SiteLayout.Desktop && route.hasDocsSidebar) {
                 SiteSidebar(

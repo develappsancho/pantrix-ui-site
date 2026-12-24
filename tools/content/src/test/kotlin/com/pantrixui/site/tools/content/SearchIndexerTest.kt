@@ -144,7 +144,9 @@ class SearchIndexerTest {
                 installation,
                 guide("/docs/guides/sharing", "Sharing everywhere"),
                 guide("/docs/guides/web-fonts", "A browser's fonts"),
-                guide("/android/docs/guides/sharing", "Sharing on Android")
+                guide("/android/docs/guides/sharing", "Sharing on Android"),
+                guide("/android/docs/installation", "Installation on Android"),
+                guide("/docs/detekt-settings", "detekt's settings")
             ),
             indexes = mapOf(Language.English to ComponentIndex(Language.English, emptyList())),
             components = mapOf(Language.English to emptyList()),
@@ -152,6 +154,9 @@ class SearchIndexerTest {
         ).index(Language.English)
         val guides = index.entries.filter { it.kind == SearchKind.Guide }
         assertEquals(listOf("Sharing on Android" to "/docs/guides/sharing"), guides.map { it.title to it.path })
-        assertTrue(index.entries.any { it.path == "/docs/installation" })
+        val documents = index.entries.filter { it.kind == SearchKind.Section && it.path.startsWith("/docs/") }
+        assertTrue(documents.any { it.title == "Installation on Android" && it.path == "/docs/installation" })
+        assertTrue(documents.any { it.path == "/docs/detekt-settings" }, "a page of no library is everyone's")
+        assertTrue(documents.none { it.title == "Installation" }, "the other library's page is not found")
     }
 }

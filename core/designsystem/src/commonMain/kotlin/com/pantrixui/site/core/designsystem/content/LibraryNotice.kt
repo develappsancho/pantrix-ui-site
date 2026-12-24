@@ -23,11 +23,8 @@ import com.pantrixui.site.core.model.Words
 
 /** What a page written for Compose Multiplatform tells a reader who has chosen Jetpack Compose. */
 enum class LibraryNote {
-    /** Its code holds but for its packages and its resources: the documentation, the foundations. */
-    Code,
-
-    /** The other library's assistants have a server and a skill of their own, on another page. */
-    Assistants,
+    /** It is a copy of files of Compose Multiplatform's repository; the other library's has its own. */
+    Files,
 
     /** What it solves is not met in the other library's apps: a guide about a browser, or a desktop's window. */
     Elsewhere
@@ -71,26 +68,12 @@ fun LibraryNotice(
     }
 }
 
-/** [LibraryNotice] at the top of a page of bands, no wider than what they hold. */
-@Composable
-fun LibraryNoticeBand(
-    note: LibraryNote,
-    onLink: (String) -> Unit
-) {
-    if (LocalLibrary.current == Library.Multiplatform) return
-    LandingBand(PaddingValues(start = landingGutter, end = landingGutter, top = 20.dp)) {
-        LibraryNotice(note, onLink, room = PaddingValues())
-    }
-}
-
 private val TITLE = Words("This page is Compose Multiplatform’s.", "Bu sayfa Compose Multiplatform'undur.")
 
 private fun text(
     english: String,
     turkish: String
 ): (Language) -> Span = { Span.Text(Words(english, turkish).of(it)) }
-
-private fun code(text: String): (Language) -> Span = { Span.Code(text) }
 
 private fun link(
     english: String,
@@ -101,24 +84,9 @@ private fun link(
 
 /** What each line says after its first sentence, a part at a time. */
 private val Say: Map<LibraryNote, List<(Language) -> Span>> = mapOf(
-    LibraryNote.Code to listOf(
-        text(
-            "In an Android app on Jetpack Compose the package is ",
-            "Jetpack Compose'la yazılan bir Android uygulamasında paket "
-        ),
-        code(Library.Android.packageName),
-        text(", and ", "'dir ve "),
-        code("R"),
-        text(" stands for ", ", "),
-        code("Res"),
-        text(".", "'in yerini tutar.")
-    ),
-    LibraryNote.Assistants to listOf(
-        text(
-            "The library for Jetpack Compose has a server and a skill of its own: ",
-            "Jetpack Compose kütüphanesinin kendi sunucusu ve kendi becerisi var: "
-        ),
-        link("set them up", "onları kurun", "/docs/ai-assistants"),
+    LibraryNote.Files to listOf(
+        text("Pantrix UI Android has files of its own: ", "Pantrix UI Android'in kendi dosyaları var: "),
+        link("its config/detekt", "config/detekt klasörü", "${Library.Android.repository}/tree/main/config/detekt"),
         text(".", ".")
     ),
     LibraryNote.Elsewhere to listOf(

@@ -152,13 +152,13 @@ class SiteAppTest {
 
     @Test
     fun a_page_with_no_text_for_the_library_says_so_and_keeps_its_address() =
-        siteAt(Route.Doc("theming"), SiteSize.Tablet) {
+        siteAt(Route.Doc("detekt-settings"), SiteSize.Tablet) {
             val line = hasText("This page is Compose Multiplatform", substring = true)
             until("the page") { has(hasPantrixTag("Button", "copyPage")) }
             assertFalse(has(line))
             chooseLibrary(Library.Android)
             until("the line") { has(line) }
-            assertEquals("/docs/theming", address())
+            assertEquals("/docs/detekt-settings", address())
         }
 
     @Test

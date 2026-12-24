@@ -44,6 +44,7 @@ import com.pantrixui.site.core.model.Language
  * @property installation the page about adding the library.
  * @property theming the page about the theme.
  * @property platforms the page about each platform.
+ * @property onAndroid the same page of the library for Android alone.
  * @property forms the page about forms.
  * @property testing the page about tests.
  * @property fittingTheWindow the guide to fitting the window, in the sidebar.
@@ -140,6 +141,7 @@ class SiteStrings(
     val installation: String,
     val theming: String,
     val platforms: String,
+    val onAndroid: String,
     val forms: String,
     val testing: String,
     val fittingTheWindow: String,
@@ -279,6 +281,7 @@ class SiteStrings(
             installation = "Installation",
             theming = "Theming",
             platforms = "Platforms",
+            onAndroid = "On Android",
             forms = "Forms",
             testing = "Testing",
             fittingTheWindow = "Fitting the window",
@@ -389,6 +392,7 @@ class SiteStrings(
             installation = "Kurulum",
             theming = "Tema",
             platforms = "Platformlar",
+            onAndroid = "Android'de",
             forms = "Formlar",
             testing = "Test",
             fittingTheWindow = "Pencereye uyum",

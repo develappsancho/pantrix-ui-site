@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -68,6 +67,7 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.model.Token
 import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.model.inLibrary
 import kotlinx.coroutines.delay
 
 /**
@@ -177,26 +177,14 @@ internal fun AiSketch() {
                         .background(PantrixTheme.colors.primary.container, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                CodeView(plainCode(if (fix) ofLibrary(WITH_SERVER) else GUESSED), compact = true)
+                CodeView(plainCode(if (fix) WITH_SERVER.inLibrary(LocalLibrary.current) else GUESSED), compact = true)
             }
         }
         SketchControls {
-            val server = if (LocalLibrary.current == Library.Android) "pantrix-ui-android MCP" else "pantrix-ui MCP"
+            val server = "${LocalLibrary.current.assistants} MCP"
             SketchSwitch(code = server, checked = fix, onToggle = { fix = !fix }, tag = "sketch_mcp")
             SketchNote((if (fix) ToolSay.Asked else ToolSay.Guessed).of(language))
         }
-    }
-}
-
-/** [code], an app's with Compose Multiplatform, as the chosen library's has it: its packages and its resources. */
-@Composable
-@ReadOnlyComposable
-private fun ofLibrary(code: String): String = when (val library = LocalLibrary.current) {
-    Library.Multiplatform -> code
-
-    Library.Android -> {
-        code.replace("Res.string.", "R.string.")
-            .replace("${Library.Multiplatform.packageName}.components", "${library.packageName}.components")
     }
 }
 
@@ -374,7 +362,10 @@ internal fun DetektSketch() {
     var fixed by rememberSaveable { mutableStateOf(false) }
     SketchFigure(caption = ToolSay.detekt(LocalLibrary.current).of(language)) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            CodeView(plainCode(if (fixed) ofLibrary(DETEKT_AFTER) else DETEKT_BEFORE), compact = true)
+            CodeView(
+                plainCode(if (fixed) DETEKT_AFTER.inLibrary(LocalLibrary.current) else DETEKT_BEFORE),
+                compact = true
+            )
             if (!fixed) {
                 Finding("NoMaterialImport", ToolSay.Material.of(language))
                 Finding("FixedSideLayout", ToolSay.Side.of(language))

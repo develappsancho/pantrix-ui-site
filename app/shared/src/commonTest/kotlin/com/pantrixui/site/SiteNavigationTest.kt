@@ -82,6 +82,11 @@ class SiteNavigationTest {
         assertTrue(items.any { it.key == "guide_testing" })
         assertFalse(items.any { it.key == "guide_web-fonts" }, "a browser's fonts are not an Android app's")
         assertEquals("${LibraryFacts.ANDROID_REPOSITORY}/issues", items.single { it.key == "issues" }.href)
+        assertEquals("On Android", items.single { it.key == "platforms" }.label, "a library for one platform")
+
+        fun presets(library: Library) =
+            foundationsSections(SiteStrings.English, Language.English, section = null, library).last().items
+        assertEquals(1, presets(Library.Multiplatform).size - presets(Library.Android).size, "no other platform's")
     }
 
     @Test

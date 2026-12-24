@@ -76,9 +76,10 @@ internal fun componentsSections(
     strings: SiteStrings,
     language: Language,
     index: ComponentIndex?,
-    current: Route.Component
+    current: Route.Component,
+    library: Library = Library.Multiplatform
 ): List<NavSection> {
-    val started = docsSections(strings, language, current).first()
+    val started = docsSections(strings, language, current, library).first()
     val groups = index?.groups.orEmpty()
     val open = groups.firstOrNull { group -> group.components.any { it.key == current.key } }?.key
     return listOf(
@@ -119,7 +120,8 @@ internal fun componentsSections(
 internal fun foundationsSections(
     strings: SiteStrings,
     language: Language,
-    section: String?
+    section: String?,
+    library: Library = Library.Multiplatform
 ): List<NavSection> {
     val shown = section?.takeIf { anchor -> FoundationSection.entries.any { it.anchor == anchor } }
         ?: FoundationSection.entries.first().anchor
@@ -138,7 +140,7 @@ internal fun foundationsSections(
         ),
         NavSection(
             strings.theming,
-            ThemingLink.entries.map { link ->
+            ThemingLink.entries.filter { it.isFor(library) }.map { link ->
                 val address = SiteRoutes.addressOf(link.route, language)
                 NavItem(
                     key = "theming_${link.key}",
@@ -185,7 +187,11 @@ internal fun docsSections(
                 item("introduction", strings.introduction, Route.Doc("introduction")),
                 item("installation", strings.installation, Route.Doc("installation")),
                 item("theming", strings.theming, Route.Doc("theming")),
-                item("platforms", strings.platforms, Route.Doc("platforms")),
+                item(
+                    "platforms",
+                    if (library == Library.Android) strings.onAndroid else strings.platforms,
+                    Route.Doc("platforms")
+                ),
                 item("forms", strings.forms, Route.Doc("forms")),
                 item("testing", strings.testing, Route.Doc("testing")),
                 // The documentation's page on setting an assistant up; the header's "For AI" is the page about it.

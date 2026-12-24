@@ -8,11 +8,14 @@ section: Başlarken
 
 :::table Belgeler
 - `{{site}}/mcp`: Bu sitenin HTTP üzerinden sunduğu MCP sunucusu: bir asistana yalnızca adresi verilir
-- `{{site}}/mcp/android`: Pantrix UI Android'in MCP sunucusu, Jetpack Compose'la yazılan bir uygulama için: onun paketleri, onun örnekleri
 - `mcp-1.0.0-all.jar`: Aynı sunucu, kendi başına çalışan tek bir jar olarak; her sürüme ekli, kendi makinen için
 - `pantrix-ui` becerisi: Pantrix ile yazılan kodun uyduğu kurallar, Material'ın adları ve Pantrix'inkiler, parçaların birbirine nasıl oturduğu
 - `llms.txt`, `llms-full.txt`: Belgelerin dizini ve hepsi tek bir dosyada, bu sitenin kökünde
 - `pantrix-ui.json`: Veri olarak kütüphane: her bileşen, parametreleri, örnekleri ve etiketleri
+:::
+
+:::callout
+**Yalnızca Android için, Jetpack Compose'la yazılan bir uygulama asistanına kendi kütüphanesinin sunucusunu verir;** böylece ona bu kütüphanenin paketleri söylenmez. [Onun sayfası](/android/docs/ai-assistants).
 :::
 
 ## Kurmak {#setup}
@@ -27,14 +30,6 @@ Sunucu `{{site}}/mcp` adresinde cevap verir; asistana adresinden başkası gerek
 
 ```bash
 claude mcp add -t http pantrix-ui {{site}}/mcp
-```
-
-### Jetpack Compose
-
-Jetpack Compose'la yazılan bir Android uygulaması asistanına kendi kütüphanesinin sunucusunu verir; böylece ona ötekinin paketleri söylenmez:
-
-```bash
-claude mcp add -t http pantrix-ui-android {{site}}/mcp/android
 ```
 
 ### .mcp.json
@@ -62,13 +57,6 @@ claude plugin install pantrix-ui@pantrix-ui --scope project
 
 `--scope project` ile pazar ve eklenti projenin `.claude/settings.json`'una yazılır, ekip onları git'le alır. Eklenti bir oturum başlarken yüklenir: yeni bir oturumda `/mcp` `pantrix-ui`'yi bağlı, `/skills` de becerisini gösterir.
 
-Jetpack Compose için beceri `pantrix-ui-android`'dir. Eklentisi yoktur; [Android kütüphanesinin sürümündeki](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0) zip'i projeye açılır:
-
-```bash
-curl -fLO https://github.com/develappsancho/pantrix-ui-android/releases/download/v1.0.0/pantrix-ui-android-skill-1.0.0.zip
-unzip pantrix-ui-android-skill-1.0.0.zip -d .claude/skills
-```
-
 ## Ya da sunucuyu kendi makinende çalıştır {#jar toc="Jar" optional}
 
 Jar [her sürüme](https://github.com/develappsancho/pantrix-ui-cmp-package/releases) eklidir; kütüphanenin deposunda `./gradlew publishToMavenLocal`'dan sonra yerel Maven deposunda da durur: `~/.m2/repository/com/pantrixui/mcp/<sürüm>/`. JDK 17 ya da üstünde çalışır. Beceriyi bir projeye de yazar; ekip onu git'ten alır, becerileri okuyan her asistan da kullanır:
@@ -88,7 +76,6 @@ java -jar ~/.pantrix/mcp-1.0.0-all.jar skill .claude/skills
 | MCP sunucusu | `{{site}}/mcp`, [sürüme](https://github.com/develappsancho/pantrix-ui-cmp-package/releases/tag/v1.0.0) ekli `mcp-1.0.0-all.jar` ya da yerel yayından sonra yerel Maven deposu |
 | Beceri | Claude Code'un `pantrix-ui@pantrix-ui` eklentisi, sürüme ekli `pantrix-ui-skill-1.0.0.zip` ya da jar'ın `skill` komutu |
 | `llms.txt` | [{{site}}/llms.txt]({{site}}/llms.txt): bağlantıları bu sitenin sayfalarına gider, sayfası olmayanlar `/llms/` altındadır |
-| Pantrix UI Android'inki | `{{site}}/mcp/android`; jar'ı ve becerisi [kendi sürümünde](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0) |
 | Bütün belgeler, kendi makinende | `java -jar mcp-1.0.0-all.jar docs <klasör>` |
 :::
 

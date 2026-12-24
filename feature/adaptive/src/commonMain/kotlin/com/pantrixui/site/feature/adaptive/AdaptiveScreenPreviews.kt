@@ -9,6 +9,7 @@ import com.pantrixui.site.core.designsystem.PREVIEW_PHONE_HEIGHT
 import com.pantrixui.site.core.designsystem.PREVIEW_PHONE_WIDTH
 import com.pantrixui.site.core.designsystem.SitePreview
 import com.pantrixui.site.core.designsystem.previewCode
+import com.pantrixui.site.core.model.Library
 
 @Preview(widthDp = PREVIEW_DESKTOP_WIDTH, heightDp = PREVIEW_DESKTOP_HEIGHT)
 @Composable
@@ -41,7 +42,9 @@ private fun AdaptiveScreenSample(dark: Boolean) {
         AdaptiveScreen(
             state = AdaptiveUiState(
                 code = LoadState.Loaded(
-                    (listOf("window", "frame") + AdaptiveSay.Patterns.map { it.code }).associateWith { WINDOW_CODE }
+                    listOf("window", "frame")
+                        .plus(AdaptiveSay.patterns(Library.Multiplatform).map { it.code })
+                        .associateWith { WINDOW_CODE }
                 )
             ),
             onAction = {},

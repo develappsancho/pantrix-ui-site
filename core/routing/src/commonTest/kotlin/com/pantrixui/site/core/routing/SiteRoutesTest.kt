@@ -5,6 +5,7 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class SiteRoutesTest {
     private val routes = listOf(
@@ -64,7 +65,9 @@ class SiteRoutesTest {
         assertEquals("/android/changelog", android(Route.Changelog))
         // Pantrix UI Android has no guide about a browser's fonts: the page is one page, whatever the choice.
         assertEquals("/docs/guides/web-fonts", android(Route.Guide("web-fonts")))
-        assertEquals("/docs/installation", android(Route.Doc("installation")))
+        assertEquals("/tr/android/docs/installation", android(Route.Doc("installation"), Language.Turkish))
+        // detekt's settings are files of the one library's repository.
+        assertEquals("/docs/detekt-settings", android(Route.Doc("detekt-settings")))
         assertEquals("/", android(Route.Home))
         assertEquals("/components/button", SiteRoutes.addressOf(Route.Component("button"), Language.English))
     }
@@ -72,7 +75,7 @@ class SiteRoutesTest {
     @Test
     fun a_page_that_is_of_no_library_has_no_address_under_one() {
         listOf(
-            "/android/docs/installation",
+            "/android/docs/detekt-settings",
             "/android/docs/guides/web-fonts",
             "/android/roadmap",
             "/android/android",
@@ -107,5 +110,14 @@ class SiteRoutesTest {
             SiteLocation(Language.Turkish, Route.NotFound("/pricing")),
             SiteRoutes.locationOf("/tr/pricing")
         )
+    }
+
+    @Test
+    fun a_link_names_a_library_only_where_it_leads_to_the_other_s_page() {
+        assertEquals(Library.Android, SiteRoutes.libraryNamedBy("/android/docs/installation#requirements"))
+        assertEquals(Library.Android, SiteRoutes.libraryNamedBy("/android"))
+        listOf("/docs/installation", "/components/button", "/theme").forEach {
+            assertNull(SiteRoutes.libraryNamedBy(it), "$it opens in the reader's library")
+        }
     }
 }

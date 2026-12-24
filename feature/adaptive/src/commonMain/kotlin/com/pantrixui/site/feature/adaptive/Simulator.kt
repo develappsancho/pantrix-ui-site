@@ -51,6 +51,7 @@ import com.pantrixui.foundation.adaptive.paneCount
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.dotted
 import com.pantrixui.site.core.designsystem.content.live
 import com.pantrixui.site.core.designsystem.device.DeviceChrome
@@ -188,7 +189,11 @@ private fun DeviceChip(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val ink = if (chosen) colors.primary.onContainer else colors.textSecondary
-        PantrixText(text = AdaptiveSay.device(device).of(language), style = SiteTheme.type.button, color = ink)
+        PantrixText(
+            text = AdaptiveSay.device(device, LocalLibrary.current).of(language),
+            style = SiteTheme.type.button,
+            color = ink
+        )
         PantrixText(
             text = "${device.width}×${device.height}",
             style = SiteTheme.type.bodySmall.copy(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),

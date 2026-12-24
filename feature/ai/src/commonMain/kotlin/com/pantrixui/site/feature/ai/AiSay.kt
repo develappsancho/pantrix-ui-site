@@ -1,9 +1,12 @@
 package com.pantrixui.site.feature.ai
 
 import com.pantrixui.site.core.designsystem.BySize
-import com.pantrixui.site.core.model.SiteAddress
+import com.pantrixui.site.core.model.AssistantFiles
+import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.TokenKind
 import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.routing.SiteRoutes
 
 /** The page for coding assistants' words, in each language, and in each size where the design shortens them. */
 internal object AiSay {
@@ -137,90 +140,101 @@ internal object AiSay {
             "Dördü de aynı derlemeden gelir: KDoc, bileşenlerin işaretleri, demonun sayfaları ve rehberler."
         )
     )
-    val Ways = listOf(
-        Way(
-            "MCP",
-            Words("The MCP server", "MCP sunucusu"),
-            BySize(
-                Words(
-                    "At this site's address, or in one jar that runs by itself. The assistant chooses what to ask " +
-                        "and takes only what it needs.",
-                    "Bu sitenin adresinde ya da kendi başına çalışan tek bir jar'da. Asistan ne soracağını seçer ve " +
-                        "yalnızca gerekeni alır."
+
+    /** The four ways in to [library]. */
+    @Suppress("LongMethod") // A list of the page's words: four entries, each in three sizes and two languages.
+    fun ways(library: Library): List<Way> {
+        val files = AssistantFiles(library)
+        return listOf(
+            Way(
+                "MCP",
+                Words("The MCP server", "MCP sunucusu"),
+                BySize(
+                    Words(
+                        "At this site's address, or in one jar that runs by itself. The assistant chooses what to " +
+                            "ask and takes only what it needs.",
+                        "Bu sitenin adresinde ya da kendi başına çalışan tek bir jar'da. Asistan ne soracağını seçer " +
+                            "ve yalnızca gerekeni alır."
+                    ),
+                    tablet = Words(
+                        "At an address or in one jar; the assistant takes only what it needs.",
+                        "Bir adreste ya da tek bir jar'da; asistan yalnızca gerekeni alır."
+                    ),
+                    phone = Words(
+                        "An address or a jar; it takes only what it needs.",
+                        "Bir adres ya da jar; yalnızca gerekeni alır."
+                    )
                 ),
-                tablet = Words(
-                    "At an address or in one jar; the assistant takes only what it needs.",
-                    "Bir adreste ya da tek bir jar'da; asistan yalnızca gerekeni alır."
-                ),
-                phone = Words(
-                    "An address or a jar; it takes only what it needs.",
-                    "Bir adres ya da jar; yalnızca gerekeni alır."
-                )
+                files.mcp.substringAfter("://")
             ),
-            SiteAddress.host + "/mcp"
-        ),
-        Way(
-            "SK",
-            Words("The skill", "Beceri"),
-            BySize(
-                Words(
-                    "How to work with Pantrix: its rules, the steps of writing and reviewing a screen, Material's " +
-                        "names in Pantrix.",
-                    "Pantrix'le nasıl çalışılır: kuralları, bir ekranı yazmanın ve gözden geçirmenin adımları, " +
-                        "Material'ın adlarının Pantrix'teki karşılıkları."
+            Way(
+                "SK",
+                Words("The skill", "Beceri"),
+                BySize(
+                    Words(
+                        "How to work with Pantrix: its rules, the steps of writing and reviewing a screen, " +
+                            "Material's names in Pantrix.",
+                        "Pantrix'le nasıl çalışılır: kuralları, bir ekranı yazmanın ve gözden geçirmenin adımları, " +
+                            "Material'ın adlarının Pantrix'teki karşılıkları."
+                    ),
+                    tablet = Words(
+                        "The rules, the steps of writing and reviewing a screen, Material's names in Pantrix.",
+                        "Kurallar, bir ekranı yazmanın ve gözden geçirmenin adımları, Material'ın adlarının " +
+                            "karşılıkları."
+                    ),
+                    phone = Words(
+                        "The rules and the steps of writing a screen.",
+                        "Kurallar ve bir ekranı yazmanın adımları."
+                    )
                 ),
-                tablet = Words(
-                    "The rules, the steps of writing and reviewing a screen, Material's names in Pantrix.",
-                    "Kurallar, bir ekranı yazmanın ve gözden geçirmenin adımları, Material'ın adlarının karşılıkları."
-                ),
-                phone = Words(
-                    "The rules and the steps of writing a screen.",
-                    "Kurallar ve bir ekranı yazmanın adımları."
-                )
+                "SKILL.md",
+                files.skill
             ),
-            "SKILL.md",
-            SiteAddress.skill
-        ),
-        Way(
-            "txt",
-            Words("llms.txt", "llms.txt"),
-            BySize(
-                Words(
-                    "The index an assistant reads first, about 8,500 tokens. llms-full.txt holds everything in one " +
-                        "file.",
-                    "Asistanın önce okuduğu dizin, yaklaşık 8.500 token. llms-full.txt her şeyi tek dosyada tutar."
+            Way(
+                "txt",
+                Words("llms.txt", "llms.txt"),
+                BySize(
+                    Words(
+                        "The index an assistant reads first, about 8,500 tokens. llms-full.txt holds everything in " +
+                            "one file.",
+                        "Asistanın önce okuduğu dizin, yaklaşık 8.500 token. llms-full.txt her şeyi tek dosyada tutar."
+                    ),
+                    tablet = Words(
+                        "The index read first, about 8,500 tokens; llms-full.txt holds everything.",
+                        "Önce okunan dizin, yaklaşık 8.500 token; llms-full.txt her şeyi tutar."
+                    ),
+                    phone = Words(
+                        "The index read first, about 8,500 tokens.",
+                        "Önce okunan dizin, yaklaşık 8.500 token."
+                    )
                 ),
-                tablet = Words(
-                    "The index read first, about 8,500 tokens; llms-full.txt holds everything.",
-                    "Önce okunan dizin, yaklaşık 8.500 token; llms-full.txt her şeyi tutar."
-                ),
-                phone = Words("The index read first, about 8,500 tokens.", "Önce okunan dizin, yaklaşık 8.500 token.")
+                files.llms.substringAfter("://"),
+                files.llms
             ),
-            SiteAddress.host + "/llms.txt",
-            SiteAddress.llms
-        ),
-        Way(
-            "{ }",
-            Words("pantrix-ui.json", "pantrix-ui.json"),
-            BySize(
-                Words(
-                    "The library as data, with its JSON Schema: for tools, code generators and this site.",
-                    "JSON Şeması'yla birlikte veri olarak kütüphane: araçlar, kod üreticileri ve bu site için."
+            Way(
+                "{ }",
+                Words(files.jsonName, files.jsonName),
+                BySize(
+                    Words(
+                        "The library as data, with its JSON Schema: for tools, code generators and this site.",
+                        "JSON Şeması'yla birlikte veri olarak kütüphane: araçlar, kod üreticileri ve bu site için."
+                    ),
+                    tablet = Words(
+                        "The library as data with its JSON Schema, for tools and this site.",
+                        "JSON Şeması'yla veri olarak kütüphane; araçlar ve bu site için."
+                    ),
+                    phone = Words("The library as data, with its schema.", "Şemasıyla birlikte veri olarak kütüphane.")
                 ),
-                tablet = Words(
-                    "The library as data with its JSON Schema, for tools and this site.",
-                    "JSON Şeması'yla veri olarak kütüphane; araçlar ve bu site için."
-                ),
-                phone = Words("The library as data, with its schema.", "Şemasıyla birlikte veri olarak kütüphane.")
-            ),
-            "pantrix-ui.json",
-            SiteAddress.json
+                files.jsonName,
+                files.json
+            )
         )
-    )
+    }
 
     /** What to give, and when: a desktop's alone. */
     val WhatToGive = Words("What to give, and when", "Ne zaman ne verilir")
-    val Give = listOf(
+
+    fun give(library: Library): List<GiveRow> = listOf(
         GiveRow(
             Words("Writing a screen or a feature", "Bir ekran ya da özellik yazmak"),
             code = "llms.txt",
@@ -232,7 +246,7 @@ internal object AiSay {
         GiveRow(
             Words("The work is with one component", "İş tek bir bileşenle"),
             start = Words("That component's page, ", "O bileşenin sayfası, "),
-            code = "/components/data-table",
+            code = SiteRoutes.pathOf(Route.Component("data-table"), library),
             end = Words(
                 ": its examples with their imports, every parameter",
                 ": importlarıyla örnekleri, her parametresi"
@@ -241,14 +255,21 @@ internal object AiSay {
         GiveRow(
             Words("Everything at once", "Her şey bir arada"),
             code = "llms-full.txt",
-            end = Words(
-                ", about 1.3 million tokens: for a wide context or a document index",
-                ", yaklaşık 1,3 milyon token: geniş bir bağlam ya da bir belge dizini için"
-            )
+            end = if (library == Library.Android) {
+                Words(
+                    ", about 1.2 million tokens: for a wide context or a document index",
+                    ", yaklaşık 1,2 milyon token: geniş bir bağlam ya da bir belge dizini için"
+                )
+            } else {
+                Words(
+                    ", about 1.3 million tokens: for a wide context or a document index",
+                    ", yaklaşık 1,3 milyon token: geniş bir bağlam ya da bir belge dizini için"
+                )
+            }
         ),
         GiveRow(
             Words("A tool reads Pantrix", "Bir araç Pantrix'i okur"),
-            code = "pantrix-ui.json",
+            code = AssistantFiles(library).jsonName,
             end = Words(" and its schema", " ve şeması")
         )
     )

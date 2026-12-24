@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.pantrixui.foundation.token.color.PantrixColor
 import com.pantrixui.foundation.token.color.PantrixColors
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Token
 import com.pantrixui.site.core.model.TokenKind
 
@@ -58,15 +59,17 @@ private class KotlinLines {
             plain(" ${name}Light")
         )
         blank()
-        typography(state.face)
+        typography(state)
         blank()
         shapes(state.corners.radii)
         line(plain("}"))
     }
 
-    private fun typography(face: Face) {
+    private fun typography(state: ThemeUiState) {
         val head = listOf(plain("    "), ann("@Composable"), plain(" "), kw("override fun"))
-        when (face) {
+        // Where each library finds a font's file: Compose's resources in common code, Android's own in its app.
+        val font = if (state.library == Library.Android) "R.font" else "Res.font"
+        when (state.face) {
             Face.Bundled -> {
                 line(head + plain(" typography() = rememberPantrixTypography()"))
             }
@@ -75,8 +78,8 @@ private class KotlinLines {
                 line(head + plain(" typography() = rememberPantrixTypography("))
                 line(
                     plain(
-                        "        PantrixTypeface(PantrixFont(Res.font.brand_regular), " +
-                            "PantrixFont(Res.font.brand_bold, FontWeight.Bold))"
+                        "        PantrixTypeface(PantrixFont($font.brand_regular), " +
+                            "PantrixFont($font.brand_bold, FontWeight.Bold))"
                     )
                 )
                 line(plain("    )"))

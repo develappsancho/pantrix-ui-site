@@ -26,8 +26,11 @@ object ContentFiles {
         return "files/content/${language.code}/$name.json"
     }
 
-    /** The file of the library's changelog in [language]: `files/content/en/releases.json`. */
-    fun changelogFile(language: Language): String = "files/content/${language.code}/releases.json"
+    /** The file of [library]'s changelog in [language]: `files/content/en/releases.json`. */
+    fun changelogFile(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): String = "${folderOf(language, library)}/releases.json"
 
     /**
      * The file of [library]'s components in [language], by group: `files/content/en/components.json`, and
@@ -48,18 +51,31 @@ object ContentFiles {
         library: Library = Library.Multiplatform
     ): String = "${folderOf(language, library)}/components/$key.json"
 
-    /** The file of what the site's search finds in [language]: `files/content/en/search.json`. */
-    fun searchFile(language: Language): String = "files/content/${language.code}/search.json"
+    /** The file of what the site's search finds in [language] and [library]: `files/content/en/search.json`. */
+    fun searchFile(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): String = "${folderOf(language, library)}/search.json"
 
     /** The file of the apps built with Pantrix UI in [language]: `files/content/en/references.json`. */
     fun referencesFile(language: Language): String = "files/content/${language.code}/references.json"
 
-    /** The file of how long each guide takes to read, by its key, the same in every language. */
-    const val GUIDE_MINUTES: String = "files/content/guide-minutes.json"
+    /** The file of how long each guide of [library] takes to read, by its key, the same in every language. */
+    fun guideMinutesFile(library: Library = Library.Multiplatform): String =
+        "files/content/guide-minutes" + if (library == Library.Multiplatform) ".json" else "-${library.key}.json"
 
-    /** The folder of [library]'s own files in [language]: Compose Multiplatform's stand at the language's root. */
+    /**
+     * The folder of [library]'s own pages in [language] among the site's sources: `en`, and `en/android` for Pantrix
+     * UI Android. Compose Multiplatform's stand at the language's root, as the pages of no library do.
+     */
+    fun sourceFolder(
+        language: Language,
+        library: Library
+    ): String = language.code + if (library == Library.Multiplatform) "" else "/${library.key}"
+
+    /** The folder of [library]'s own files in [language] among the app's resources. */
     private fun folderOf(
         language: Language,
         library: Library
-    ): String = "files/content/${language.code}" + if (library == Library.Multiplatform) "" else "/${library.key}"
+    ): String = "files/content/${sourceFolder(language, library)}"
 }

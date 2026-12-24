@@ -1,12 +1,17 @@
 package com.pantrixui.site.feature.theme
 
 import com.pantrixui.site.core.base.BaseViewModel
+import com.pantrixui.site.core.model.Library
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-/** The model of the theme builder: the preset being made, how its preview is shown, and its Kotlin to copy. */
-class ThemeViewModel : BaseViewModel<ThemeUiState, ThemeAction, ThemeEffect>(ThemeUiState()) {
+/**
+ * The model of the theme builder: the preset being made, how its preview is shown, and its Kotlin to copy, written for
+ * [library] until the reader chooses the other.
+ */
+class ThemeViewModel(library: Library = Library.Multiplatform) :
+    BaseViewModel<ThemeUiState, ThemeAction, ThemeEffect>(ThemeUiState(library = library)) {
     private var copiedReset: Job? = null
 
     override fun handle(action: ThemeAction) {
@@ -29,9 +34,11 @@ class ThemeViewModel : BaseViewModel<ThemeUiState, ThemeAction, ThemeEffect>(The
 
             is ThemeAction.PickPlatform -> updateState { copy(platform = action.type) }
 
+            is ThemeAction.ShowLibrary -> updateState { copy(library = action.library) }
+
             is ThemeAction.ShowDark -> updateState { copy(dark = action.dark) }
 
-            ThemeAction.Reset -> updateState { ThemeUiState(dark = dark, platform = platform) }
+            ThemeAction.Reset -> updateState { ThemeUiState(library = library, dark = dark, platform = platform) }
 
             ThemeAction.CopyKotlin -> sendEffect(ThemeEffect.Copy(presetText(currentState)))
 

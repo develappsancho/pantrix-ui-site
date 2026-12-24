@@ -28,6 +28,12 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   is shared; the choice is kept for the next visit, and a page written for Compose Multiplatform alone says so.
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
+- **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
+  UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
+  releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.
+- **Theme builder:** the Kotlin is written for the library chosen, and with Jetpack Compose the preview is Android's.
+- **Asking the server:** with Jetpack Compose chosen the page asks Pantrix UI Android's server, and gives the address
+  and the commands that add it to an assistant.
 - **Home page:** "Which project is yours?", the way into the library of each kind of project.
 - **Jetpack Compose:** an MCP server for an Android app's assistant at `/mcp/android`, which gives it the documents of
   Pantrix UI Android 1.0.0, and how to add it and its skill on the AI assistants' page.
@@ -49,6 +55,7 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ### Fixed
 
+- **Guides:** six headings that wrote a name in small letters, as in "Opening the tags to android's automation".
 - **Installation:** the Jetpack Compose tab gives Pantrix UI Android 1.0.0, from its own repository, which asks for no
   token, with what its tests need; it named a version, 0.1.0, that was never published.
 - **Code on a phone:** the names of a block's tabs take a second line where three stand side by side; they were cut.

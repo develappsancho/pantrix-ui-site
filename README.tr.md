@@ -38,7 +38,7 @@ Rehberler, Türkçe ve İngilizce: [ARCHITECTURE_GUIDE.md](./docs/deploy/ARCHITE
 
 ## İçerik
 
-Sayfalar `content/<dil>/` altında Markdown'dır, sitenin kendi parçalarıyla (`:::steps`, `:::facts`, `:::tabs`, …). İçerik aracı (`tools/content`) onları derlemede JSON'a çevirir; uygulama asla Markdown okumaz. Rehber sayfaları kütüphanenin rehberlerinden yazılır: kütüphane yayınlandıktan sonra `./gradlew :core:content:writeGuidePages`.
+Sayfalar `content/<dil>/` altında Markdown'dır, sitenin kendi parçalarıyla (`:::steps`, `:::facts`, `:::tabs`, …). İçerik aracı (`tools/content`) onları derlemede JSON'a çevirir; uygulama asla Markdown okumaz. Rehber sayfaları iki kütüphanenin rehberlerinden yazılır: bir kütüphane yayınlandıktan sonra `./gradlew :core:content:writeGuidePages`. Pantrix UI Android'in kendi sayfaları `content/<dil>/android/` altındadır.
 
 Bir bileşenin sayfası demo'nun örneklerini ya da, sitenin kendisinin yazdığı yerde, sitenin örneklerini gösterir: `content/examples/<dil>/<anahtar>.md`, demo'nun sayfalarının biçiminde; her örnek bir başlık, ne söylediği ve kodu. Derleme gösterdiği kodu çalıştırır ve sitenin kendi örneklerini çerçeveleri kadar geniş çizer.
 

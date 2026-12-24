@@ -30,7 +30,7 @@ Compose'un kaynakları hakkında söylenenler Compose Multiplatform 1.12.2'nin k
 | B | **Compose'un kaynakları, platformun dili değiştirilerek.** Her platformun kendi dil değeri okurun seçimine ayarlanır ve bileşim baştan kurulur | Sözler kaynaklarda kalır | Her platform için bir parça, web'de iki değer, ve bütün uygulama için değişen platform dili |
 :::
 
-## 3. Pantrix ile: sözler kotlin'de {#with-pantrix-the-words-in-kotlin}
+## 3. Pantrix ile: sözler Kotlin'de {#with-pantrix-the-words-in-kotlin}
 
 ### 3.1. Sözler
 
@@ -82,7 +82,7 @@ Pantrix'in bileşenleri ve uygulamanın sözleri böylece aynı dili konuşur, y
 
 `PantrixTestTheme(locale = PantrixLocale.Turkish)` uygulamanın sözlerini de Türkçe çizer, çünkü onlar temanın diliyle seçilir. Bir sözün testi onu bir dilde arar, kontrolü ise her dilde etiketiyle bulur.
 
-## 4. Pantrix'in teması olmadan: compose'un kaynakları {#without}
+## 4. Pantrix'in teması olmadan: Compose'un kaynakları {#without}
 
 Compose'un kaynakları platformun dilini izler; bu yüzden uygulama o dili, her platformda kendi yoluyla, okurun seçimine ayarlar ve bileşimi `key(language) { … }` ile baştan kurar:
 

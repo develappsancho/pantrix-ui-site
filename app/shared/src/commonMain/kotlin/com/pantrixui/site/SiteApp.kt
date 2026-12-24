@@ -208,7 +208,7 @@ private fun SiteShell(
             }
             if (layout == SiteLayout.Desktop && route.hasDocsSidebar) {
                 SiteSidebar(
-                    sections = docsSections(strings, state.language, route),
+                    sections = docsSections(strings, state.language, route, state.library),
                     onSelect = open,
                     footer = {
                         SidebarCard(
@@ -252,7 +252,7 @@ private fun SiteShell(
         visible = state.menuOpen,
         onDismissRequest = { onAction(SiteAction.CloseMenu) },
         title = menuTitle(strings, route),
-        sections = menuSections(strings, state.language, route),
+        sections = menuSections(strings, state.language, route, state.library),
         onSelect = open
     )
 }

@@ -59,7 +59,12 @@ class SiteRoutesTest {
         assertEquals("/android/components/button", android(Route.Component("button")))
         assertEquals("/tr/android/components", android(Route.Components, Language.Turkish))
         assertEquals("/tr/android", android(Route.Android, Language.Turkish))
-        assertEquals("/docs/guides/sharing", android(Route.Guide("sharing")))
+        assertEquals("/android/docs/guides", android(Route.Guides))
+        assertEquals("/tr/android/docs/guides/sharing", android(Route.Guide("sharing"), Language.Turkish))
+        assertEquals("/android/changelog", android(Route.Changelog))
+        // Pantrix UI Android has no guide about a browser's fonts: the page is one page, whatever the choice.
+        assertEquals("/docs/guides/web-fonts", android(Route.Guide("web-fonts")))
+        assertEquals("/docs/installation", android(Route.Doc("installation")))
         assertEquals("/", android(Route.Home))
         assertEquals("/components/button", SiteRoutes.addressOf(Route.Component("button"), Language.English))
     }
@@ -68,6 +73,7 @@ class SiteRoutesTest {
     fun a_page_that_is_of_no_library_has_no_address_under_one() {
         listOf(
             "/android/docs/installation",
+            "/android/docs/guides/web-fonts",
             "/android/roadmap",
             "/android/android",
             "/android/components/a/b"

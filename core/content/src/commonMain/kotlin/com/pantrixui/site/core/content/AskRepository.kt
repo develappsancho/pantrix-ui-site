@@ -89,7 +89,7 @@ class AskFailure(message: String) : Exception(message)
  * each on its own, as the server answers a request with no session before it. Its tools give their answers as
  * structured content, which is read here; their Markdown is for an assistant.
  *
- * @param address the server's address: the site's own `/mcp`.
+ * @param address the server's address: the site's own `/mcp`, or `/mcp/android` for the one of Pantrix UI Android.
  * @param timeout how long a call waits for its answer before it gives up.
  * @param post what posts a request's JSON and reads the answer's text: the platform's own client, or a test's.
  */

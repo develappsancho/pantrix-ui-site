@@ -23,6 +23,12 @@ object SiteAddress {
     val mcpAndroid: String
         get() = "$mcp/android"
 
+    /** Where it serves the MCP server of [library]. */
+    fun mcpOf(library: Library): String = when (library) {
+        Library.Multiplatform -> mcp
+        Library.Android -> mcpAndroid
+    }
+
     /** The index of the documents for coding assistants: the site's own `llms.txt`. */
     val llms: String
         get() = "$origin/llms.txt"

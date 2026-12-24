@@ -256,7 +256,7 @@ fun interface Transport {
 
 Bir `ProductEvent`'in adı (`name`), özellikleri (`properties`, hepsi `String`) ve zamanı (`at`) vardır. Gönderici false dönerse ya da bir hata fırlatırsa paket bekler ve yeniden denenir.
 
-### Kendi kuyruğu olan sdk'lar
+### Kendi kuyruğu olan SDK'lar
 
 Aşağıdaki üç SDK da olayları kendisi biriktirir ve paket paket gönderir. Bağlayıcının kuyruğu o zaman ikinci bir kuyruktur. Önerilen kurulum: planı ve izni bağlayıcıda tutun, her olayı SDK'ya hemen verin (`SendPolicy(batch = 1)`), biriktirmeyi, yeniden denemeyi ve arka planda göndermeyi SDK'ya bırakın. Gönderici, SDK olayı aldığında true döner.
 

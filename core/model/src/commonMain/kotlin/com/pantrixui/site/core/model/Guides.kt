@@ -21,11 +21,11 @@ data class Words(
  * The topics the guides page groups the library's guides by.
  *
  * @property title what the topic is called.
- * @property note the line under its heading: what its guides are about.
  */
 enum class GuideTopic(
     val title: Words,
-    val note: Words
+    private val note: Words,
+    private val androidNote: Words = note
 ) {
     Layout(
         Words("Layout and windows", "Düzen ve pencereler"),
@@ -40,7 +40,8 @@ enum class GuideTopic(
     ),
     Platform(
         Words("Platform services", "Platform hizmetleri"),
-        Words("What common code cannot reach by itself.", "Ortak kodun kendi başına ulaşamadıkları.")
+        Words("What common code cannot reach by itself.", "Ortak kodun kendi başına ulaşamadıkları."),
+        Words("What a composable cannot reach by itself.", "Bir composable'ın kendi başına ulaşamadıkları.")
     ),
     Quality(
         Words("Quality and tooling", "Kalite ve araçlar"),
@@ -48,7 +49,10 @@ enum class GuideTopic(
             "Tests, checks and the tools around an app.",
             "Testler, denetimler ve bir uygulamanın çevresindeki araçlar."
         )
-    )
+    );
+
+    /** The line under its heading: what its guides are about, in [library]. */
+    fun note(library: Library): Words = if (library == Library.Android) androidNote else note
 }
 
 /** A platform a guide's problem is seen on, where it is not seen on all of them. */
@@ -60,7 +64,7 @@ enum class GuidePlatform {
 }
 
 /**
- * What the site says of one of the library's guides, beside the guide itself: the guides come from the library's
+ * What the site says of one of a library's guides, beside the guide itself: the guides come from the library's
  * documents, and what a card says of each is the site's own.
  *
  * @property key the guide's key, its address: `keyboard-dismissal` is `/docs/guides/keyboard-dismissal`.
@@ -68,9 +72,10 @@ enum class GuidePlatform {
  * @property title what its card, its page and the menu call it.
  * @property summary its card's line: what it answers.
  * @property menuTitle a shorter name for the narrow sidebar, where [title] is too long for it.
- * @property everyApp whether its problem is every Compose Multiplatform app's, not Pantrix's own.
+ * @property everyApp whether its problem is every app's that is written on [library]'s ground, not Pantrix's own.
  * @property seenOn the platforms its problem is seen on, or none where it is seen on every one.
  * @property withoutPantrix whether it gives its fix without the library too, for any project to copy.
+ * @property library the library whose guide it is.
  */
 data class GuideEntry(
     val key: String,
@@ -80,7 +85,8 @@ data class GuideEntry(
     val menuTitle: Words? = null,
     val everyApp: Boolean = false,
     val seenOn: Set<GuidePlatform> = emptySet(),
-    val withoutPantrix: Boolean = false
+    val withoutPantrix: Boolean = false,
+    val library: Library = Library.Multiplatform
 ) {
     /**
      * Where the library keeps the guide in [language], on its repository: the text the site's page is written from,
@@ -92,15 +98,28 @@ data class GuideEntry(
             Language.English -> ".en.md"
             Language.Turkish -> ".md"
         }
-        return "${LibraryFacts.REPOSITORY}/blob/main/docs/guide/$key/$name$suffix"
+        return "${library.repository}/blob/main/docs/guide/$key/$name$suffix"
+    }
+
+    /** What the site says of Pantrix UI Android's guide of the same key, or null where that library has none. */
+    internal fun ofAndroid(): GuideEntry? = AndroidGuides[key]?.let { android ->
+        copy(
+            title = android.title ?: title,
+            summary = android.summary ?: summary,
+            // Every guide of a library for Android alone is seen on Android.
+            seenOn = emptySet(),
+            library = Library.Android
+        )
     }
 }
 
 /**
- * The library's guides as the site lists them, in the order each topic shows them. A guide the library adds gets a
- * line here, or the content tool stops the build: the site lists every guide the documents hold.
+ * The guides of each library as the site lists them, in the order each topic shows them. A guide a library adds gets a
+ * line here, and one of Pantrix UI Android's in [AndroidGuides] too, or the content tool stops the build: the site
+ * lists every guide the documents hold.
  */
 object GuideCatalogue {
+    /** Compose Multiplatform's guides. */
     val entries: List<GuideEntry> = listOf(
         GuideEntry(
             key = "adaptive",
@@ -438,17 +457,36 @@ object GuideCatalogue {
         )
     )
 
-    private val byKey: Map<String, GuideEntry> = entries.associateBy { it.key }
+    private val byLibrary: Map<Library, List<GuideEntry>> = mapOf(
+        Library.Multiplatform to entries,
+        Library.Android to entries.mapNotNull { it.ofAndroid() }
+    )
 
-    /** What the site says of the guide [key], or null where it lists no such guide. */
-    fun of(key: String): GuideEntry? = byKey[key]
+    /** The guides of [library]. */
+    fun of(library: Library): List<GuideEntry> = byLibrary.getValue(library)
 
-    /** The guide listed before [key], which its page's foot leads back to, or null for the first. */
-    fun previousOf(key: String): GuideEntry? = entries.getOrNull(entries.indexOfFirst { it.key == key } - 1)
+    /** What the site says of the guide [key] of [library], or null where it lists no such guide. */
+    fun of(
+        key: String,
+        library: Library = Library.Multiplatform
+    ): GuideEntry? = of(library).firstOrNull { it.key == key }
 
-    /** The guide listed after [key], which its page's foot leads on to, or null for the last and for no guide. */
-    fun nextOf(key: String): GuideEntry? {
-        val index = entries.indexOfFirst { it.key == key }
-        return if (index < 0) null else entries.getOrNull(index + 1)
+    /** The guide listed before [key] in [library], which its page's foot leads back to, or null for the first. */
+    fun previousOf(
+        key: String,
+        library: Library = Library.Multiplatform
+    ): GuideEntry? = of(library).let { guides -> guides.getOrNull(guides.indexOfFirst { it.key == key } - 1) }
+
+    /**
+     * The guide listed after [key] in [library], which its page's foot leads on to, or null for the last and for no
+     * guide.
+     */
+    fun nextOf(
+        key: String,
+        library: Library = Library.Multiplatform
+    ): GuideEntry? {
+        val guides = of(library)
+        val index = guides.indexOfFirst { it.key == key }
+        return if (index < 0) null else guides.getOrNull(index + 1)
     }
 }

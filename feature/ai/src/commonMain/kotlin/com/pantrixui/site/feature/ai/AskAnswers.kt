@@ -59,6 +59,7 @@ import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.SmallCode
 import com.pantrixui.site.core.designsystem.content.landingCard
@@ -75,6 +76,7 @@ import com.pantrixui.site.core.model.DocumentHit
 import com.pantrixui.site.core.model.DocumentHits
 import com.pantrixui.site.core.model.Highlighter
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.routing.SiteRoutes
@@ -647,6 +649,7 @@ private fun DocumentRow(
     compact: Boolean
 ) {
     val language = LocalLanguage.current
+    val library = LocalLibrary.current
     val colors = PantrixTheme.colors
     val shape = RoundedCornerShape(if (compact) 10.dp else 14.dp)
     Column(
@@ -654,7 +657,7 @@ private fun DocumentRow(
             .fillMaxWidth()
             .landingCard(colors.surface, colors.border, corner = if (compact) 10.dp else 14.dp)
             .siteClickable(tag = "askDocument_${hit.key}", role = Role.Button, shape = shape) {
-                onAction(documentAction(hit, language))
+                onAction(documentAction(hit, language, library))
             }
             .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 10.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)
@@ -898,16 +901,24 @@ internal fun pageAddress(
     return SiteRoutes.addressOf(SiteRoutes.routeOf(path), language) + (section?.let { "#$it" } ?: "")
 }
 
-/** What opens the document [hit]: a page or a guide of the site, or the skill's reference the site serves. */
+/**
+ * What opens the document [hit] of [library]: a page or a guide of the site, or the skill's reference, which the site
+ * serves for Compose Multiplatform and Pantrix UI Android's repository holds for its own.
+ */
 internal fun documentAction(
     hit: DocumentHit,
-    language: Language
+    language: Language,
+    library: Library = Library.Multiplatform
 ): AskAction = when (hit.kind) {
     GUIDE -> AskAction.Open(SiteRoutes.addressOf(Route.Guide(hit.key.removePrefix("guide/")), language))
 
-    REFERENCE -> AskAction.OpenUrl(
-        "${SiteAddress.origin}/llms/skills/pantrix-ui/references/${hit.key.removePrefix("skill/")}.md"
-    )
+    REFERENCE -> {
+        val references = when (library) {
+            Library.Multiplatform -> "${SiteAddress.origin}/llms/skills/pantrix-ui/references"
+            Library.Android -> "${library.repository}/blob/main/ai/skills/pantrix-ui-android/references"
+        }
+        AskAction.OpenUrl("$references/${hit.key.removePrefix("skill/")}.md")
+    }
 
     else -> AskAction.Open(pageAddress(hit.key, language))
 }

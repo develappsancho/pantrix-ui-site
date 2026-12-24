@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -54,18 +54,22 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.CodeView
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.i18n.LandingHeads
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Block
+import com.pantrixui.site.core.model.Library
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** The theme builder, with its model: a brand's preset made by choosing, shown live, and taken away as Kotlin. */
 @Composable
 fun ThemeRoute() {
-    val viewModel = koinViewModel<ThemeViewModel>()
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<ThemeViewModel> { parametersOf(library) }
+    // The preset being made is kept as the reader goes from one library to the other: its Kotlin alone changes.
+    LaunchedEffect(viewModel, library) { viewModel.onAction(ThemeAction.ShowLibrary(library)) }
     val clipboard = rememberPantrixClipboard()
     val saver = rememberFileSaver()
     BaseScreen(
@@ -100,8 +104,6 @@ fun ThemeScreen(
     PantrixWindowTitle(LandingHeads.Theme.title.of(language))
     Column(modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
         PageBar(state, onAction)
-        // Its line for a reader of the other library has no link in it.
-        LibraryNotice(LibraryNote.Code, onLink = {}, room = PaddingValues(horizontal = 16.dp, vertical = 10.dp))
         when (SiteTheme.layout) {
             SiteLayout.Desktop -> Row(Modifier.weight(1f).fillMaxWidth()) {
                 Controls(
@@ -238,7 +240,12 @@ private fun CodePanel(
     val code = SiteTheme.colors.code
     val desktop = SiteTheme.layout == SiteLayout.Desktop
     Column(modifier.background(code.background)) {
-        val block = Block.Code("kotlin", file = SOURCE_SET, lines = presetCode(state))
+        val block =
+            Block.Code(
+                "kotlin",
+                file = if (state.library == Library.Android) ANDROID_MODULE else SOURCE_SET,
+                lines = presetCode(state)
+            )
         val scrolled = if (desktop) Modifier.weight(1f).pantrixVerticalScroll(rememberScrollState()) else Modifier
         Box(scrolled) {
             CodeView(code = block, tabs = listOf(state.fileName), shape = RectangleShape)
@@ -355,7 +362,10 @@ private val CONTROLS_WIDTH = 340.dp
 private val TABLET_CONTROLS_WIDTH = 300.dp
 private val CODE_WIDTH = 440.dp
 private val PHONE_BAR_ROOM = 96.dp
+
+/** Where an app keeps the file, by the library it takes: its common source set, or an Android app's module. */
 private const val SOURCE_SET = "commonMain"
+private const val ANDROID_MODULE = "app"
 
 /** What a file of Kotlin is, for the platform's window: text, which every platform shows and opens. */
 private const val KOTLIN = "text/plain"

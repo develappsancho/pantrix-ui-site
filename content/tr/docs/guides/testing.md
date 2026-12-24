@@ -454,7 +454,7 @@ fun FixedScreen(clipboard: Clipboard = remember { KeptClipboard() }, content: @C
 
 Temanın kendi varsayılanları da (dil, karanlık mod, hareket, işletim sistemi) aynı biçimde açıkça verilmelidir; hangileri olduğu temanın parametrelerinde okunur.
 
-### 4.3. Etiketleri android'in otomasyonuna açmak (`androidMain`)
+### 4.3. Etiketleri Android'in otomasyonuna açmak (`androidMain`)
 
 ```kotlin
 // Kökte bir kez; bir Dialog ya da Popup ayrı bir pencere olduğundan onun kökünde de.

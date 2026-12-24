@@ -272,8 +272,8 @@ private object WindowSay {
         "İmleç tutamacın üstünde ok olarak kalıyor: sürüklenebileceğini söyleyen yok."
     )
     val PointerCaption = Words(
-        "Pantrix’s own pointer icons, running on this page; iOS shows no pointer.",
-        "Pantrix'in kendi imleçleri bu sayfada çalışıyor; iOS'ta imleç yok."
+        "Pantrix’s own pointer icons, running on this page; under a finger there is no pointer.",
+        "Pantrix'in kendi imleçleri bu sayfada çalışıyor; parmağın altında imleç yok."
     )
     val Notes = Words("Notes", "Notlar")
     val Find = Words("Search your notes", "Notlarında ara")

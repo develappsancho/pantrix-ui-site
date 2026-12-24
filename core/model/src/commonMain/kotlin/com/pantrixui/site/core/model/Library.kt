@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
  * @property packageName the package its classes are in.
  * @property release its latest release: each library has numbers of its own.
  * @property firstRelease its first version, the one each component its changelog adds nowhere came in.
+ * @property compose the Compose its guides were last checked with, which a guide's foot names.
  */
 @Serializable
 enum class Library(
@@ -23,7 +24,8 @@ enum class Library(
     val project: Words,
     val packageName: String,
     val release: String,
-    val firstRelease: String
+    val firstRelease: String,
+    val compose: String
 ) {
     /** Pantrix UI, for Compose Multiplatform. */
     Multiplatform(
@@ -33,7 +35,8 @@ enum class Library(
         project = Words("Android, iOS, desktop and web", "Android, iOS, masaüstü ve web"),
         packageName = "com.pantrixui",
         release = LibraryFacts.RELEASE,
-        firstRelease = LibraryFacts.VERSION
+        firstRelease = LibraryFacts.VERSION,
+        compose = "Compose Multiplatform ${LibraryFacts.COMPOSE_VERSION}"
     ),
 
     /** Pantrix UI Android, for an Android app on Jetpack Compose. */
@@ -44,8 +47,29 @@ enum class Library(
         project = Words("An app for Android alone", "Yalnızca Android için bir uygulama"),
         packageName = "com.pantrixui.android",
         release = LibraryFacts.ANDROID_RELEASE,
-        firstRelease = LibraryFacts.ANDROID_VERSION
+        firstRelease = LibraryFacts.ANDROID_VERSION,
+        compose = "Compose BOM ${LibraryFacts.ANDROID_COMPOSE_BOM}"
     );
+
+    /** Its repository, where its sources and guides are read and its problems reported. */
+    val repository: String
+        get() = when (this) {
+            Multiplatform -> LibraryFacts.REPOSITORY
+            Android -> LibraryFacts.ANDROID_REPOSITORY
+        }
+
+    /** Whether anyone can read the [repository]: the site leads no link to it while it is private. */
+    val repositoryIsOpen: Boolean
+        get() = when (this) {
+            Multiplatform -> LibraryFacts.REPOSITORY_IS_OPEN
+            Android -> true
+        }
+
+    /**
+     * What a window and a search engine call the page [title] of this library's: `Button` as it is, and
+     * `Button · Jetpack Compose`, so that the two libraries' pages are told apart.
+     */
+    fun windowTitle(title: String): String = if (this == Multiplatform) title else "$title · ${this.title}"
 
     companion object {
         /** The library [key] names, or null for a key the site does not know. */

@@ -2,7 +2,9 @@ package com.pantrixui.site.core.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GuideCatalogueTest {
     @Test
@@ -26,5 +28,32 @@ class GuideCatalogueTest {
     @Test
     fun the_catalogue_lists_each_guide_once_and_as_many_as_the_library_has() {
         assertEquals(LibraryFacts.GUIDES, GuideCatalogue.entries.map { it.key }.toSet().size)
+    }
+
+    @Test
+    fun each_library_lists_its_own_guides_and_says_them_in_its_own_words() {
+        val android = GuideCatalogue.of(Library.Android)
+        assertEquals(LibraryFacts.ANDROID_GUIDES, android.map { it.key }.toSet().size)
+        assertTrue(android.all { it.library == Library.Android && it.seenOn.isEmpty() })
+        assertNull(GuideCatalogue.of("web-fonts", Library.Android))
+        assertEquals("text-order", GuideCatalogue.nextOf("typography", Library.Android)?.key)
+        assertEquals("typography", GuideCatalogue.previousOf("text-order", Library.Android)?.key)
+        assertEquals("A small semantics tree", GuideCatalogue.of("semantics-tree", Library.Android)?.title?.english)
+        // What it says of a guide names no platform but its own.
+        val elsewhere = Regex("iPhone|iOS|browser|tarayıcı|every platform|her platform|common code|[Oo]rtak kod")
+        android.forEach { guide ->
+            Language.entries.forEach { language ->
+                val said = "${guide.title.of(language)} ${guide.summary.of(language)}"
+                assertFalse(elsewhere.containsMatchIn(said), said)
+            }
+        }
+    }
+
+    @Test
+    fun a_guide_of_the_library_for_android_is_written_in_its_own_repository() {
+        assertEquals(
+            "https://github.com/develappsancho/pantrix-ui-android/blob/main/docs/guide/date-time/DATE_TIME_GUIDE.md",
+            GuideCatalogue.of("date-time", Library.Android)?.source(Language.Turkish)
+        )
     }
 }

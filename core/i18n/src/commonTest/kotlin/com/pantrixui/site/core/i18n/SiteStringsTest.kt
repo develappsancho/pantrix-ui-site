@@ -2,6 +2,7 @@ package com.pantrixui.site.core.i18n
 
 import com.pantrixui.site.core.model.GuidePlatform
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -34,6 +35,10 @@ class SiteStringsTest {
         assertEquals("Masaüstü ve iOS'ta görülür", SiteStrings.Turkish.seenOn(two))
         assertEquals("6 min read", SiteStrings.English.minutesToRead(6))
         assertEquals("6 dk okuma", SiteStrings.Turkish.minutesToRead(6))
-        assertEquals("Compose Multiplatform 1.13.0 ile denetlendi", SiteStrings.Turkish.checkedWith("1.13.0"))
+        assertEquals(
+            "Compose Multiplatform 1.13.0 ile denetlendi",
+            SiteStrings.Turkish.checkedWith(Library.Multiplatform.compose)
+        )
+        assertEquals("Every Jetpack Compose app", SiteStrings.English.everyApp(Library.Android.title))
     }
 }

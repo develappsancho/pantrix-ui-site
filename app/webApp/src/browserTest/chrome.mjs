@@ -76,13 +76,18 @@ export async function open({
     breakScript = null, userAgent = null
 }) {
     const profile = mkdtempSync(join(tmpdir(), 'site-browser-'));
-    const port = 9400 + Math.floor(Math.random() * 400);
     const chrome = spawn(CHROME, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
-        `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, `--window-size=${width},${height}`,
+        `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--window-size=${width},${height}`,
         'about:blank'], { stdio: 'ignore' });
+    // Chrome takes a free port itself and writes it into its profile: a port chosen here could be another test's
+    // Chrome's, whose page this test would then read.
+    const portFile = join(profile, 'DevToolsActivePort');
     let targets = [];
-    for (let i = 0; i < 100 && !targets.some((t) => t.type === 'page'); i++) {
-        try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); }
+    for (const start = Date.now(); Date.now() - start < WAIT && !targets.some((t) => t.type === 'page');) {
+        try {
+            const port = readFileSync(portFile, 'utf8').split('\n')[0];
+            targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        } catch { await sleep(POLL); }
     }
     const socket = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
     await new Promise((resolve) => socket.addEventListener('open', resolve));

@@ -6,6 +6,7 @@ import com.pantrixui.site.core.model.ComponentGroup
 import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.ContentsEntry
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.SearchKind
 import com.pantrixui.site.core.model.Span
@@ -94,7 +95,7 @@ class SearchIndexerTest {
         val card = ComponentCard("text-area", "Text Area", "PantrixTextArea", emptyList(), "inputs")
         val index = SearchIndexer(
             json,
-            pages = listOf(installation),
+            sitePages = listOf(installation),
             indexes = mapOf(
                 Language.English to ComponentIndex(Language.English, listOf(ComponentGroup("inputs", listOf(card))))
             ),
@@ -129,5 +130,28 @@ class SearchIndexerTest {
             },
             "the site's own pages are found"
         )
+    }
+
+    @Test
+    fun a_library_s_index_holds_its_own_guides_and_the_pages_of_no_library_at_paths_that_name_none() {
+        fun guide(
+            path: String,
+            title: String
+        ) = Page(path = path, language = Language.English, title = title, description = "", blocks = emptyList())
+        val index = SearchIndexer(
+            """{ "components": [], "declarations": [] }""",
+            sitePages = listOf(
+                installation,
+                guide("/docs/guides/sharing", "Sharing everywhere"),
+                guide("/docs/guides/web-fonts", "A browser's fonts"),
+                guide("/android/docs/guides/sharing", "Sharing on Android")
+            ),
+            indexes = mapOf(Language.English to ComponentIndex(Language.English, emptyList())),
+            components = mapOf(Language.English to emptyList()),
+            library = Library.Android
+        ).index(Language.English)
+        val guides = index.entries.filter { it.kind == SearchKind.Guide }
+        assertEquals(listOf("Sharing on Android" to "/docs/guides/sharing"), guides.map { it.title to it.path })
+        assertTrue(index.entries.any { it.path == "/docs/installation" })
     }
 }

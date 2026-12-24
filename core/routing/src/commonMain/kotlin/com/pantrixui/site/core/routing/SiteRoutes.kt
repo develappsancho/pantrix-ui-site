@@ -1,5 +1,6 @@
 package com.pantrixui.site.core.routing
 
+import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
@@ -51,11 +52,16 @@ object SiteRoutes {
     }
 
     /**
-     * Whether [route] is a page the site has for each library, with its own packages, code and API. Such a page's
-     * address names the library, so that a link to it opens in the library it was shared in. Any other page is one
-     * page whatever library the reader has chosen.
+     * Whether [route] is a page the site has for each library, with its own packages, code and API: the components, the
+     * guides and the changelog. Such a page's address names the library, so that a link to it opens in the library it
+     * was shared in. Any other page is one page whatever library the reader has chosen, and so is a guide that Pantrix
+     * UI Android has none of, one about a browser's fonts.
      */
-    fun hasLibraries(route: Route): Boolean = route == Route.Components || route is Route.Component
+    fun hasLibraries(route: Route): Boolean = when (route) {
+        Route.Components, is Route.Component, Route.Guides, Route.Changelog -> true
+        is Route.Guide -> GuideCatalogue.of(route.key, Library.Android) != null
+        else -> false
+    }
 
     /** The path of [route] in [library], in no language: `/components/button`, `/android/components/button`. */
     fun pathOf(
@@ -111,7 +117,7 @@ object SiteRoutes {
         }
     }
 
-    /** The first segment of the addresses of Pantrix UI Android: its start page's, and its components'. */
+    /** The first segment of the addresses of Pantrix UI Android: its start page's, and its own pages'. */
     private const val ANDROID = "android"
 
     private val SINGLE: Map<String, Route> = mapOf(

@@ -16,12 +16,12 @@ import com.pantrixui.site.core.routing.SiteRoutes
  * The site's content for a test: the [pages] it is given, found by their path and language. A page it was not given
  * is a page the site does not have; [failure], when it is set, is thrown for every read instead.
  *
- * @param pages the pages it knows.
- * @param changelogs the changelogs it knows, one a language.
- * @param minutes how long each guide takes to read, by its key.
+ * @param pages the pages it knows, each at its path, a library's own under the library's.
+ * @param changelogs the changelogs it knows, one a language, the same for every library.
+ * @param minutes how long each guide takes to read, by its key, the same for every library.
  * @param indexes the lists of the components it knows, one a language, the same for every library.
  * @param components the components' pages it knows, each of its own library.
- * @param searches what its search finds, one index a language.
+ * @param searches what its search finds, one index a language, the same for every library.
  * @param references the apps built with Pantrix UI it knows, by language; none in a language it was not given.
  */
 class FakeContentRepository(
@@ -42,21 +42,25 @@ class FakeContentRepository(
 
     override suspend fun page(
         language: Language,
-        route: Route
+        route: Route,
+        library: Library
     ): Page? {
         reads++
         failure?.let { throw it }
-        val path = SiteRoutes.pathOf(route)
+        val path = SiteRoutes.pathOf(route, library)
         return pages.firstOrNull { it.language == language && it.path == path }
     }
 
-    override suspend fun changelog(language: Language): Changelog {
+    override suspend fun changelog(
+        language: Language,
+        library: Library
+    ): Changelog {
         reads++
         failure?.let { throw it }
         return changelogs.first { it.language == language }
     }
 
-    override suspend fun guideMinutes(): Map<String, Int> {
+    override suspend fun guideMinutes(library: Library): Map<String, Int> {
         reads++
         failure?.let { throw it }
         return minutes
@@ -81,7 +85,10 @@ class FakeContentRepository(
         return components.firstOrNull { it.language == language && it.card.key == key && it.library == library }
     }
 
-    override suspend fun searchIndex(language: Language): SearchIndex {
+    override suspend fun searchIndex(
+        language: Language,
+        library: Library
+    ): SearchIndex {
         reads++
         failure?.let { throw it }
         return searches.first { it.language == language }

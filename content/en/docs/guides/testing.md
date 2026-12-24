@@ -454,7 +454,7 @@ fun FixedScreen(clipboard: Clipboard = remember { KeptClipboard() }, content: @C
 
 The theme's own defaults too (the language, dark mode, motion, the operating system) must be given openly in the same way; which they are is read in the theme's parameters.
 
-### 4.3. Opening the tags to android's automation (`androidMain`)
+### 4.3. Opening the tags to Android's automation (`androidMain`)
 
 ```kotlin
 // Once at the root; since a Dialog or a Popup is a separate window, at its root too.

@@ -33,7 +33,6 @@ import com.pantrixui.components.inputs.textfield.PantrixTextField
 import com.pantrixui.foundation.adaptive.PantrixWindow
 import com.pantrixui.foundation.adaptive.byWidth
 import com.pantrixui.foundation.adaptive.isNarrow
-import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.content.OnPlatform
 import com.pantrixui.site.core.designsystem.content.SketchChoice
@@ -78,7 +77,7 @@ private fun Orders(
     window: PantrixWindow,
     language: Language
 ) {
-    OnPlatform(if (window.isNarrow) PlatformType.Ios else PlatformType.Desktop) {
+    OnPlatform(sketchPlatform(wide = !window.isNarrow)) {
         val columns = window.byWidth(compact = 1, medium = 2, expanded = 3, large = 4)
         Column(
             Modifier.fillMaxSize().background(PantrixTheme.colors.background).padding(24.dp),
@@ -143,7 +142,7 @@ private fun SignIn(
     window: PantrixWindow,
     language: Language
 ) {
-    OnPlatform(if (window.isNarrow) PlatformType.Ios else PlatformType.Desktop) {
+    OnPlatform(sketchPlatform(wide = !window.isNarrow)) {
         Row(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
             if (!window.isNarrow) {
                 Box(

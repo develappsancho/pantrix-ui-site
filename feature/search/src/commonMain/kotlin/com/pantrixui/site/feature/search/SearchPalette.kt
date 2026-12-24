@@ -33,6 +33,7 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.SearchEntry
@@ -55,10 +56,11 @@ fun SearchRoute(
     onOpen: (SearchEntry, Language) -> Unit
 ) {
     val language = LocalLanguage.current
+    val library = LocalLibrary.current
     val layout = SiteTheme.layout
     val phone = layout == SiteLayout.Phone
-    val viewModel = koinViewModel<SearchViewModel>(key = "search") { parametersOf(language) }
-    LaunchedEffect(viewModel, visible) { if (visible) viewModel.onAction(SearchAction.Open(language)) }
+    val viewModel = koinViewModel<SearchViewModel>(key = "search") { parametersOf(language, library) }
+    LaunchedEffect(viewModel, visible) { if (visible) viewModel.onAction(SearchAction.Open(language, library)) }
     PantrixModal(
         visible = visible,
         onDismissRequest = onDismiss,

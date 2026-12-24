@@ -67,10 +67,12 @@ internal fun Preview(
     val phone = layout == SiteLayout.Phone
     val line = SiteTheme.colors.hairline
     Column(modifier.live().background(SiteTheme.colors.canvas)) {
+        // A library for one platform alone leaves none to choose.
+        val choosing = state.platforms.size > 1
         val platforms: @Composable (Modifier) -> Unit = { segmentModifier ->
             PantrixSegmentButton(
-                options = PlatformType.entries.map { SegmentOption(it, it.siteName, tagKey = it.name.lowercase()) },
-                selected = state.platform,
+                options = state.platforms.map { SegmentOption(it, it.siteName, tagKey = it.name.lowercase()) },
+                selected = state.shownPlatform,
                 onSelect = { onAction(ThemeAction.PickPlatform(it)) },
                 modifier = segmentModifier,
                 fullWidth = phone,
@@ -95,7 +97,7 @@ internal fun Preview(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                platforms(Modifier.fillMaxWidth())
+                if (choosing) platforms(Modifier.fillMaxWidth())
                 modes()
             }
         } else {
@@ -110,7 +112,7 @@ internal fun Preview(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                platforms(Modifier)
+                if (choosing) platforms(Modifier)
                 modes()
             }
         }
@@ -133,7 +135,7 @@ internal fun Preview(
                 preset = preset,
                 colors = preset.colors(state.dark),
                 density = state.density,
-                platform = PantrixPlatform.forType(state.platform, isTouch = host.isTouch),
+                platform = PantrixPlatform.forType(state.shownPlatform, isTouch = host.isTouch),
                 followSystemBars = false
             ) {
                 Checkout(language, Modifier.widthIn(max = if (layout == SiteLayout.Desktop) 440.dp else 420.dp))

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.token.color.contrastRatio
 import com.pantrixui.foundation.token.density.PantrixDensity
+import com.pantrixui.site.core.model.Library
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -116,5 +117,23 @@ class ThemeTest {
         assertIs<ThemeEffect.Save>(save)
         assertEquals("AcmePreset.kt", save.name)
         assertEquals(presetText(model.state.value), save.text, "the file is the code shown")
+    }
+
+    @Test
+    fun the_kotlin_is_written_for_the_library_chosen_and_the_preset_is_kept() = runTest(dispatcher) {
+        val model = ThemeViewModel()
+        model.onAction(ThemeAction.PickFace(Face.Own))
+        model.onAction(ThemeAction.PickPlatform(PlatformType.Ios))
+        model.onAction(ThemeAction.PickColour(0xFF0F7B7D))
+        model.onAction(ThemeAction.ShowLibrary(Library.Android))
+        with(model.state.value) {
+            assertTrue("PantrixFont(R.font.brand_bold, FontWeight.Bold)" in presetText(this), presetText(this))
+            assertEquals(0xFF0F7B7D, primary)
+            assertEquals(PlatformType.Android, shownPlatform, "a library for Android alone is shown on Android")
+        }
+        model.onAction(ThemeAction.Reset)
+        assertEquals(Library.Android, model.state.value.library)
+        model.onAction(ThemeAction.ShowLibrary(Library.Multiplatform))
+        assertEquals(PlatformType.Ios, model.state.value.shownPlatform, "and the platform picked before comes back")
     }
 }

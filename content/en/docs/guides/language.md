@@ -82,7 +82,7 @@ Pantrix's components and the app's words then speak the same language, and the w
 
 `PantrixTestTheme(locale = PantrixLocale.Turkish)` draws the app's words in Turkish too, since they are chosen by the theme's language. A test of a word looks for it in one language and finds the control by its tag in any.
 
-## 4. Without Pantrix's theme: compose's resources {#without}
+## 4. Without Pantrix's theme: Compose's resources {#without}
 
 Compose's resources follow the platform's language, so the app sets that language to the reader's choice, on each platform in its own way, and builds the composition again with `key(language) { … }`:
 

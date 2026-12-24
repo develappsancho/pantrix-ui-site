@@ -7,8 +7,9 @@ import com.pantrixui.site.core.i18n.SiteStrings
 import com.pantrixui.site.core.model.ComponentGroups
 import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.FoundationSection
+import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
-import com.pantrixui.site.core.model.LibraryFacts
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SiteDownloads
 import com.pantrixui.site.core.model.ThemingLink
@@ -163,13 +164,14 @@ internal fun headerLinks(
 }
 
 /**
- * The documentation's sidebar: getting started, a choice of the guides and the project's pages, [current] marked,
- * each link the page's address in [language].
+ * The documentation's sidebar: getting started, a choice of the guides of [library] and the project's pages, [current]
+ * marked, each link the page's address in [language].
  */
 internal fun docsSections(
     strings: SiteStrings,
     language: Language,
-    current: Route
+    current: Route,
+    library: Library = Library.Multiplatform
 ): List<NavSection> {
     fun item(
         key: String,
@@ -192,8 +194,10 @@ internal fun docsSections(
         ),
         NavSection(
             strings.guides,
-            listOf(item("guides", strings.allGuides(LibraryFacts.GUIDES), Route.Guides)) +
-                FEATURED_GUIDES.map { (key, label) -> item("guide_$key", label(strings), Route.Guide(key)) }
+            listOf(item("guides", strings.allGuides(GuideCatalogue.of(library).size), Route.Guides)) +
+                FEATURED_GUIDES
+                    .filter { (key, _) -> GuideCatalogue.of(key, library) != null }
+                    .map { (key, label) -> item("guide_$key", label(strings), Route.Guide(key)) }
         ),
         NavSection(
             strings.project,
@@ -202,8 +206,8 @@ internal fun docsSections(
                 item("compatibility", strings.compatibility, Route.Doc("compatibility")),
                 // Its own key: the header's link to the same page is "roadmap", beside it on a desktop.
                 item("project_roadmap", strings.roadmap, Route.Roadmap),
-                NavItem(key = "issues", label = strings.reportAProblem, href = ISSUES).takeIf {
-                    LibraryFacts.REPOSITORY_IS_OPEN
+                NavItem(key = "issues", label = strings.reportAProblem, href = "${library.repository}/issues").takeIf {
+                    library.repositoryIsOpen
                 }
             )
         )
@@ -218,9 +222,10 @@ internal fun docsSections(
 internal fun menuSections(
     strings: SiteStrings,
     language: Language,
-    current: Route
+    current: Route,
+    library: Library = Library.Multiplatform
 ): List<NavSection> {
-    val docs = docsSections(strings, language, current)
+    val docs = docsSections(strings, language, current, library)
     val marked = docs.any { section -> section.items.any { it.current } }
     return docs + NavSection(
         BRAND,
@@ -274,6 +279,3 @@ private val FEATURED_GUIDES: List<Pair<String, (SiteStrings) -> String>> = listO
 
 /** The library's name, the title of the menu's last group. */
 private const val BRAND = "Pantrix UI"
-
-/** Where a problem with the library is reported. */
-private const val ISSUES = "${LibraryFacts.REPOSITORY}/issues"

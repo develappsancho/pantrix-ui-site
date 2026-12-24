@@ -1,11 +1,13 @@
 package com.pantrixui.site.feature.docs.sketch
 
 import androidx.compose.runtime.Composable
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.model.Library
 
 /** The guides' live sketches, by the key a guide's `:::aside` or `:::sketch` names. */
 internal val GuideSketches: Map<String, @Composable () -> Unit> = mapOf(
     "keyboard-dismissal" to { KeyboardDismissalSketch() },
-    "number-keyboard" to { NumberKeyboardSketch() },
+    "number-keyboard" to { ofLibrary({ NumberKeyboardSketch() }, { AndroidNumberKeyboardSketch() }) },
     "text-order" to { TextOrderSketch() },
     "number-format" to { NumberFormatSketch() },
     "date-time" to { DateTimeSketch() },
@@ -31,7 +33,17 @@ internal val GuideSketches: Map<String, @Composable () -> Unit> = mapOf(
     "detekt" to { DetektSketch() },
     "material3" to { Material3Sketch() },
     "language" to { LanguageSketch() },
-    "previews" to { PreviewsSketch() },
+    "previews" to { ofLibrary({ PreviewsSketch() }, { AndroidPreviewsSketch() }) },
     "sharing" to { SharingSketch() },
     "semantics-tree" to { SemanticsTreeSketch() }
 )
+
+/** The sketch of a guide whose problem is another one in the other library's apps: the chosen library's. */
+@Composable
+private fun ofLibrary(
+    multiplatform: @Composable () -> Unit,
+    android: @Composable () -> Unit
+) = when (LocalLibrary.current) {
+    Library.Multiplatform -> multiplatform()
+    Library.Android -> android()
+}

@@ -44,10 +44,20 @@ class PageScreenshotTest {
     fun component_of_jetpack_compose() =
         capture("component_button_android", Route.Component("button"), library = Library.Android)
 
+    @Test
+    fun guide_of_jetpack_compose() =
+        capture("guide_testing_android", Route.Guide("testing"), library = Library.Android)
+
+    @Test
+    fun changelog_of_jetpack_compose() = capture("changelog_android", Route.Changelog, library = Library.Android)
+
+    @Test
+    fun theme_for_jetpack_compose() = capture("theme_android", Route.Theme, library = Library.Android)
+
     /** A page that is Compose Multiplatform's alone, for a reader who has chosen Jetpack Compose. */
     @Test
-    fun guide_for_jetpack_compose() =
-        capture("guide_testing_android", Route.Guide("testing"), library = Library.Android)
+    fun doc_for_a_reader_of_jetpack_compose() =
+        capture("introduction_android", Route.Doc("introduction"), library = Library.Android)
 
     @Test
     fun component_with_the_site_s_own_examples() = capture("component_data_table", Route.Component("data-table"))

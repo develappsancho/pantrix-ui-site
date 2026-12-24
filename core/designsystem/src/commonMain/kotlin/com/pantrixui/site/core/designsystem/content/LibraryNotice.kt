@@ -18,20 +18,19 @@ import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
-import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
 
 /** What a page written for Compose Multiplatform tells a reader who has chosen Jetpack Compose. */
 enum class LibraryNote {
-    /** Its code holds but for its packages and its resources: a guide, the foundations, the theme builder. */
+    /** Its code holds but for its packages and its resources: the documentation, the foundations. */
     Code,
 
     /** The other library's assistants have a server and a skill of their own, on another page. */
     Assistants,
 
-    /** The other library's changes are in a changelog of its own. */
-    Changes
+    /** What it solves is not met in the other library's apps: a guide about a browser, or a desktop's window. */
+    Elsewhere
 }
 
 /**
@@ -122,12 +121,11 @@ private val Say: Map<LibraryNote, List<(Language) -> Span>> = mapOf(
         link("set them up", "onları kurun", "/docs/ai-assistants"),
         text(".", ".")
     ),
-    LibraryNote.Changes to listOf(
+    LibraryNote.Elsewhere to listOf(
         text(
-            "The library for Jetpack Compose has numbers and a changelog of its own: ",
-            "Jetpack Compose kütüphanesinin kendi numaraları ve kendi değişiklik günlüğü var: "
-        ),
-        link("its releases", "sürümleri", "${LibraryFacts.ANDROID_REPOSITORY}/releases"),
-        text(".", ".")
+            "What it solves is a browser’s or a desktop window’s: an Android app on Jetpack Compose does not meet it.",
+            "Çözdüğü sorun bir tarayıcının ya da masaüstü penceresinindir: Jetpack Compose'la yazılan bir Android " +
+                "uygulaması onunla karşılaşmaz."
+        )
     )
 )

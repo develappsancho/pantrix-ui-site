@@ -43,7 +43,7 @@ The [README](./README.md) says how to run the site on each platform, and how to 
 - **The site's address is never written by hand.** `site.url` in `gradle.properties` is the one place: a page names it
   as `{{site}}`, the app reads it from `SiteAddress`, and a running stack is served at `SITE_URL`.
 - **A page is content, not code:** Markdown in `content/<language>/`, the same page in English and in Turkish, with the
-  site's own pieces (`:::steps`, `:::tabs`, …). A guide page is written from the library's guides by
+  site's own pieces (`:::steps`, `:::tabs`, …). A guide page is written from its library's guides by
   `./gradlew :core:content:writeGuidePages`.
 - **Every screen has its previews:** four in a `…ScreenPreviews.kt` beside it, the desktop's page and the phone's, each
   in the light and the dark theme. A part of the design system has two, light and dark.
@@ -82,8 +82,8 @@ Run what the change can affect.
 - **The library's version:** `pantrix` in `gradle/libs.versions.toml`, `LibraryFacts.RELEASE` once it is released, the
   content's own lines (Installation, the AI assistants' page and the demo's download in `references.json`), the roadmap,
   the skill written again with the new jar, and the rough sizes of the AI page's files (`FilesSay`).
-- **The library's guides:** `./gradlew :core:content:writeGuidePages`, and the diff of `content/*/docs/guides/` read
-  before the change is handed over.
+- **The libraries' guides:** `./gradlew :core:content:writeGuidePages`, and the diff of `content/*/docs/guides/` and
+  `content/*/android/docs/guides/` read before the change is handed over.
 
 In the pull request, say what was verified, on which platforms, and what was not.
 

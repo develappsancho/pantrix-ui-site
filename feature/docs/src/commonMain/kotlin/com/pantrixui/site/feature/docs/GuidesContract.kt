@@ -7,12 +7,14 @@ import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideEntry
 import com.pantrixui.site.core.model.GuideTopic
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 
 /**
- * The guides page, as its screen draws it: its head, read like any page's, and the library's guides by topic, those
+ * The guides page, as its screen draws it: its head, read like any page's, and the guides of [library] by topic, those
  * that the filter and the chosen topic leave.
  *
+ * @property library the library whose guides it lists.
  * @property page the page's head and what it copies, while it is read and once it has been.
  * @property minutes how long each guide takes to read, by its key.
  * @property query what the filter holds.
@@ -20,6 +22,7 @@ import com.pantrixui.site.core.model.Page
  * @property copied whether the page was just copied: its button says so for a moment.
  */
 data class GuidesUiState(
+    val library: Library = Library.Multiplatform,
     val page: LoadState<Page?> = LoadState.Loading,
     val minutes: Map<String, Int> = emptyMap(),
     val query: String = "",
@@ -41,7 +44,7 @@ data class GuidesUiState(
     /** The guides whose title or summary in [language] holds the filter's words, in the catalogue's order. */
     private fun matching(language: Language): List<GuideEntry> {
         val words = query.trim().lowercase()
-        return GuideCatalogue.entries.filter { guide ->
+        return GuideCatalogue.of(library).filter { guide ->
             words.isEmpty() || words in "${guide.title.of(language)} ${guide.summary.of(language)}".lowercase()
         }
     }

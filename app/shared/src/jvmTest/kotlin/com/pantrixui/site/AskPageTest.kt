@@ -1,7 +1,9 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
+import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -54,6 +56,15 @@ class AskPageTest {
     fun it_leads_back_to_the_page_for_assistants() = siteAt(Route.Ask) {
         press(hasPantrixTag("Link", "askBack"))
         untilAt("/ai")
+    }
+
+    @Test
+    fun the_library_chosen_is_asked_at_its_own_server() = siteAt(Route.Ask, library = Library.Android) {
+        press(hasTestTag("Site_askTab_assistant"))
+        press(hasPantrixTag("Button", "askCopyAddress"))
+        until("the address") { copied() == SiteAddress.mcpAndroid }
+        press(hasPantrixTag("Button", "askCopy_claudeCode"))
+        until("the command") { "pantrix-ui-android" in copied().orEmpty() }
     }
 
     private companion object {

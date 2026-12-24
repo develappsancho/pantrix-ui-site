@@ -34,7 +34,7 @@ Sitenin her platformda nasıl çalıştırılacağını ve nasıl yayına alına
 *   **Gezinme sitenin kendisinindir** (`:core:navigation`); başka bir projenin alabileceği biçimde yazılır.
 *   **Derleme mantığı Kotlin sınıflarıdır:** bir kural eklentisi `build-logic/src/main/kotlin`'de bir `Plugin<Project>`'tir; asla önceden derlenmiş bir `.gradle.kts` betiği değildir.
 *   **Sitenin adresi asla elle yazılmaz.** Tek yeri `gradle.properties`'teki `site.url`'dir: bir sayfa onu `{{site}}` diye anar, uygulama `SiteAddress`'ten okur, çalışan bir yığın `SITE_URL`'de sunulur.
-*   **Bir sayfa kod değil, içeriktir:** `content/<dil>/` altında Markdown; aynı sayfa İngilizce ve Türkçe, sitenin kendi parçalarıyla (`:::steps`, `:::tabs`, …). Bir rehber sayfasını kütüphanenin rehberlerinden `./gradlew :core:content:writeGuidePages` yazar.
+*   **Bir sayfa kod değil, içeriktir:** `content/<dil>/` altında Markdown; aynı sayfa İngilizce ve Türkçe, sitenin kendi parçalarıyla (`:::steps`, `:::tabs`, …). Bir rehber sayfasını kendi kütüphanesinin rehberlerinden `./gradlew :core:content:writeGuidePages` yazar.
 *   **Her ekranın önizlemeleri vardır:** yanındaki bir `…ScreenPreviews.kt`'de dört tane, masaüstünün ve telefonun sayfası, her biri açık ve koyu temada. Tasarım sisteminin bir parçasının iki önizlemesi vardır, açık ve koyu.
 *   **Bir arka uç Spring Boot'tur,** MCP SDK'sının getirdiği Ktor olmadan.
 
@@ -54,7 +54,7 @@ Değişikliğin dokunabileceği her şey koşturulur.
 *   **Ekran görüntüleri,** bir sayfanın görünüşü değişince: `./gradlew :app:shared:verifyRoborazziJvm`. İstenen bir değişiklik `recordRoborazziJvm` ile yeniden kaydedilir; koyu görüntülere de bakılır.
 *   **Yayına alma,** `deploy/`, sunucu ya da web derlemesi değişince: `deploy/deploy.sh local` iki imajı da yapar, yığını `http://localhost:4004`'te çalıştırır ve `deploy/check.sh` ile denetler.
 *   **Kütüphanenin sürümü:** `gradle/libs.versions.toml`'daki `pantrix`, yayınlanınca `LibraryFacts.RELEASE`, içeriğin kendi satırları (Kurulum, yapay zekâ asistanları sayfası ve `references.json`'da demo'nun indirme bağlantısı), yol haritası, yeni jar'la yeniden yazılan beceri ve kodlama asistanları sayfasındaki dosyaların yaklaşık boyutları (`FilesSay`).
-*   **Kütüphanenin rehberleri:** `./gradlew :core:content:writeGuidePages`; değişiklik teslim edilmeden önce `content/*/docs/guides/`'ın farkı okunur.
+*   **Kütüphanelerin rehberleri:** `./gradlew :core:content:writeGuidePages`; değişiklik teslim edilmeden önce `content/*/docs/guides/`'ın ve `content/*/android/docs/guides/`'ın farkı okunur.
 
 Pull request'te neyin doğrulandığı, hangi platformlarda ve neyin doğrulanmadığı söylenir.
 

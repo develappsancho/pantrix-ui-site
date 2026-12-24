@@ -55,13 +55,12 @@ import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.ContentsHeading
 import com.pantrixui.site.core.designsystem.content.ContentsLink
 import com.pantrixui.site.core.designsystem.content.Crumb
 import com.pantrixui.site.core.designsystem.content.FilterChip
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.PageFailed
 import com.pantrixui.site.core.designsystem.content.PageHeader
@@ -83,6 +82,7 @@ import com.pantrixui.site.core.model.ChangeSection
 import com.pantrixui.site.core.model.Changelog
 import com.pantrixui.site.core.model.ContentsEntry
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Release
 import com.pantrixui.site.core.model.Route
@@ -99,7 +99,10 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun ChangelogRoute(onNavigate: (String) -> Unit) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<ChangelogViewModel>(key = "changelog_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<ChangelogViewModel>(key = "changelog_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     val clipboard = rememberPantrixClipboard()
     val uriHandler = LocalUriHandler.current
     BaseScreen(
@@ -118,7 +121,7 @@ fun ChangelogRoute(onNavigate: (String) -> Unit) {
 
 /**
  * The changelog page, drawn from its [state]: its head, the modules' chips and the breaking switch, each version in
- * a card of its own, and the version the roadmap plans next.
+ * a card of its own, and the version the roadmap plans next, which is Compose Multiplatform's.
  *
  * @param state what the page's model holds.
  * @param onAction where what the user does goes.
@@ -162,7 +165,8 @@ private fun ChangelogArticle(
         SiteLayout.Tablet -> 24.dp
         SiteLayout.Phone -> 20.dp
     }
-    PantrixWindowTitle(changelog.title)
+    val plans = state.library == Library.Multiplatform
+    PantrixWindowTitle(state.library.windowTitle(changelog.title))
     ArticlePage(
         contents = versions,
         modifier = modifier,
@@ -170,9 +174,8 @@ private fun ChangelogArticle(
         anchors = anchors,
         articleWidth = CHANGELOG_WIDTH,
         contentsTitle = strings.versions,
-        contentsFooter = { VersionsFooter(onLink) }
+        contentsFooter = { VersionsFooter(plans, onLink) }
     ) {
-        LibraryNotice(LibraryNote.Changes, onLink)
         PageHeader(
             trail = listOf(Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language))),
             title = changelog.title,
@@ -189,8 +192,10 @@ private fun ChangelogArticle(
             Spacer(Modifier.height(gap))
             ReleaseCard(changelog, release, state, onLink, Modifier.pageAnchor(anchors, release.anchor(changelog)))
         }
-        Spacer(Modifier.height(gap))
-        PlannedCard(onClick = { onLink(SiteRoutes.addressOf(Route.Roadmap, language)) })
+        if (plans) {
+            Spacer(Modifier.height(gap))
+            PlannedCard(onClick = { onLink(SiteRoutes.addressOf(Route.Roadmap, language)) })
+        }
     }
 }
 
@@ -255,7 +260,8 @@ private fun ChangelogFilter(
             )
             Spacer(Modifier.weight(1f))
             // The feed of the releases and the file itself are the repository's: they wait for it to open.
-            if (LibraryFacts.REPOSITORY_IS_OPEN) {
+            val library = state.library
+            if (library.repositoryIsOpen) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -272,13 +278,13 @@ private fun ChangelogFilter(
                         )
                         FootLink(
                             strings.followTheReleases,
-                            "${LibraryFacts.REPOSITORY}/releases.atom",
+                            "${library.repository}/releases.atom",
                             "releases",
                             onLink
                         )
                     }
                     val file = if (language == Language.English) "CHANGELOG.md" else "CHANGELOG.tr.md"
-                    FootLink(file, "${LibraryFacts.REPOSITORY}/blob/main/$file", "changelogFile", onLink)
+                    FootLink(file, "${library.repository}/blob/main/$file", "changelogFile", onLink)
                 }
             }
         }
@@ -653,20 +659,28 @@ private fun PlannedCard(onClick: () -> Unit) {
     }
 }
 
-/** The list's links of the changelog's own: the version planned next, and the tool that gives it to an assistant. */
+/**
+ * The list's links of the changelog's own: the version planned next, where the roadmap [plans] one of the library's,
+ * and the tool that gives the changelog to an assistant.
+ */
 @Composable
-private fun VersionsFooter(onLink: (String) -> Unit) {
+private fun VersionsFooter(
+    plans: Boolean,
+    onLink: (String) -> Unit
+) {
     val strings = LocalSiteStrings.current
     val language = LocalLanguage.current
     val muted = SiteTheme.colors.muted
-    ContentsLink(
-        label = buildAnnotatedString {
-            append(LibraryFacts.PLANNED_VERSION)
-            withStyle(SpanStyle(color = muted)) { append(" · ${strings.planned}") }
-        },
-        current = false,
-        tag = "toc_planned"
-    ) { onLink(SiteRoutes.addressOf(Route.Roadmap, language)) }
+    if (plans) {
+        ContentsLink(
+            label = buildAnnotatedString {
+                append(LibraryFacts.PLANNED_VERSION)
+                withStyle(SpanStyle(color = muted)) { append(" · ${strings.planned}") }
+            },
+            current = false,
+            tag = "toc_planned"
+        ) { onLink(SiteRoutes.addressOf(Route.Roadmap, language)) }
+    }
     ContentsHeading(strings.forAssistants, Modifier.padding(top = 18.dp))
     val mono = SiteTheme.type.inlineCode.sized(12.5.sp)
     ContentsLink(

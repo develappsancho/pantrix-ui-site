@@ -2,10 +2,13 @@ package com.pantrixui.site.core.content
 
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -42,5 +45,25 @@ class ResourceContentRepositoryTest {
         assertEquals(english.releases.size, turkish.releases.size)
         assertTrue(english.releases.first().sections.isNotEmpty())
         assertTrue("keyboard-dismissal" in repository.guideMinutes())
+    }
+
+    @Test
+    fun each_library_has_its_own_guides_changelog_and_search() = runTest {
+        val route = Route.Guide("sharing")
+        val android = repository.page(Language.English, route, Library.Android)
+        assertEquals("/android/docs/guides/sharing", android?.path)
+        assertNotEquals(repository.page(Language.English, route)?.description, android?.description)
+        // A page of no library is the same one for both.
+        val installation = Route.Doc("installation")
+        assertSame(
+            repository.page(Language.English, installation),
+            repository.page(Language.English, installation, Library.Android)
+        )
+        assertEquals("1.0.0", repository.changelog(Language.Turkish, Library.Android).releases.last().version)
+        assertFalse("web-fonts" in repository.guideMinutes(Library.Android))
+        val found = repository.searchIndex(Language.English, Library.Android).entries
+        assertTrue(found.none { it.path == "/docs/guides/web-fonts" || it.path.startsWith("/android") })
+        assertTrue(found.any { it.path == "/docs/guides/sharing" })
+        assertTrue(found.any { it.sub.endsWith("com.pantrixui.android.foundation.theme") })
     }
 }

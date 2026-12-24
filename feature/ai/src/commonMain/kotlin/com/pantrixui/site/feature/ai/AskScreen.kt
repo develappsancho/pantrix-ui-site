@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -62,12 +63,11 @@ import com.pantrixui.foundation.token.shape.ShapeSpec
 import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.LandingKicker
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNoticeBand
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.designsystem.content.landingHeading
 import com.pantrixui.site.core.designsystem.content.withCode
@@ -88,7 +88,11 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun AskRoute(onNavigate: (String) -> Unit) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<AskViewModel>(key = "ask_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    // Each library has a server of its own, and what one has answered is not the other's.
+    val viewModel = koinViewModel<AskViewModel>(key = "ask_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     val uriHandler = LocalUriHandler.current
     val clipboard = rememberPantrixClipboard()
     BaseScreen(
@@ -104,9 +108,9 @@ fun AskRoute(onNavigate: (String) -> Unit) {
 }
 
 /**
- * The page that asks the library's MCP server, drawn from its [state], as its design lays it out in each size: the
- * question and where it is looked for, the tools called, and the answer; the reader's own assistant; and the model
- * that comes with the reader's own key.
+ * The page that asks the MCP server of the library the reader has chosen, drawn from its [state], as its design lays
+ * it out in each size: the question and where it is looked for, the tools called, and the answer; the reader's own
+ * assistant; and the model that comes with the reader's own key.
  *
  * @param state what the page's model holds.
  * @param onAction where what the reader does goes.
@@ -132,7 +136,6 @@ fun AskScreen(
         SiteLayout.Phone -> 14.dp
     }
     Column(modifier.fillMaxSize().pantrixVerticalScroll(rememberScrollState())) {
-        LibraryNoticeBand(LibraryNote.Assistants) { onAction(AskAction.Open(it)) }
         LandingBand(padding, gap = gap, lineUnder = false) {
             Head(onAction)
             Tabs(state.tab, onAction)
@@ -502,8 +505,13 @@ private fun ColumnScope.Answer(
     }
 }
 
-/** The server's address as the page writes it: the site's host and `/mcp`, `pantrixui.com/mcp`. */
-internal fun mcpHost(): String = SiteAddress.mcp.substringAfter("://")
+/**
+ * The address of the chosen library's server as the page writes it: the site's host and `/mcp`, `pantrixui.com/mcp`,
+ * and `pantrixui.com/mcp/android`.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun mcpHost(): String = SiteAddress.mcpOf(LocalLibrary.current).substringAfter("://")
 
 /** A finger's height: what a tablet's and a phone's controls are at least. */
 internal val TOUCH = 44.dp

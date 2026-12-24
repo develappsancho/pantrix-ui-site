@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pantrixui.components.elements.switchbutton.PantrixSwitchButton
 import com.pantrixui.components.elements.text.PantrixText
-import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.OnPlatform
@@ -43,8 +42,8 @@ import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Words
 
 /**
- * The system bars guide's sketch: an iPhone in the system's light mode, and an app with a dark theme switch of its own.
- * With `followSystemBars` the status bar and the home indicator follow the app's choice; without it they stay in the
+ * The system bars guide's sketch: a phone in the system's light mode, and an app with a dark theme switch of its own.
+ * With `followSystemBars` the status bar and the line at the foot follow the app's choice; without it they stay in the
  * system's light mode, dark marks on a dark app that cannot be read.
  */
 @Composable
@@ -57,7 +56,7 @@ internal fun SystemBarsSketch() {
     val marks = if (barsDark) Color.White else Color.Black
     SketchFigure(caption = SystemBarsSay.Caption.of(language)) {
         PhoneFrame {
-            OnPlatform(PlatformType.Ios) {
+            OnPlatform(sketchPlatform()) {
                 PantrixTheme(darkTheme = dark, followSystemBars = false) {
                     Box(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
                         Column(Modifier.fillMaxSize()) {
@@ -79,7 +78,7 @@ internal fun SystemBarsSketch() {
                                 )
                             }
                         }
-                        // The home indicator, in the bars' tone.
+                        // The line at the foot, a phone's home indicator or its gesture bar, in the bars' tone.
                         Box(
                             Modifier
                                 .align(Alignment.BottomCenter)
@@ -146,8 +145,8 @@ private object SystemBarsSay {
         "Uygulama sistem gibi açık: çubuklar her türlü okunuyor. Uygulamanın koyu temasını aç."
     )
     val Followed = Words(
-        "The app is dark and the system light: the status bar and the home indicator follow the app.",
-        "Uygulama koyu, sistem açık: durum çubuğu ve ana ekran çizgisi uygulamayı izliyor."
+        "The app is dark and the system light: the bars at its top and its foot follow the app.",
+        "Uygulama koyu, sistem açık: üstündeki ve altındaki çubuklar uygulamayı izliyor."
     )
     val Lost = Words(
         "The bars stay in the system’s light mode: dark marks on a dark app, that cannot be read.",

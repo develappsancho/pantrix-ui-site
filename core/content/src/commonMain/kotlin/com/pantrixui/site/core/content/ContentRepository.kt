@@ -20,17 +20,24 @@ import org.jetbrains.compose.resources.MissingResourceException
 
 /** Where a screen gets the site's content: what the content tool wrote, in each language. */
 interface ContentRepository {
-    /** The page of [route] in [language], or null when the site has no such page. */
+    /**
+     * The page of [route] in [language], [library]'s own where the site has one of each, or null when the site has no
+     * such page.
+     */
     suspend fun page(
         language: Language,
-        route: Route
+        route: Route,
+        library: Library = Library.Multiplatform
     ): Page?
 
-    /** The library's changelog in [language]. */
-    suspend fun changelog(language: Language): Changelog
+    /** The changelog of [library] in [language]. */
+    suspend fun changelog(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): Changelog
 
-    /** How many minutes each of the library's guides takes to read, by its key. */
-    suspend fun guideMinutes(): Map<String, Int>
+    /** How many minutes each guide of [library] takes to read, by its key. */
+    suspend fun guideMinutes(library: Library = Library.Multiplatform): Map<String, Int>
 
     /** The components of [library] in [language], by group. */
     suspend fun componentIndex(
@@ -45,8 +52,11 @@ interface ContentRepository {
         library: Library = Library.Multiplatform
     ): ComponentPage?
 
-    /** What the site's search finds in [language]. */
-    suspend fun searchIndex(language: Language): SearchIndex
+    /** What the site's search finds in [language] for a reader of [library]. */
+    suspend fun searchIndex(
+        language: Language,
+        library: Library = Library.Multiplatform
+    ): SearchIndex
 
     /** The apps built with Pantrix UI in [language], the site first. */
     suspend fun references(language: Language): References
@@ -58,19 +68,20 @@ interface ContentRepository {
  */
 class ResourceContentRepository : ContentRepository {
     private val pages = mutableMapOf<String, Page?>()
-    private val changelogs = mutableMapOf<Language, Changelog>()
-    private var minutes: Map<String, Int>? = null
+    private val changelogs = mutableMapOf<String, Changelog>()
+    private val minutes = mutableMapOf<Library, Map<String, Int>>()
     private val indexes = mutableMapOf<String, ComponentIndex>()
-    private val searches = mutableMapOf<Language, SearchIndex>()
+    private val searches = mutableMapOf<String, SearchIndex>()
     private val components = mutableMapOf<String, ComponentPage?>()
     private val references = mutableMapOf<Language, References>()
     private val lock = Mutex()
 
     override suspend fun page(
         language: Language,
-        route: Route
+        route: Route,
+        library: Library
     ): Page? {
-        val file = ContentFiles.pageFile(language, SiteRoutes.pathOf(route))
+        val file = ContentFiles.pageFile(language, SiteRoutes.pathOf(route, library))
         return lock.withLock {
             pages.getOrPut(file) {
                 val bytes = try {
@@ -88,10 +99,15 @@ class ResourceContentRepository : ContentRepository {
         }
     }
 
-    override suspend fun changelog(language: Language): Changelog = lock.withLock {
-        changelogs.getOrPut(language) {
-            val bytes = Res.readBytes(ContentFiles.changelogFile(language))
-            ContentFiles.json.decodeFromString(Changelog.serializer(), bytes.decodeToString())
+    override suspend fun changelog(
+        language: Language,
+        library: Library
+    ): Changelog {
+        val file = ContentFiles.changelogFile(language, library)
+        return lock.withLock {
+            changelogs.getOrPut(file) {
+                ContentFiles.json.decodeFromString(Changelog.serializer(), Res.readBytes(file).decodeToString())
+            }
         }
     }
 
@@ -129,10 +145,15 @@ class ResourceContentRepository : ContentRepository {
         }
     }
 
-    override suspend fun searchIndex(language: Language): SearchIndex = lock.withLock {
-        searches.getOrPut(language) {
-            val bytes = Res.readBytes(ContentFiles.searchFile(language))
-            ContentFiles.json.decodeFromString(SearchIndex.serializer(), bytes.decodeToString())
+    override suspend fun searchIndex(
+        language: Language,
+        library: Library
+    ): SearchIndex {
+        val file = ContentFiles.searchFile(language, library)
+        return lock.withLock {
+            searches.getOrPut(file) {
+                ContentFiles.json.decodeFromString(SearchIndex.serializer(), Res.readBytes(file).decodeToString())
+            }
         }
     }
 
@@ -143,10 +164,13 @@ class ResourceContentRepository : ContentRepository {
         }
     }
 
-    override suspend fun guideMinutes(): Map<String, Int> = lock.withLock {
-        minutes ?: ContentFiles.json.decodeFromString(
-            MapSerializer(String.serializer(), Int.serializer()),
-            Res.readBytes(ContentFiles.GUIDE_MINUTES).decodeToString()
-        ).also { minutes = it }
+    override suspend fun guideMinutes(library: Library): Map<String, Int> = lock.withLock {
+        minutes.getOrPut(library) {
+            val bytes = Res.readBytes(ContentFiles.guideMinutesFile(library))
+            ContentFiles.json.decodeFromString(
+                MapSerializer(String.serializer(), Int.serializer()),
+                bytes.decodeToString()
+            )
+        }
     }
 }

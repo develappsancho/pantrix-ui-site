@@ -5,22 +5,25 @@ import com.pantrixui.foundation.token.density.PantrixDensity
 import com.pantrixui.site.core.base.UiAction
 import com.pantrixui.site.core.base.UiEffect
 import com.pantrixui.site.core.base.UiState
+import com.pantrixui.site.core.model.Library
 
 /**
  * The theme builder, as its screen draws it: the preset being made, and how its preview is shown.
  *
+ * @property library the library the Kotlin is written for: the preset is the same in both, its fonts' files are not.
  * @property name what the preset is called: its object is the name's letters and digits and `Preset`.
  * @property primary the brand's colour, as `0xFFRRGGBB`.
  * @property hexInput what the colour's field holds, which may be a code half typed.
  * @property corners how round the preset's shapes are.
  * @property face the typeface the preset sets its type in.
  * @property density the density the preset is shown in, which is the theme's to choose and not the preset's.
- * @property platform the platform whose conventions the preview is drawn in.
+ * @property platform the platform whose conventions the preview is drawn in, among the [platforms].
  * @property dark whether the preview shows the preset's dark colours.
  * @property copied whether the Kotlin was just copied: its button says so for a moment.
  * @property codeOpen whether a phone's sheet of the Kotlin is open.
  */
 data class ThemeUiState(
+    val library: Library = Library.Multiplatform,
     val name: String = DEFAULT_NAME,
     val primary: Long = DEFAULT_PRIMARY,
     val hexInput: String = hexOf(DEFAULT_PRIMARY),
@@ -35,6 +38,14 @@ data class ThemeUiState(
     /** The preset's object, as the Kotlin names it: `PantrixPreset`, `BrandPreset` for a name of no letters. */
     val objectName: String
         get() = name.filter { it.isLetterOrDigit() && it.code < ASCII_END }.ifEmpty { "Brand" } + "Preset"
+
+    /** The platforms the preview is offered in: those [library] runs on. */
+    val platforms: List<PlatformType>
+        get() = if (library == Library.Android) listOf(PlatformType.Android) else PlatformType.entries
+
+    /** The platform the preview is drawn in: the one picked, or the library's own where it runs on one alone. */
+    val shownPlatform: PlatformType
+        get() = platform.takeIf { it in platforms } ?: platforms.first()
 
     /** The file the Kotlin is: `PantrixPreset.kt`. */
     val fileName: String
@@ -118,6 +129,9 @@ sealed interface ThemeAction : UiAction {
 
     /** Draws the preview in [type]'s conventions. */
     data class PickPlatform(val type: PlatformType) : ThemeAction
+
+    /** Writes the Kotlin for [library], the one the reader has chosen in the header. */
+    data class ShowLibrary(val library: Library) : ThemeAction
 
     /** Shows the preset's dark colours, or its light ones. */
     data class ShowDark(val dark: Boolean) : ThemeAction

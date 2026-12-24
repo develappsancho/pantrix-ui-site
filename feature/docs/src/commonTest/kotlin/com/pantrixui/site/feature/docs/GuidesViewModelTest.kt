@@ -4,6 +4,7 @@ import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideTopic
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.testing.FakeContentRepository
 import kotlinx.coroutines.Dispatchers
@@ -77,5 +78,16 @@ class GuidesViewModelTest {
         advanceUntilIdle()
         assertTrue(model.state.value.groups(Language.English).isEmpty())
         assertTrue(model.state.value.groups(Language.Turkish).isNotEmpty())
+    }
+
+    @Test
+    fun the_other_library_lists_its_own_guides() = runTest(dispatcher) {
+        val page = guides.copy(path = "/android/docs/guides", title = "Guides of its own")
+        val content = FakeContentRepository(listOf(guides, page))
+        val model = GuidesViewModel(Language.English, content, Library.Android)
+        advanceUntilIdle()
+        assertEquals(LoadState.Loaded(page), model.state.value.page)
+        val shown = model.state.value.groups(Language.English).flatMap { it.guides }
+        assertEquals(GuideCatalogue.of(Library.Android), shown)
     }
 }

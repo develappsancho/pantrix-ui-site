@@ -67,7 +67,13 @@ internal fun FilesSketch() {
                 onSelect = { pictures = it },
                 tag = "sketch_accept"
             )
-            SketchNote((if (picked.isEmpty()) FilesSay.Start else FilesSay.Read).of(language))
+            SketchNote(
+                if (picked.isEmpty()) {
+                    FilesSay.Start.orOfAndroid(FilesSay.StartOnAndroid).of(language)
+                } else {
+                    FilesSay.Read.orOfAndroid(FilesSay.ReadOnAndroid).of(language)
+                }
+            )
         }
     }
 }
@@ -90,9 +96,17 @@ private object FilesSay {
         "Choose a file with the platform’s own picker, or drop one on a desktop and in a browser.",
         "Platformun kendi seçicisiyle bir dosya seç, ya da masaüstünde ve tarayıcıda bir tane bırak."
     )
+    val StartOnAndroid = Words(
+        "Choose a file with the system’s own picker, or drop one from another window.",
+        "Sistemin kendi seçicisiyle bir dosya seç, ya da başka bir pencereden bir tane bırak."
+    )
     val Read = Words(
         "Read in common code: its name, size and type. It stays on this machine.",
         "Ortak kodda okundu: adı, boyutu ve türü. Bu makinede kalıyor."
+    )
+    val ReadOnAndroid = Words(
+        "Read by the app: its name, size and type. It stays on this machine.",
+        "Uygulama okudu: adı, boyutu ve türü. Bu makinede kalıyor."
     )
     val Caption = Words(
         "Pantrix’s own file drop and the platform’s picker, running on this page.",

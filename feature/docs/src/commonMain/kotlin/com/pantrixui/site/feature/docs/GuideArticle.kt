@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pantrixui.foundation.platform.PantrixWindowTitle
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.ContentBlocks
 import com.pantrixui.site.core.designsystem.content.ContentStyle
@@ -31,15 +32,15 @@ import com.pantrixui.site.core.i18n.SiteStrings
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.GuideEntry
 import com.pantrixui.site.core.model.Language
-import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.routing.SiteRoutes
 import com.pantrixui.site.feature.docs.sketch.GuideSketches
 
 /**
- * One of the library's guides as its design lays it out: the trail through the guides, its tags, its sections with
- * their live sketches, and a foot that leads to the text it is written from and to the guides before and after it.
+ * One of a library's guides as its design lays it out: the trail through the guides, its tags, its sections with
+ * their live sketches, and a foot that leads to the text it is written from and to the guides before and after it. A
+ * guide of Compose Multiplatform's alone says so to a reader of the other library.
  */
 @Composable
 internal fun GuideArticle(
@@ -56,7 +57,7 @@ internal fun GuideArticle(
     val language = LocalLanguage.current
     val strings = LocalSiteStrings.current
     val gap = sectionGap(ContentStyle.Guide)
-    PantrixWindowTitle(page.title)
+    PantrixWindowTitle(guide.library.windowTitle(page.title))
     ArticlePage(
         contents = page.contents,
         modifier = modifier,
@@ -64,7 +65,7 @@ internal fun GuideArticle(
         anchors = anchors,
         articleWidth = GUIDE_WIDTH
     ) {
-        LibraryNotice(LibraryNote.Code, onLink)
+        if (guide.library != LocalLibrary.current) LibraryNotice(LibraryNote.Elsewhere, onLink)
         PageHeader(
             trail = listOf(
                 Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language)),
@@ -88,12 +89,12 @@ internal fun GuideArticle(
         Spacer(Modifier.height(gap))
         PageFoot(
             editLabel = strings.editOnGitHub,
-            editHref = guide.source(language).takeIf { LibraryFacts.REPOSITORY_IS_OPEN },
-            checkedWith = strings.checkedWith(LibraryFacts.COMPOSE_VERSION),
+            editHref = guide.source(language).takeIf { guide.library.repositoryIsOpen },
+            checkedWith = strings.checkedWith(guide.library.compose),
             previousLabel = strings.previous,
-            previous = GuideCatalogue.previousOf(guide.key)?.neighbour(language),
+            previous = GuideCatalogue.previousOf(guide.key, guide.library)?.neighbour(language),
             nextLabel = strings.next,
-            next = GuideCatalogue.nextOf(guide.key)?.neighbour(language),
+            next = GuideCatalogue.nextOf(guide.key, guide.library)?.neighbour(language),
             onLink = onLink
         )
     }
@@ -106,7 +107,7 @@ internal fun guideTags(
     strings: SiteStrings
 ): List<PageTag> = listOfNotNull(
     minutes?.let { PageTag(strings.minutesToRead(it)) },
-    PageTag(strings.everyComposeApp, PageTagTone.Accent).takeIf { guide.everyApp },
+    PageTag(strings.everyApp(guide.library.title), PageTagTone.Accent).takeIf { guide.everyApp },
     guide.seenOn.takeIf { it.isNotEmpty() }?.let { PageTag(strings.seenOn(it.toList()), PageTagTone.Success) },
     PageTag(strings.alsoWithoutPantrix).takeIf { guide.withoutPantrix }
 )

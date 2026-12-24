@@ -8,6 +8,7 @@ import com.pantrixui.site.core.content.ReleaseRepository
 import com.pantrixui.site.core.content.ResourceContentRepository
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.feature.adaptive.adaptiveModule
 import com.pantrixui.site.feature.ai.aiModule
 import com.pantrixui.site.feature.android.androidModule
@@ -33,7 +34,7 @@ import org.koin.mp.KoinPlatform
 val siteModule: Module = module {
     single<ContentRepository> { ResourceContentRepository() }
     single<ReleaseRepository> { GitHubReleaseRepository() }
-    single<AskRepository> { McpAskRepository() }
+    factory<AskRepository> { (library: Library) -> McpAskRepository(SiteAddress.mcpOf(library)) }
     single<LibraryMemory> { NoLibraryMemory }
     viewModel { parameters -> SiteViewModel(parameters.get<Language>(), parameters.getOrNull<Library>(), get()) }
 }

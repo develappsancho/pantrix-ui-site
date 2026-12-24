@@ -8,6 +8,7 @@ import com.pantrixui.site.core.base.UiState
 import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SearchIndex
 import com.pantrixui.site.core.model.SearchKind
 import kotlinx.coroutines.Job
@@ -18,21 +19,26 @@ import kotlinx.coroutines.Job
  * @property query what is typed.
  * @property kind the kind of results shown alone, or null for every kind.
  * @property language the language the results are searched in: the site's, unless the reader picks the other.
+ * @property library the library whose pages and API it finds: the one the reader has chosen.
  * @property selected the place of the result the arrows are on, among those shown.
- * @property index what the search finds in [language].
+ * @property index what the search finds in [language] of [library].
  */
 data class SearchUiState(
     val query: String = "",
     val kind: SearchKind? = null,
     val language: Language = Language.English,
+    val library: Library = Library.Multiplatform,
     val selected: Int = 0,
     val index: LoadState<SearchIndex> = LoadState.Loading
 ) : UiState
 
 /** What the reader does in the search. */
 sealed interface SearchAction : UiAction {
-    /** Opens the search afresh, nothing typed and every kind shown, its results in [language]: the site's. */
-    data class Open(val language: Language) : SearchAction
+    /** Opens the search afresh, nothing typed and every kind shown, in the site's [language] and [library]. */
+    data class Open(
+        val language: Language,
+        val library: Library
+    ) : SearchAction
 
     /** Types [query]. */
     data class Type(val query: String) : SearchAction
@@ -56,22 +62,23 @@ sealed interface SearchAction : UiAction {
 /** The search asks nothing of the platform: its palette opens a result and closes itself. */
 sealed interface SearchEffect : UiEffect
 
-/** The model of the search, opened in [language]: what is typed, what is shown, and what it finds. */
+/** The model of the search, opened in [language] for [library]: what is typed, what is shown, and what it finds. */
 class SearchViewModel(
     language: Language,
-    private val content: ContentRepository
-) : BaseViewModel<SearchUiState, SearchAction, SearchEffect>(SearchUiState(language = language)) {
+    private val content: ContentRepository,
+    library: Library = Library.Multiplatform
+) : BaseViewModel<SearchUiState, SearchAction, SearchEffect>(SearchUiState(language = language, library = library)) {
     private var loading: Job? = null
 
     init {
-        load(language)
+        load(language, library)
     }
 
     override fun handle(action: SearchAction) {
         when (action) {
             is SearchAction.Open -> {
                 updateState { copy(query = "", kind = null, selected = 0) }
-                handle(SearchAction.PickLanguage(action.language))
+                show(action.language, action.library)
             }
 
             is SearchAction.Type -> {
@@ -83,10 +90,7 @@ class SearchViewModel(
             }
 
             is SearchAction.PickLanguage -> {
-                if (action.language != state.value.language) {
-                    updateState { copy(language = action.language, selected = 0, index = LoadState.Loading) }
-                    load(action.language)
-                }
+                show(action.language, state.value.library)
             }
 
             is SearchAction.Move -> {
@@ -101,11 +105,24 @@ class SearchViewModel(
         }
     }
 
-    private fun load(language: Language) {
+    /** Finds the pages in [language] of [library] from here on, where it does not already. */
+    private fun show(
+        language: Language,
+        library: Library
+    ) {
+        if (language == state.value.language && library == state.value.library) return
+        updateState { copy(language = language, library = library, selected = 0, index = LoadState.Loading) }
+        load(language, library)
+    }
+
+    private fun load(
+        language: Language,
+        library: Library
+    ) {
         loading?.cancel()
         loading = launch {
-            val index = loadState { content.searchIndex(language) }
-            updateState { if (this.language == language) copy(index = index) else this }
+            val index = loadState { content.searchIndex(language, library) }
+            updateState { if (this.language == language && this.library == library) copy(index = index) else this }
         }
     }
 }

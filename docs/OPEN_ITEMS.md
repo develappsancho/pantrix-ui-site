@@ -47,7 +47,8 @@ Sahibinin kararı (2026-12-24): ayrı bir belge bölümü değil, tek sitede bir
 
 *   [x] **A. Kurulum, yol haritası ve MCP (2026-12-24).** Kurulum'da sekme, yol haritasında "Kullanılabilir · 1.0.0", sunucuda `/mcp/android`.
 *   [x] **B. Seçici, `/android` ve bileşen sayfaları (2026-12-24).** Üst çubukta, hatırlanan ve bağlantıyla paylaşılan bir seçim; bir bileşenin sayfası seçilen kütüphanenin import'unu, kodunu ve API'sini gösterir; ana sayfada proje seçimi. Tamamlandı (2026-12-24): tuvaldeki panolardan yazıldı. Android metni olmayan sayfaların üstünde bunu söyleyen bir satır durur (`LibraryNotice`); C geldikçe o sayfalardan kalkar.
-*   [ ] **C. Rehberler, değişiklik günlüğü, arama ve tema oluşturucu (2026-12-24).** Seçilen kütüphanenin kendi metni, sürümleri ve paketleriyle. Sunucuya sorulan sayfa (`/ai/ask`) da bugün yalnızca Compose Multiplatform'un sunucusuna sorar.
+*   [x] **C. Rehberler, değişiklik günlüğü, arama ve tema oluşturucu (2026-12-24).** Seçilen kütüphanenin kendi metni, sürümleri ve paketleriyle. Tamamlandı (2026-12-24): Android'in 27 rehberi kendi jar'ından yazılır (`writeGuidePages`, `content/*/android/docs/guides/`) ve kendi adresindedir (`/android/docs/guides/sharing`); değişiklik günlüğü ve arama dizini kütüphane başınadır; tema oluşturucu `R.font` yazar; `/ai/ask` seçilen kütüphanenin sunucusuna sorar.
+*   [ ] **D. Belgeler, Temeller, Uyarlanabilir ve yapay zekâ sayfası (2026-12-24).** Giriş, Tema, Platformlar, Formlar, Test ve Uyumluluk ile `/foundations`, `/adaptive` ve `/ai` hâlâ yalnızca Compose Multiplatform için yazılı; Jetpack Compose seçiliyken üstlerindeki satır (`LibraryNotice`) bunu söyler. Kodları paket adı dışında geçerli. Android'in kendi metnini alıp almayacakları ve sırası sahibinin.
 
 ## 5. Görünüş
 

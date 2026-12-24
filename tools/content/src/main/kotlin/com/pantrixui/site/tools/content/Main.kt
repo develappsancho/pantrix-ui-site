@@ -12,7 +12,9 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.References
+import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SearchIndex
+import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import java.io.File
@@ -20,10 +22,10 @@ import kotlin.math.ceil
 
 /**
  * Writes the site's content for the app under `--out`: each page of `--pages` (`<language>/<path>.md`), the guides
- * among them with how long each takes to read, and from the library's documents in `--docs`, the `com.pantrixui:mcp`
- * jar, the changelog and the components, their list and each one's page, in both languages; and from those of the
- * library for Jetpack Compose in `--android-docs`, the `com.pantrixui.android:mcp` jar, its own components. A component
- * the site writes examples of its own for, under `--pages`' `examples` ([SiteExamples]), shows those. The apps built
+ * among them with how long each takes to read; and of each library, from its documents in `--docs`, the
+ * `com.pantrixui:mcp` jar, and in `--android-docs`, the `com.pantrixui.android:mcp` jar, the changelog and the
+ * components, their list and each one's page, and what the site's search finds, in both languages. A component the
+ * site writes examples of its own for, under `--pages`' `examples` ([SiteExamples]), shows those. The apps built
  * with Pantrix UI come from `--pages`' `references.json` ([ReferencesReader]), one file a language. A page names the
  * site's own address as `{{site}}`, written as `--site` gives it, and how many components the library has as
  * `{{components}}` ([LibraryFacts.COMPONENTS], which the build counts in the same jar). What `--out` held before is
@@ -32,34 +34,37 @@ import kotlin.math.ceil
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it.first() to it.last() }
     val folder = File(options.getValue("--pages"))
-    val documents = LibraryDocuments(File(options.getValue("--docs")))
+    val documents = mapOf(
+        Library.Multiplatform to LibraryDocuments(File(options.getValue("--docs"))),
+        Library.Android to LibraryDocuments(File(options.getValue("--android-docs")), Library.Android)
+    )
     val out = File(options.getValue("--out"))
-    val guides = SiteGuides.read(folder)
+    val guides = Library.entries.map { SiteGuides.read(folder, it) }
     val writer = ContentWriter(out)
     val sitePages = SitePages.read(folder, options.getValue("--site"))
-        .map(guides::withMinutes)
-        .map(SiteGuides::withCatalogue)
+        .map { page -> guides.fold(page) { read, ofLibrary -> ofLibrary.withCatalogue(ofLibrary.withMinutes(read)) } }
     val written = writer.write(sitePages)
-    writer.writeMinutes(guides.minutes)
-    val changelogs = changelogsOf(documents)
-    val upcoming = documents.version()
-    writer.writeChangelogs(changelogs.values.map { it.copy(upcoming = upcoming) })
+    guides.forEach { writer.writeMinutes(it.minutes, it.library) }
     val siteExamples = SiteExamples.read(File(folder, SiteExamples.FOLDER))
-    val components = componentsOf(Library.Multiplatform, documents, changelogs, siteExamples)
-    Language.entries.forEach { writer.writeReferences(it, ReferencesReader.read(folder, it, components.functions)) }
-    val indexes = Language.entries.associateWith(components::index)
-    val componentPages = Language.entries.associateWith(components::pages)
-    val count = Language.entries.sumOf { language ->
-        writer.writeComponents(indexes.getValue(language), componentPages.getValue(language))
-    }
-    val androidDocuments = LibraryDocuments(File(options.getValue("--android-docs")), Library.Android)
-    val android = componentsOf(Library.Android, androidDocuments, changelogsOf(androidDocuments), siteExamples)
-    Language.entries.forEach { writer.writeComponents(android.index(it), android.pages(it), Library.Android) }
-    val search = SearchIndexer(documents.library, sitePages, indexes, componentPages)
-    Language.entries.forEach { writer.writeSearch(search.index(it)) }
+    val components = documents.map { (library, ofLibrary) ->
+        val changelogs = changelogsOf(ofLibrary)
+        val upcoming = ofLibrary.version()
+        writer.writeChangelogs(changelogs.values.map { it.copy(upcoming = upcoming) }, library)
+        val read = componentsOf(library, ofLibrary, changelogs, siteExamples)
+        val indexes = Language.entries.associateWith(read::index)
+        val pages = Language.entries.associateWith(read::pages)
+        val search = SearchIndexer(ofLibrary.library, sitePages, indexes, pages, library)
+        Language.entries.forEach { language ->
+            writer.writeComponents(indexes.getValue(language), pages.getValue(language), library)
+            writer.writeSearch(search.index(language), library)
+        }
+        library to read
+    }.toMap()
+    val functions = components.getValue(Library.Multiplatform).functions
+    Language.entries.forEach { writer.writeReferences(it, ReferencesReader.read(folder, it, functions)) }
     println(
-        "Wrote ${written.size} pages, ${guides.minutes.size} guides among them, the changelog and " +
-            "${count / Language.entries.size} components of each library to $out"
+        "Wrote ${written.size} pages, ${guides.sumOf { it.minutes.size }} guides among them, and the changelog and " +
+            "${LibraryFacts.COMPONENTS} components of each library to $out"
     )
 }
 
@@ -169,19 +174,27 @@ internal object SitePages {
 }
 
 /**
- * The guides the site writes itself, `<language>/docs/guides/<key>.md`: each is one the site lists
- * ([GuideCatalogue]), under the name it lists it by, in both languages, or the build stops saying which is not. How
- * long a guide takes to read is counted on its English, and is the same in both.
+ * The guides of [library] the site writes itself, `<language>/docs/guides/<key>.md`, and Pantrix UI Android's in
+ * `<language>/android/docs/guides`: each is one the site lists ([GuideCatalogue]), under the name it lists it by, in
+ * both languages, or the build stops saying which is not. How long a guide takes to read is counted on its English,
+ * and is the same in both.
  *
+ * @property library the library whose guides they are.
  * @property minutes how long each guide takes to read, by its key.
  */
-internal class SiteGuides(val minutes: Map<String, Int>) {
-    /** [page] with how long it takes to read, where it is a guide. */
+internal class SiteGuides(
+    val library: Library,
+    val minutes: Map<String, Int>
+) {
+    private val folder = folderOf(library)
+
+    /** [page] with how long it takes to read, where it is a guide of [library]. */
     fun withMinutes(page: Page): Page {
-        if (!page.path.startsWith(GUIDES)) return page
-        val key = page.path.removePrefix(GUIDES)
-        val entry =
-            checkNotNull(GuideCatalogue.of(key)) { "The site lists no guide called $key: add it to GuideCatalogue" }
+        if (!page.path.startsWith(folder)) return page
+        val key = page.path.removePrefix(folder)
+        val entry = checkNotNull(GuideCatalogue.of(key, library)) {
+            "The site lists no guide of ${library.title} called $key: add it to GuideCatalogue"
+        }
         check(page.title == entry.title.of(page.language)) {
             "The guide $key in ${page.language.code} is called \"${page.title}\"; GuideCatalogue calls it " +
                 "\"${entry.title.of(page.language)}\""
@@ -189,26 +202,25 @@ internal class SiteGuides(val minutes: Map<String, Int>) {
         return page.copy(minutes = minutes.getValue(key))
     }
 
-    companion object {
-        private const val GUIDES = "/docs/guides/"
-
-        /**
-         * [page] as it is copied, where it is the guides page: its head, then each topic with its guides, linked and
-         * with what each answers, as the page lists them from [GuideCatalogue].
-         */
-        fun withCatalogue(page: Page): Page {
-            if (page.path != GUIDES.trimEnd('/')) return page
-            val prefix = if (page.language == Language.English) "" else "/${page.language.code}"
-            val topics = GuideTopic.entries.joinToString("\n\n") { topic ->
-                val guides = GuideCatalogue.entries.filter { it.topic == topic }.joinToString("\n") { guide ->
-                    "- [${guide.title.of(
-                        page.language
-                    )}]($prefix$GUIDES${guide.key}): ${guide.summary.of(page.language)}"
-                }
-                "## ${topic.title.of(page.language)}\n\n${topic.note.of(page.language)}\n\n$guides"
+    /**
+     * [page] as it is copied, where it is the guides page of [library]: its head, then each topic with its guides,
+     * linked and with what each answers, as the page lists them from [GuideCatalogue].
+     */
+    fun withCatalogue(page: Page): Page {
+        if (page.path != folder.trimEnd('/')) return page
+        val prefix = if (page.language == Language.English) "" else "/${page.language.code}"
+        val topics = GuideTopic.entries.joinToString("\n\n") { topic ->
+            val guides = GuideCatalogue.of(library).filter { it.topic == topic }.joinToString("\n") { guide ->
+                "- [${guide.title.of(page.language)}]($prefix$folder${guide.key}): ${guide.summary.of(page.language)}"
             }
-            return page.copy(markdown = listOfNotNull(page.markdown, topics).joinToString("\n\n"))
+            "## ${topic.title.of(page.language)}\n\n${topic.note(library).of(page.language)}\n\n$guides"
         }
+        return page.copy(markdown = listOfNotNull(page.markdown, topics).joinToString("\n\n"))
+    }
+
+    companion object {
+        /** Where the pages of [library]'s guides are, in no language: `/docs/guides/`, `/android/docs/guides/`. */
+        fun folderOf(library: Library): String = SiteRoutes.pathOf(Route.Guides, library) + "/"
 
         /** How many words a reader reads in a minute, what a guide's time to read is counted by. */
         private const val WORDS_A_MINUTE = 200.0
@@ -216,18 +228,24 @@ internal class SiteGuides(val minutes: Map<String, Int>) {
         private val FENCED_CODE = Regex("```.*?```", RegexOption.DOT_MATCHES_ALL)
         private val WORD = Regex("""\w+""")
 
-        /** The guides of [folder]: every one there in both languages, or the build stops. */
-        fun read(folder: File): SiteGuides {
-            fun keys(language: Language) = File(folder, "${language.code}$GUIDES").listFiles().orEmpty()
+        /** The guides of [library] in [folder]: every one there in both languages, or the build stops. */
+        fun read(
+            folder: File,
+            library: Library
+        ): SiteGuides {
+            fun keys(language: Language) = File(folder, "${language.code}${folderOf(library)}").listFiles().orEmpty()
                 .filter { it.extension == "md" }.associate { it.nameWithoutExtension to it }
             val english = keys(Language.English)
             val turkish = keys(Language.Turkish)
             check(english.keys == turkish.keys) {
-                "Guides in one language only: ${(english.keys - turkish.keys) + (turkish.keys - english.keys)}"
+                "Guides of ${library.title} in one language only: " +
+                    "${(english.keys - turkish.keys) + (turkish.keys - english.keys)}"
             }
-            val unwritten = GuideCatalogue.entries.map { it.key } - english.keys
-            if (unwritten.isNotEmpty()) println("Guides the site lists and has not written yet: $unwritten")
-            return SiteGuides(english.mapValues { (_, file) -> minutesOf(file.readText()) }.toSortedMap())
+            val unwritten = GuideCatalogue.of(library).map { it.key } - english.keys
+            if (unwritten.isNotEmpty()) {
+                println("Guides of ${library.title} the site lists and has not written yet: $unwritten")
+            }
+            return SiteGuides(library, english.mapValues { (_, file) -> minutesOf(file.readText()) }.toSortedMap())
         }
 
         /** How many minutes [source], a guide, takes to read: its words outside its code, at least one minute. */
@@ -251,31 +269,36 @@ internal class ContentWriter(private val out: File) {
         }
     }
 
-    /** Writes how long each guide takes to read, by its key. */
-    fun writeMinutes(minutes: Map<String, Int>) {
-        File(out, ContentFiles.GUIDE_MINUTES).apply { parentFile.mkdirs() }.writeText(
+    /** Writes how long each guide of [library] takes to read, by its key. */
+    fun writeMinutes(
+        minutes: Map<String, Int>,
+        library: Library
+    ) {
+        File(out, ContentFiles.guideMinutesFile(library)).apply { parentFile.mkdirs() }.writeText(
             ContentFiles.json.encodeToString(MapSerializer(String.serializer(), Int.serializer()), minutes)
         )
     }
 
-    /** Writes [library]'s components in a language, [index], and each one's page of [pages]; says how many. */
+    /** Writes [library]'s components in a language, [index], and each one's page of [pages]. */
     fun writeComponents(
         index: ComponentIndex,
         pages: List<ComponentPage>,
-        library: Library = Library.Multiplatform
-    ): Int {
+        library: Library
+    ) {
         File(out, ContentFiles.componentIndexFile(index.language, library)).apply { parentFile.mkdirs() }
             .writeText(ContentFiles.json.encodeToString(ComponentIndex.serializer(), index))
         pages.forEach { page ->
             File(out, ContentFiles.componentFile(page.language, page.card.key, library)).apply { parentFile.mkdirs() }
                 .writeText(ContentFiles.json.encodeToString(ComponentPage.serializer(), page))
         }
-        return pages.size
     }
 
-    /** Writes what the site's search finds in one language. */
-    fun writeSearch(index: SearchIndex) {
-        File(out, ContentFiles.searchFile(index.language)).apply { parentFile.mkdirs() }
+    /** Writes what the site's search finds in one language, for a reader of [library]. */
+    fun writeSearch(
+        index: SearchIndex,
+        library: Library
+    ) {
+        File(out, ContentFiles.searchFile(index.language, library)).apply { parentFile.mkdirs() }
             .writeText(ContentFiles.json.encodeToString(SearchIndex.serializer(), index))
     }
 
@@ -288,10 +311,13 @@ internal class ContentWriter(private val out: File) {
             .writeText(ContentFiles.json.encodeToString(References.serializer(), references))
     }
 
-    /** Writes each of [changelogs], one a language. */
-    fun writeChangelogs(changelogs: List<Changelog>) {
+    /** Writes each of [changelogs], [library]'s, one a language. */
+    fun writeChangelogs(
+        changelogs: List<Changelog>,
+        library: Library
+    ) {
         changelogs.forEach { changelog ->
-            File(out, ContentFiles.changelogFile(changelog.language)).apply { parentFile.mkdirs() }
+            File(out, ContentFiles.changelogFile(changelog.language, library)).apply { parentFile.mkdirs() }
                 .writeText(ContentFiles.json.encodeToString(Changelog.serializer(), changelog))
         }
     }

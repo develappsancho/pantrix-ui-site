@@ -8,6 +8,7 @@ application {
 
 dependencies {
     implementation(projects.core.model)
+    implementation(projects.core.routing)
     implementation(libs.markdown)
     implementation(libs.kotlinx.serialization.json)
     // The library's documents, which the tests read the library's components from: the jar alone.

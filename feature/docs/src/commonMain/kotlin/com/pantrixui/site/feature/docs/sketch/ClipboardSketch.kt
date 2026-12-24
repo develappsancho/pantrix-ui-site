@@ -22,6 +22,7 @@ import com.pantrixui.components.elements.button.ButtonVariant
 import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -29,6 +30,7 @@ import com.pantrixui.site.core.designsystem.content.SketchFigure
 import com.pantrixui.site.core.designsystem.content.SketchNote
 import com.pantrixui.site.core.designsystem.content.SketchSwitch
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -104,7 +106,10 @@ internal fun ClipboardSketch() {
         }
         SketchControls {
             SketchChoice(
-                options = Where.entries.map { it to it.label.of(language) },
+                // An Android app is never on a page that has no clipboard.
+                options = Where.entries
+                    .filter { it != Where.Http || LocalLibrary.current != Library.Android }
+                    .map { it to it.label.of(language) },
                 selected = platform,
                 onSelect = {
                     platform = it

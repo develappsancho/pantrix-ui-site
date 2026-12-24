@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -50,6 +51,7 @@ import com.pantrixui.foundation.testing.TestTagPolicy
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
@@ -62,6 +64,7 @@ import com.pantrixui.site.core.designsystem.inCapitals
 import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Block
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.model.Token
 import com.pantrixui.site.core.model.Words
@@ -174,13 +177,26 @@ internal fun AiSketch() {
                         .background(PantrixTheme.colors.primary.container, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                CodeView(plainCode(if (fix) WITH_SERVER else GUESSED), compact = true)
+                CodeView(plainCode(if (fix) ofLibrary(WITH_SERVER) else GUESSED), compact = true)
             }
         }
         SketchControls {
-            SketchSwitch(code = "pantrix-ui MCP", checked = fix, onToggle = { fix = !fix }, tag = "sketch_mcp")
+            val server = if (LocalLibrary.current == Library.Android) "pantrix-ui-android MCP" else "pantrix-ui MCP"
+            SketchSwitch(code = server, checked = fix, onToggle = { fix = !fix }, tag = "sketch_mcp")
             SketchNote((if (fix) ToolSay.Asked else ToolSay.Guessed).of(language))
         }
+    }
+}
+
+/** [code], an app's with Compose Multiplatform, as the chosen library's has it: its packages and its resources. */
+@Composable
+@ReadOnlyComposable
+private fun ofLibrary(code: String): String = when (val library = LocalLibrary.current) {
+    Library.Multiplatform -> code
+
+    Library.Android -> {
+        code.replace("Res.string.", "R.string.")
+            .replace("${Library.Multiplatform.packageName}.components", "${library.packageName}.components")
     }
 }
 
@@ -356,9 +372,9 @@ internal fun ChartExportSketch() {
 internal fun DetektSketch() {
     val language = LocalLanguage.current
     var fixed by rememberSaveable { mutableStateOf(false) }
-    SketchFigure(caption = ToolSay.DetektCaption.of(language)) {
+    SketchFigure(caption = ToolSay.detekt(LocalLibrary.current).of(language)) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            CodeView(plainCode(if (fixed) DETEKT_AFTER else DETEKT_BEFORE), compact = true)
+            CodeView(plainCode(if (fixed) ofLibrary(DETEKT_AFTER) else DETEKT_BEFORE), compact = true)
             if (!fixed) {
                 Finding("NoMaterialImport", ToolSay.Material.of(language))
                 Finding("FixedSideLayout", ToolSay.Side.of(language))
@@ -578,11 +594,12 @@ private object ToolSay {
             "İki bulgu: her biri düzeltilir ya da gerekçesiyle bastırılır."
         )
     val Clean = Words("Put right: PantrixText, and padding at the start.", "Düzeltildi: PantrixText ve baştaki boşluk.")
-    val DetektCaption =
-        Words(
-            "The rules of com.pantrixui:detekt-rules, as they find and as they are put right.",
-            "com.pantrixui:detekt-rules'un kuralları, buldukları ve düzeltilişleriyle."
-        )
+
+    fun detekt(library: Library) = Words(
+        "The rules of ${library.packageName}:detekt-rules, as they find and as they are put right.",
+        "${library.packageName}:detekt-rules'un kuralları, buldukları ve düzeltilişleriyle."
+    )
+
     val ToMaterial = Words(
         "This page’s own colours, as the bridge hands them to a Material screen inside it.",
         "Bu sayfanın kendi renkleri, köprünün içindeki bir Material ekranına verdiği gibi."

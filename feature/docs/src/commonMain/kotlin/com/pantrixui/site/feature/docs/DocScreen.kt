@@ -15,6 +15,7 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.ContentBlocks
 import com.pantrixui.site.core.designsystem.content.Crumb
@@ -46,8 +47,12 @@ fun DocRoute(
     onSearch: () -> Unit
 ) {
     val language = LocalLanguage.current
-    // A page in another language is another model: the one in this entry's store for it, or a new one.
-    val viewModel = koinViewModel<DocViewModel>(key = "doc_${language.code}") { parametersOf(route, language) }
+    val library = LocalLibrary.current
+    // A page in another language or of another library is another model: the one in this entry's store for it, or a new
+    // one.
+    val viewModel = koinViewModel<DocViewModel>(key = "doc_${language.code}_${library.key}") {
+        parametersOf(route, language, library)
+    }
     val clipboard = rememberPantrixClipboard()
     val uriHandler = LocalUriHandler.current
     BaseScreen(
@@ -62,11 +67,12 @@ fun DocRoute(
     ) { state, onAction ->
         DocScreen(
             state = state,
-            path = SiteRoutes.pathOf(route),
+            path = SiteRoutes.pathOf(route, library),
             onAction = onAction,
             onNavigate = onNavigate,
             onSearch = onSearch,
-            guide = (route as? Route.Guide)?.let { GuideCatalogue.of(it.key) }
+            // A guide the chosen library has none of is the other's, and says so.
+            guide = (route as? Route.Guide)?.let { GuideCatalogue.of(it.key, library) ?: GuideCatalogue.of(it.key) }
         )
     }
 }

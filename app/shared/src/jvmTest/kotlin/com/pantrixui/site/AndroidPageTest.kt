@@ -19,7 +19,7 @@ class AndroidPageTest {
             hasPantrixTag("Button", "androidBrowse") to "/android/components",
             hasPantrixTag("Card", "androidNext_installation") to "/docs/installation",
             hasPantrixTag("Card", "androidNext_components") to "/android/components",
-            hasPantrixTag("Card", "androidNext_material3") to "/docs/guides/material3"
+            hasPantrixTag("Card", "androidNext_material3") to "/android/docs/guides/material3"
         ).forEach { (way, path) ->
             press(way)
             untilAt(path)

@@ -27,8 +27,10 @@ import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SiteAddress
@@ -36,28 +38,29 @@ import com.pantrixui.site.core.routing.SiteRoutes
 import kotlin.io.encoding.Base64
 
 /**
- * The server in the reader's own assistant: its address to copy, and the way into four of them. Cursor's link and
- * VS Code's command are the ones their documents give: VS Code documents no link a page opens.
+ * The chosen library's server in the reader's own assistant: its address to copy, and the way into four of them.
+ * Cursor's link and VS Code's command are the ones their documents give: VS Code documents no link a page opens.
  */
 @Composable
 internal fun AssistantPanel(onAction: (AskAction) -> Unit) {
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
     val colors = PantrixTheme.colors
+    val library = LocalLibrary.current
     Column(verticalArrangement = Arrangement.spacedBy(if (layout == SiteLayout.Phone) 12.dp else 16.dp)) {
         PantrixText(text = AskSay.AssistantLead.of(language), style = small(15.sp), color = colors.textSecondary)
         Address(onAction)
         val cards: List<@Composable (Modifier) -> Unit> = listOf(
             {
-                ClientCard("Claude Code", AskSay.ClaudeCode.of(language), it) {
-                    Command(CLAUDE_CODE, onAction, "claudeCode")
+                ClientCard("Claude Code", AskSay.claudeCode(library).of(language), it) {
+                    Command(claudeCodeCommands(library), onAction, "claudeCode")
                 }
             },
             {
                 ClientCard("Cursor", AskSay.Cursor.of(language), it) {
                     PantrixButton(
                         text = AskSay.AddToCursor.of(language),
-                        onClick = { onAction(AskAction.OpenUrl(cursorLink())) },
+                        onClick = { onAction(AskAction.OpenUrl(cursorLink(library))) },
                         variant = ButtonVariant.Outline,
                         size = waySize(),
                         tagKey = "askCursor"
@@ -66,7 +69,7 @@ internal fun AssistantPanel(onAction: (AskAction) -> Unit) {
             },
             {
                 ClientCard("VS Code", AskSay.VsCode.of(language), it) {
-                    Command(listOf(vsCodeCommand()), onAction, "vsCode")
+                    Command(listOf(vsCodeCommand(library)), onAction, "vsCode")
                 }
             },
             {
@@ -99,10 +102,11 @@ private fun Address(onAction: (AskAction) -> Unit) {
     val language = LocalLanguage.current
     val phone = SiteTheme.layout == SiteLayout.Phone
     val colors = PantrixTheme.colors
+    val server = SiteAddress.mcpOf(LocalLibrary.current)
     val copy: @Composable () -> Unit = {
         PantrixButton(
             text = AskSay.CopyAddress.of(language),
-            onClick = { onAction(AskAction.Copy(SiteAddress.mcp)) },
+            onClick = { onAction(AskAction.Copy(server)) },
             variant = ButtonVariant.Outline,
             size = if (SiteTheme.layout == SiteLayout.Desktop) ButtonSize.Small else ButtonSize.Medium,
             fullWidth = phone,
@@ -115,7 +119,7 @@ private fun Address(onAction: (AskAction) -> Unit) {
         .padding(start = if (phone) 12.dp else 14.dp, end = if (phone) 12.dp else 6.dp, top = 6.dp, bottom = 6.dp)
     val address: @Composable (Modifier) -> Unit = {
         PantrixText(
-            text = SiteAddress.mcp,
+            text = server,
             style = mono(15.sp, FontWeight.SemiBold),
             color = colors.primary.onContainer,
             modifier = it
@@ -223,28 +227,44 @@ internal fun KeyPanel(onAction: (AskAction) -> Unit) {
     }
 }
 
-/** Cursor's link that adds the server: the server as `mcp.json` has it, in base64 (cursor.com/docs, MCP links). */
-internal fun cursorLink(): String {
-    val config = """{"url":"${SiteAddress.mcp}"}"""
-    return "cursor://anysphere.cursor-deeplink/mcp/install?name=$SERVER&config=" +
+/**
+ * Cursor's link that adds the server of [library]: the server as `mcp.json` has it, in base64 (cursor.com/docs, MCP
+ * links).
+ */
+internal fun cursorLink(library: Library = Library.Multiplatform): String {
+    val config = """{"url":"${SiteAddress.mcpOf(library)}"}"""
+    return "cursor://anysphere.cursor-deeplink/mcp/install?name=${serverOf(library)}&config=" +
         Base64.encode(config.encodeToByteArray())
 }
 
-/** VS Code's command that adds the server to the user's profile (code.visualstudio.com/docs, MCP configuration). */
-internal fun vsCodeCommand(): String =
-    """code --add-mcp '{"name":"$SERVER","type":"http","url":"${SiteAddress.mcp}"}'"""
+/**
+ * VS Code's command that adds the server of [library] to the user's profile (code.visualstudio.com/docs, MCP
+ * configuration).
+ */
+internal fun vsCodeCommand(library: Library = Library.Multiplatform): String =
+    """code --add-mcp '{"name":"${serverOf(library)}","type":"http","url":"${SiteAddress.mcpOf(library)}"}'"""
 
 /**
- * Claude Code's commands that add the plugin, which brings the server and the skill, for the whole project: its
- * `.claude/settings.json`, which the team gets through git.
+ * Claude Code's commands that add the server of [library] for the whole project, whose files the team gets through
+ * git: Compose Multiplatform's comes in a plugin, which brings the skill too; Pantrix UI Android has none, and its
+ * server is added by its address.
  */
-private val CLAUDE_CODE = listOf(
-    "claude plugin marketplace add ${LibraryFacts.PACKAGES_REPOSITORY} --scope project",
-    "claude plugin install pantrix-ui@pantrix-ui --scope project"
-)
+internal fun claudeCodeCommands(library: Library): List<String> = when (library) {
+    Library.Multiplatform -> listOf(
+        "claude plugin marketplace add ${LibraryFacts.PACKAGES_REPOSITORY} --scope project",
+        "claude plugin install pantrix-ui@pantrix-ui --scope project"
+    )
 
-/** The server's name in an assistant's settings. */
-private const val SERVER = "pantrix-ui"
+    Library.Android -> listOf(
+        "claude mcp add -t http --scope project ${serverOf(library)} ${SiteAddress.mcpOf(library)}"
+    )
+}
+
+/** What an assistant is told the server of [library] is called: the name of the library's own skill. */
+private fun serverOf(library: Library): String = when (library) {
+    Library.Multiplatform -> "pantrix-ui"
+    Library.Android -> "pantrix-ui-android"
+}
 
 /** How wide a desktop's card of the key runs at most. */
 private val KEY_WIDTH = 760.dp

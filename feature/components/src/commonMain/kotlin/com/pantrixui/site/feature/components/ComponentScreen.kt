@@ -158,9 +158,9 @@ private fun ComponentArticle(
         scrollState = scrollState,
         anchors = anchors,
         contentsFooter = {
-            if (LibraryFacts.REPOSITORY_IS_OPEN) {
+            if (page.library.repositoryIsOpen) {
                 Spacer(Modifier.height(16.dp))
-                FooterLink(strings.reportAProblem, "${LibraryFacts.REPOSITORY}/issues", "issues", onLink)
+                FooterLink(strings.reportAProblem, "${page.library.repository}/issues", "issues", onLink)
             }
         }
     ) {

@@ -47,7 +47,8 @@ The owner's decision (2026-12-24): not a documentation of its own but a library 
 
 *   [x] **A. Installation, the roadmap and MCP (2026-12-24).** A tab in Installation, "Available · 1.0.0" on the roadmap, `/mcp/android` on the server.
 *   [x] **B. The switch, `/android` and the components' pages (2026-12-24).** A choice in the header, remembered and shared by a link; a component's page shows the chosen library's import, code and API; a choice of project on the home page. Done (2026-12-24): written from the canvas's boards. A page with no text for Android has a line at its top that says so (`LibraryNotice`), which goes from each as C comes.
-*   [ ] **C. Guides, changelog, search and the theme builder (2026-12-24).** With the chosen library's own text, versions and packages. The page that asks the server (`/ai/ask`) asks Compose Multiplatform's alone today, too.
+*   [x] **C. Guides, changelog, search and the theme builder (2026-12-24).** With the chosen library's own text, versions and packages. Done (2026-12-24): Android's 27 guides are written from its own jar (`writeGuidePages`, `content/*/android/docs/guides/`) at addresses of their own (`/android/docs/guides/sharing`); the changelog and the search's index are one a library; the theme builder writes `R.font`; and `/ai/ask` asks the chosen library's server.
+*   [ ] **D. The documentation, Foundations, Adaptive UI and the AI page (2026-12-24).** Introduction, Theming, Platforms, Forms, Testing and Compatibility, and `/foundations`, `/adaptive` and `/ai`, are still written for Compose Multiplatform alone; with Jetpack Compose chosen the line at their top (`LibraryNotice`) says so. Their code holds but for the package's name. Whether they get a text of Android's own, and when, is the owner's.
 
 ## 5. Looks
 

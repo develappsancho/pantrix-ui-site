@@ -6,6 +6,7 @@ import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,7 +23,8 @@ import kotlin.time.Duration.Companion.seconds
 class DocViewModel(
     private val route: Route,
     private val language: Language,
-    private val content: ContentRepository
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
 ) : BaseViewModel<DocUiState, DocAction, DocEffect>(DocUiState()) {
     private var copiedReset: Job? = null
 
@@ -58,7 +60,7 @@ class DocViewModel(
     private fun load() {
         updateState { copy(page = LoadState.Loading) }
         launch {
-            val page = loadState { content.page(language, route) }
+            val page = loadState { content.page(language, route, library) }
             updateState { copy(page = page) }
         }
     }

@@ -2,15 +2,17 @@ package com.pantrixui.site.tools.content
 
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The library's guides as the site's guide pages, from guides written here by hand in the documents' form. */
 class GuidePagesTest {
-    private val pages = GuidePages(setOf("files", "clipboard", "typography"))
+    private val pages = GuidePages(guides = setOf("files", "clipboard", "typography"))
 
     private val english =
         """
@@ -185,5 +187,30 @@ class GuidePagesTest {
         assertTrue(aside in phone, phone)
         val window = pages.page("typography", Language.English, english, english, "Type")
         assertTrue("when nothing was.\n\n:::sketch typography\n:::\n\n### Why" in window, window)
+    }
+
+    @Test
+    fun a_guide_of_the_other_library_loses_its_byline_and_keeps_its_links_to_the_open_repository() {
+        val file = "https://github.com/develappsancho/pantrix-ui-android/blob/main/CONTRIBUTING.md#the-demo"
+        val text =
+            """
+            # Sharing
+
+            **Jetpack Compose** · Android · 24 December 2026
+
+            This document explains why sending a text leaves the app.
+
+            ## 1. The Problem
+
+            See [the demo]($file) and [the clipboard](../guides/clipboard.md): Android's own.
+
+            ## 2. Android's Chooser and Kotlin's Types
+            """.trimIndent()
+        val page = GuidePages(Library.Android).page("sharing", Language.English, text, text, "Sending a text")
+        assertFalse("24 December" in page, page)
+        assertTrue("description: Why sending a text leaves the app." in page, page)
+        assertTrue("[the demo]($file)" in page, page)
+        assertTrue("[the clipboard](/docs/guides/clipboard)" in page, page)
+        assertTrue("## 2. Android's chooser and Kotlin's types {#" in page, "a name keeps its capital: $page")
     }
 }

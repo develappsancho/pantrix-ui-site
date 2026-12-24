@@ -25,8 +25,8 @@ import org.jetbrains.compose.resources.ResourcesExtension
  * folder, and given to the module as its Compose resources: one JSON file for each page in each language, read when
  * the page is opened.
  *
- * It also gives the module `writeGuidePages`, run by hand when the library's guides change: it writes the guide
- * pages in `content` from the library's documents, and they are committed with the site.
+ * It also gives the module `writeGuidePages`, run by hand when a library's guides change: it writes the guide pages in
+ * `content` from the two libraries' documents, and they are committed with the site.
  */
 class ContentConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -64,10 +64,11 @@ class ContentConventionPlugin : Plugin<Project> {
 
         tasks.register<WriteGuidePages>("writeGuidePages") {
             group = "site"
-            description = "Writes the guide pages in content/ from the library's guides. Run by hand."
+            description = "Writes the guide pages in content/ from the libraries' guides. Run by hand."
             classpath = tool
             mainClass.set(GUIDES_MAIN)
             libraryDocuments.from(documents)
+            androidLibraryDocuments.from(androidDocuments)
             contentDirectory.set(rootProject.layout.projectDirectory.dir("content"))
         }
 
@@ -98,7 +99,10 @@ abstract class GenerateSiteContent : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val libraryDocuments: ConfigurableFileCollection
 
-    /** The documents of the library for Jetpack Compose, the `com.pantrixui.android:mcp` jar: its components. */
+    /**
+     * The documents of the library for Jetpack Compose, the `com.pantrixui.android:mcp` jar: its components and its
+     * changelog.
+     */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidLibraryDocuments: ConfigurableFileCollection
@@ -132,8 +136,9 @@ abstract class GenerateSiteContent : JavaExec() {
 }
 
 /**
- * Runs the content tool's guide writer: the library's guides in [libraryDocuments] in, the site's guide pages in
- * [contentDirectory] out. The pages are the site's sources, so the task has no outputs and runs whenever it is asked.
+ * Runs the content tool's guide writer: the two libraries' guides in [libraryDocuments] and [androidLibraryDocuments]
+ * in, the site's guide pages in [contentDirectory] out. The pages are the site's sources, so the task has no outputs
+ * and runs whenever it is asked.
  */
 abstract class WriteGuidePages : JavaExec() {
     /** The library's documents, the `com.pantrixui:mcp` jar: the guides in both languages come from it. */
@@ -141,7 +146,12 @@ abstract class WriteGuidePages : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val libraryDocuments: ConfigurableFileCollection
 
-    /** The site's pages, `content/<language>/…`: the guides go under `docs/guides`. */
+    /** The documents of the library for Jetpack Compose, the `com.pantrixui.android:mcp` jar: its own guides. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidLibraryDocuments: ConfigurableFileCollection
+
+    /** The site's pages, `content/<language>/…`: the guides go under `docs/guides`, and `android/docs/guides`. */
     @get:Internal
     abstract val contentDirectory: DirectoryProperty
 
@@ -151,6 +161,8 @@ abstract class WriteGuidePages : JavaExec() {
                 listOf(
                     "--docs",
                     libraryDocuments.singleFile.absolutePath,
+                    "--android-docs",
+                    androidLibraryDocuments.singleFile.absolutePath,
                     "--out",
                     contentDirectory.get().asFile.absolutePath
                 )

@@ -6,22 +6,25 @@ import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The model of the guides page: it reads the page's head and how long each guide takes to read in [language], and
- * keeps the filter and the chosen topic.
+ * The model of the guides page: it reads the page's head and how long each guide of [library] takes to read in
+ * [language], and keeps the filter and the chosen topic.
  *
  * @param language the language it is read in.
  * @param content where its content is read from.
+ * @param library the library whose guides it lists.
  */
 class GuidesViewModel(
     private val language: Language,
-    private val content: ContentRepository
-) : BaseViewModel<GuidesUiState, GuidesAction, DocEffect>(GuidesUiState()) {
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
+) : BaseViewModel<GuidesUiState, GuidesAction, DocEffect>(GuidesUiState(library)) {
     private var copiedReset: Job? = null
 
     init {
@@ -60,9 +63,9 @@ class GuidesViewModel(
     private fun load() {
         updateState { copy(page = LoadState.Loading) }
         launch {
-            val page = loadState { content.page(language, Route.Guides) }
+            val page = loadState { content.page(language, Route.Guides, library) }
             // A guide not written yet has no time to read: its card says nothing of it.
-            val minutes = loadState { content.guideMinutes() }.valueOrNull.orEmpty()
+            val minutes = loadState { content.guideMinutes(library) }.valueOrNull.orEmpty()
             updateState { copy(page = page, minutes = minutes) }
         }
     }

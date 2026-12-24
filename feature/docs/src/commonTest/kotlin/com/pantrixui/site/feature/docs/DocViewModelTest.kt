@@ -2,6 +2,7 @@ package com.pantrixui.site.feature.docs
 
 import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.testing.FakeContentRepository
@@ -121,5 +122,15 @@ class DocViewModelTest {
         assertEquals(DocEffect.Navigate("/tr/docs/theming"), model.effects.first())
         model.onAction(DocAction.OpenLink("https://github.com/develappsancho/pantrix-ui-cmp"))
         assertIs<DocEffect.OpenUrl>(model.effects.first())
+    }
+
+    @Test
+    fun a_guide_is_read_in_the_library_chosen() = runTest(dispatcher) {
+        val sharing = installation.copy(path = "/docs/guides/sharing")
+        val android = sharing.copy(path = "/android/docs/guides/sharing", title = "Android's own")
+        val content = FakeContentRepository(listOf(sharing, android))
+        val model = DocViewModel(Route.Guide("sharing"), Language.English, content, Library.Android)
+        advanceUntilIdle()
+        assertEquals(LoadState.Loaded(android), model.state.value.page)
     }
 }

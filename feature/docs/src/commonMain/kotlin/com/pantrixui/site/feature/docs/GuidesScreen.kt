@@ -46,12 +46,11 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.base.LoadState
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.ArticlePage
 import com.pantrixui.site.core.designsystem.content.Crumb
 import com.pantrixui.site.core.designsystem.content.FilterChip
 import com.pantrixui.site.core.designsystem.content.FilterField
-import com.pantrixui.site.core.designsystem.content.LibraryNote
-import com.pantrixui.site.core.designsystem.content.LibraryNotice
 import com.pantrixui.site.core.designsystem.content.LinkCard
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.PageFailed
@@ -83,7 +82,10 @@ fun GuidesRoute(
     onSearch: () -> Unit
 ) {
     val language = LocalLanguage.current
-    val viewModel = koinViewModel<GuidesViewModel>(key = "guides_${language.code}") { parametersOf(language) }
+    val library = LocalLibrary.current
+    val viewModel = koinViewModel<GuidesViewModel>(key = "guides_${language.code}_${library.key}") {
+        parametersOf(language, library)
+    }
     val clipboard = rememberPantrixClipboard()
     val uriHandler = LocalUriHandler.current
     BaseScreen(
@@ -130,7 +132,12 @@ fun GuidesScreen(
         is LoadState.Loaded -> {
             val value = page.value
             if (value == null) {
-                NotFoundScreen(SiteRoutes.pathOf(Route.Guides), onNavigate, onSearch, modifier = modifier)
+                NotFoundScreen(
+                    SiteRoutes.pathOf(Route.Guides, state.library),
+                    onNavigate,
+                    onSearch,
+                    modifier = modifier
+                )
             } else {
                 GuidesArticle(value, state, onAction, modifier)
             }
@@ -156,7 +163,7 @@ private fun GuidesArticle(
         SiteLayout.Phone -> 24.dp
     }
     val groups = state.groups(language)
-    PantrixWindowTitle(page.title)
+    PantrixWindowTitle(state.library.windowTitle(page.title))
     ArticlePage(
         contents = contents,
         modifier = modifier,
@@ -164,7 +171,6 @@ private fun GuidesArticle(
         anchors = anchors,
         articleWidth = GUIDES_WIDTH
     ) {
-        LibraryNotice(LibraryNote.Code, onLink)
         PageHeader(
             trail = listOf(Crumb(strings.docs, SiteRoutes.addressOf(Route.Doc(FIRST_PAGE), language))),
             title = page.title,
@@ -178,7 +184,7 @@ private fun GuidesArticle(
         GuideFilter(state, onAction)
         groups.forEach { group ->
             Spacer(Modifier.height(gap))
-            GuideSection(group.topic, group.guides, state.minutes, anchors, onLink)
+            GuideSection(group, state, anchors, onLink)
         }
         if (groups.isEmpty()) {
             Spacer(Modifier.height(gap))
@@ -235,14 +241,14 @@ private fun GuideFilter(
 /** A topic: its heading and the line under it, then its guides' cards, two side by side and one on a phone. */
 @Composable
 private fun GuideSection(
-    topic: GuideTopic,
-    guides: List<GuideEntry>,
-    minutes: Map<String, Int>,
+    group: GuideGroup,
+    state: GuidesUiState,
     anchors: PageAnchors,
     onLink: (String) -> Unit
 ) {
     val language = LocalLanguage.current
     val phone = SiteTheme.layout == SiteLayout.Phone
+    val topic = group.topic
     Column(Modifier.pageAnchor(anchors, topic.anchor), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             PantrixText(
@@ -252,16 +258,16 @@ private fun GuideSection(
                 modifier = Modifier.semantics { heading() }
             )
             PantrixText(
-                text = topic.note.of(language),
+                text = topic.note(state.library).of(language),
                 style = SiteTheme.type.bodySmall.sized(14.sp),
                 color = SiteTheme.colors.muted
             )
         }
         val columns = if (phone) 1 else 2
-        guides.chunked(columns).forEach { row ->
+        group.guides.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { guide ->
-                    GuideCard(guide, minutes[guide.key], onLink, Modifier.weight(1f).fillMaxHeight())
+                    GuideCard(guide, state.minutes[guide.key], onLink, Modifier.weight(1f).fillMaxHeight())
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }

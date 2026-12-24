@@ -6,21 +6,24 @@ import com.pantrixui.site.core.base.loadState
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The model of the changelog page: it reads the library's changelog in [language] and keeps what the reader filters
+ * The model of the changelog page: it reads the changelog of [library] in [language] and keeps what the reader filters
  * it by.
  *
  * @param language the language it is read in.
  * @param content where it is read from.
+ * @param library the library whose changelog it is.
  */
 class ChangelogViewModel(
     private val language: Language,
-    private val content: ContentRepository
-) : BaseViewModel<ChangelogUiState, ChangelogAction, DocEffect>(ChangelogUiState()) {
+    private val content: ContentRepository,
+    private val library: Library = Library.Multiplatform
+) : BaseViewModel<ChangelogUiState, ChangelogAction, DocEffect>(ChangelogUiState(library)) {
     private var copiedReset: Job? = null
 
     init {
@@ -59,7 +62,7 @@ class ChangelogViewModel(
     private fun load() {
         updateState { copy(changelog = LoadState.Loading) }
         launch {
-            val changelog = loadState { content.changelog(language) }
+            val changelog = loadState { content.changelog(language, library) }
             updateState { copy(changelog = changelog) }
         }
     }

@@ -26,6 +26,13 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   söyler.
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
+- **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix
+  UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
+  kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`
+  altında kendi adresi vardır.
+- **Tema oluşturucu:** Kotlin, seçilen kütüphane için yazılır; Jetpack Compose seçiliyken önizleme Android'indir.
+- **Sunucuya sormak:** Jetpack Compose seçiliyken sayfa Pantrix UI Android'in sunucusuna sorar ve onu bir asistana
+  ekleyen adresi ve komutları verir.
 - **Ana sayfa:** "Projeniz hangisi?", her tür projenin kütüphanesine giden yol.
 - **Jetpack Compose:** bir Android uygulamasının asistanı için `/mcp/android`'de bir MCP sunucusu; ona Pantrix UI Android
   1.0.0'ın belgelerini verir. Yapay zekâ asistanları sayfası onun ve becerisinin nasıl ekleneceğini anlatır.
@@ -47,6 +54,7 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ### Düzeltilenler
 
+- **Rehberler:** bir adı küçük harfle yazan altı başlık, "sözler kotlin'de" gibi.
 - **Kurulum:** Jetpack Compose sekmesi Pantrix UI Android 1.0.0'ı verir, jeton istemeyen kendi deposundan ve testlerinin
   istedikleriyle; hiç yayımlanmamış bir sürümü, 0.1.0'ı söylüyordu.
 - **Telefonda kod:** üçü yan yana duran sekmelerin adları ikinci bir satıra iner; kesiliyordu.

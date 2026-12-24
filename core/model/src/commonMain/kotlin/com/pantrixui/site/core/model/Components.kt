@@ -96,7 +96,7 @@ data class ComponentPage(
 ) {
     /** What its window and a search engine call it: `Button`, and `Button · Jetpack Compose` for that library's. */
     val windowTitle: String
-        get() = if (library == Library.Multiplatform) card.name else "${card.name} · ${library.title}"
+        get() = library.windowTitle(card.name)
 }
 
 /**

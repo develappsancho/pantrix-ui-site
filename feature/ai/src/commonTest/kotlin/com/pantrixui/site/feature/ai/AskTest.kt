@@ -16,6 +16,8 @@ import com.pantrixui.site.core.model.ExampleNamed
 import com.pantrixui.site.core.model.IconHit
 import com.pantrixui.site.core.model.IconHits
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.testing.FakeAskRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -208,6 +210,26 @@ class AskTest {
         assertTrue(reference.url.endsWith("/llms/skills/pantrix-ui/references/forms.md"), reference.url)
         assertTrue(cursorLink().startsWith("cursor://anysphere.cursor-deeplink/mcp/install?name=pantrix-ui&config="))
         assertTrue(vsCodeCommand().startsWith("code --add-mcp '{\"name\":\"pantrix-ui\",\"type\":\"http\",\"url\":\""))
+    }
+
+    @Test
+    fun the_other_library_s_ways_lead_to_its_own_server_and_skill() {
+        assertEquals("${SiteAddress.mcp}/android", SiteAddress.mcpOf(Library.Android))
+        assertTrue("name=pantrix-ui-android&" in cursorLink(Library.Android), cursorLink(Library.Android))
+        assertTrue(
+            "\"url\":\"${SiteAddress.mcp}/android\"" in vsCodeCommand(Library.Android),
+            vsCodeCommand(Library.Android)
+        )
+        assertEquals(
+            listOf("claude mcp add -t http --scope project pantrix-ui-android ${SiteAddress.mcp}/android"),
+            claudeCodeCommands(Library.Android)
+        )
+        val hit = DocumentHit(key = "skill/forms", kind = "reference", title = "Forms", summary = "")
+        val reference = assertIs<AskAction.OpenUrl>(documentAction(hit, Language.English, Library.Android))
+        assertEquals(
+            "${Library.Android.repository}/blob/main/ai/skills/pantrix-ui-android/references/forms.md",
+            reference.url
+        )
     }
 
     private fun server() = FakeAskRepository(

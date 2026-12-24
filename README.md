@@ -66,7 +66,8 @@ runs where and why (nginx, the images, the stack, compression and caching, the s
 
 The pages are Markdown in `content/<language>/`, with the site's own pieces (`:::steps`, `:::facts`, `:::tabs`, …). The
 content tool (`tools/content`) turns them into JSON at build time; the app never reads Markdown. The guide pages are
-written from the library's guides: `./gradlew :core:content:writeGuidePages` after the library is published.
+written from the two libraries' guides: `./gradlew :core:content:writeGuidePages` after a library is published. A page
+of Pantrix UI Android's own is under `content/<language>/android/`.
 
 A component's page shows the demo's examples, or the site's own where it has written some:
 `content/examples/<language>/<key>.md`, in the shape of the demo's pages, each example a title, what it says and its

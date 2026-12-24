@@ -50,8 +50,9 @@ internal data class StaticPage(
 }
 
 /**
- * Every page of the site in [language], from the content the content tool wrote under [root]: the documentation and
- * the guides, the components and their index, the changelog, and the landing pages, whose words are the app's.
+ * Every page of the site in [language], from the content the content tool wrote under [root]: the documentation, and
+ * of each library the guides, the components and their index, and the changelog; and the landing pages, whose words are
+ * the app's.
  *
  * @param landing the landing pages' words in HTML, by route, where they have been read from the app; a landing page
  *   without them has its title and its description alone.
@@ -64,9 +65,9 @@ internal class StaticPages(
     private val html = Html(language)
     private val strings = SiteStrings.of(language)
 
-    /** The pages, the landing page first, the components' for each library. */
+    /** The pages, the landing page first, then each library's own. */
     fun all(): List<StaticPage> =
-        landingPages() + docs() + Library.entries.flatMap(::components) + listOf(changelog())
+        landingPages() + Library.entries.flatMap { docs(it) + components(it) + changelog(it) }
 
     private fun landingPages(): List<StaticPage> =
         LANDING_PAGES.map { route ->
@@ -94,36 +95,38 @@ internal class StaticPages(
             html.link(SiteDownloads.LATEST, Html.text(words.releaseNotes)) + "</p>"
     }
 
-    private fun docs(): List<StaticPage> {
-        val folder = File(root, ContentFiles.pageFile(language, "docs")).parentFile.resolve("docs")
+    /** The documentation's pages in [library]'s folder: Compose Multiplatform's hold those of no library too. */
+    private fun docs(library: Library): List<StaticPage> {
+        val html = Html(language, library)
+        val folder = File(root, ContentFiles.pageFile(language, SiteRoutes.pathOf(Route.Guides, library))).parentFile
         return folder.walkTopDown().filter { it.isFile && it.extension == "json" }.sortedBy { it.path }.map { file ->
             val page = read(file, Page.serializer())
-            val route = SiteRoutes.routeOf(page.path)
-            val body = if (route == Route.Guides) guidesBody(page) else articleBody(page)
+            val route = SiteRoutes.locationOf(page.path).route
+            val article = html.article(page)
+            val body = if (route == Route.Guides) article + "\n" + guides(library, html) else article
             val kicker = when (route) {
                 is Route.Guide -> strings.guides
                 else -> page.section ?: strings.docs
             }
-            StaticPage(route, language, page.title, page.description, kicker, body)
+            StaticPage(route, language, library.windowTitle(page.title), page.description, kicker, body, library)
         }.toList()
     }
 
-    private fun articleBody(page: Page): String =
-        html.heading(Html.TITLE, Html.text(page.title)) + "\n<p>${Html.text(page.description)}</p>\n" +
-            html.blocks(page.blocks)
+    private fun Html.article(page: Page): String =
+        heading(Html.TITLE, Html.text(page.title)) + "\n<p>${Html.text(page.description)}</p>\n" + blocks(page.blocks)
 
-    /** The guides by topic, as the guides page lists them: a guide's page is the place each one is read. */
-    private fun guidesBody(page: Page): String {
-        val topics = GuideTopic.entries.joinToString("\n") { topic ->
-            val guides = GuideCatalogue.entries.filter { it.topic == topic }.map { guide ->
-                html.link("/docs/guides/${guide.key}", Html.text(guide.title.of(language))) + ": " +
-                    Html.text(guide.summary.of(language))
-            }
-            html.heading(Html.SECTION, Html.text(topic.title.of(language))) +
-                "\n<p>${Html.text(topic.note.of(language))}</p>\n" +
-                html.list(ordered = false, guides)
+    /** The guides of [library] by topic, as the guides page lists them: a guide's page is where each one is read. */
+    private fun guides(
+        library: Library,
+        html: Html
+    ): String = GuideTopic.entries.joinToString("\n") { topic ->
+        val guides = GuideCatalogue.of(library).filter { it.topic == topic }.map { guide ->
+            html.link("/docs/guides/${guide.key}", Html.text(guide.title.of(language))) + ": " +
+                Html.text(guide.summary.of(language))
         }
-        return articleBody(page) + "\n" + topics
+        html.heading(Html.SECTION, Html.text(topic.title.of(language))) +
+            "\n<p>${Html.text(topic.note(library).of(language))}</p>\n" +
+            html.list(ordered = false, guides)
     }
 
     private fun components(library: Library): List<StaticPage> {
@@ -167,8 +170,8 @@ internal class StaticPages(
         }
     }
 
-    private fun changelog(): StaticPage {
-        val changelog = read(File(root, ContentFiles.changelogFile(language)), Changelog.serializer())
+    private fun changelog(library: Library): StaticPage {
+        val changelog = read(File(root, ContentFiles.changelogFile(language, library)), Changelog.serializer())
         val words = StaticWords.of(language)
         val body = buildString {
             append(html.heading(Html.TITLE, Html.text(changelog.title)))
@@ -199,7 +202,8 @@ internal class StaticPages(
             }
         }
         val description = plain(changelog.description)
-        return StaticPage(Route.Changelog, language, changelog.title, description, strings.project, body)
+        val title = library.windowTitle(changelog.title)
+        return StaticPage(Route.Changelog, language, title, description, strings.project, body, library)
     }
 
     /** What part of the site a landing page is in: the site itself, for the landing page. */

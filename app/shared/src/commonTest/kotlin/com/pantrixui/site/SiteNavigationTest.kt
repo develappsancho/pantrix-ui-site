@@ -2,6 +2,7 @@ package com.pantrixui.site
 
 import com.pantrixui.site.core.i18n.SiteStrings
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import kotlin.test.Test
@@ -71,6 +72,16 @@ class SiteNavigationTest {
         assertEquals("/tr/docs/guides/keyboard-dismissal", items.single { it.key == "guide_keyboard-dismissal" }.href)
         // The repository is private: the sidebar leads no one to its issues.
         assertEquals(LibraryFacts.REPOSITORY_IS_OPEN, items.any { it.key == "issues" })
+    }
+
+    @Test
+    fun the_sidebar_counts_and_lists_the_chosen_library_s_guides_and_leads_to_its_issues() {
+        val items = docsSections(SiteStrings.English, Language.English, Route.Guides, Library.Android)
+            .flatMap { it.items }
+        assertEquals("All ${LibraryFacts.ANDROID_GUIDES} guides", items.single { it.key == "guides" }.label)
+        assertTrue(items.any { it.key == "guide_testing" })
+        assertFalse(items.any { it.key == "guide_web-fonts" }, "a browser's fonts are not an Android app's")
+        assertEquals("${LibraryFacts.ANDROID_REPOSITORY}/issues", items.single { it.key == "issues" }.href)
     }
 
     @Test

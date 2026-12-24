@@ -6,13 +6,18 @@ import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.DemoPages
 import com.pantrixui.site.core.model.FoundationSection
+import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
+import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.SearchEntry
 import com.pantrixui.site.core.model.SearchIndex
 import com.pantrixui.site.core.model.SearchKind
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.routing.SiteLocation
+import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
@@ -21,21 +26,29 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * What the site's search finds, in each language: the components from their list, the library's API from
- * `pantrix-ui.json`'s declarations, each led to the page that shows it, the parts of the site's pages and of the
- * components' pages, and the guides.
+ * What the site's search finds for a reader of [library], in each language: the components from their list, the
+ * library's API from `pantrix-ui.json`'s declarations, each led to the page that shows it, the parts of the site's
+ * pages and of the components' pages, and the guides. A result's path names no library: it opens in the reader's.
  *
  * @param json the text of `pantrix-ui.json`.
- * @param pages the site's own pages, in every language.
+ * @param sitePages the site's own pages, in every language and of every library.
  * @param indexes the components' lists, by language.
  * @param components the components' pages, by language.
+ * @param library the library it finds the pages of: another's own are left out.
  */
 internal class SearchIndexer(
     json: String,
-    private val pages: List<Page>,
+    sitePages: List<Page>,
     private val indexes: Map<Language, ComponentIndex>,
-    private val components: Map<Language, List<ComponentPage>>
+    private val components: Map<Language, List<ComponentPage>>,
+    private val library: Library = Library.Multiplatform
 ) {
+    /** The site's pages a reader of [library] is shown, each at its path with no library in it. */
+    private val pages: List<Page> = sitePages.mapNotNull { page ->
+        val location = SiteRoutes.locationOf(page.path)
+        page.copy(path = SiteRoutes.pathOf(location.route)).takeIf { location.isFor(library) }
+    }
+
     /** A declaration of the library, as the search lists it. */
     private class Declaration(
         val title: String,
@@ -75,6 +88,19 @@ internal class SearchIndexer(
                 anchor = anchor
             )
         }.distinctBy { it.title to it.path }
+    }
+
+    /**
+     * Whether a reader of [library] is shown the page: one of its own, or one that is the same for every library. A
+     * guide of another library alone is none of theirs.
+     */
+    private fun SiteLocation.isFor(library: Library): Boolean {
+        val guide = (route as? Route.Guide)?.key
+        return if (guide != null && GuideCatalogue.of(guide, library) == null) {
+            false
+        } else {
+            this.library == null || this.library == library
+        }
     }
 
     /** What the search finds in [language]. */
@@ -170,7 +196,11 @@ internal class SearchIndexer(
                     Part(
                         STYLES,
                         STYLES_TITLE,
-                        Words("$type: each platform's preset", "$type: her platformun hazır ayarı")
+                        if (library == Library.Android) {
+                            Words("$type: its values and its colours", "$type: değerleri ve renkleri")
+                        } else {
+                            Words("$type: each platform's preset", "$type: her platformun hazır ayarı")
+                        }
                     )
                 )
             }

@@ -98,12 +98,28 @@ test('the switch of the libraries changes the page and its address, and the choi
         await page.waitFor('Jetpack Compose\'s address', async () => (await page.path()) === '/android/components/button');
         await page.waitFor('its title', async () => (await page.title()) === 'Button · Jetpack Compose · Pantrix UI');
         // A page of no library opens in the one last chosen, and an address that names one in that.
-        await page.goto('/docs/guides/sharing');
+        await page.goto('/docs/installation');
         await page.waitFor('the choice kept', chosen('Jetpack Compose'));
         await page.goto('/components/button');
         await page.waitFor('the address\'s library', chosen('Compose Multiplatform'));
         await page.goto('/tr/android');
         await page.waitFor('the library\'s own page', async () => (await page.title()) === 'Jetpack Compose tasarım sistemi · Pantrix UI');
+    }));
+
+test('the library chosen has its own guides, and the search leads to them', { skip: SKIP }, () =>
+    onPage('/android/docs/guides', PHONE, async (page) => {
+        await page.waitFor('its guides', async () => (await page.title()) === 'Guides · Jetpack Compose · Pantrix UI');
+        await page.click('IconButton_search');
+        await page.click('TextField_search');
+        await page.type('semantics tree');
+        const first = (words) => async () => (await page.label('ListItem_searchresult_0'))?.includes(words);
+        await page.waitFor('what was typed found', first('A small semantics tree › 1. The problem'));
+        await page.click('Site_searchFilter_guide');
+        await page.waitFor('the guide alone', first('A small semantics tree\nGuide'));
+        await page.click('ListItem_searchresult_0');
+        await page.waitFor('the guide in the library\'s own words', async () =>
+            (await page.path()) === '/android/docs/guides/semantics-tree' &&
+            (await page.title()) === 'A small semantics tree · Jetpack Compose · Pantrix UI');
     }));
 
 test('the theme button turns the dark theme on and off', { skip: SKIP }, () =>

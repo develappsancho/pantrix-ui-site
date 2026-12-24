@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontFamily
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteType
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
@@ -101,5 +102,45 @@ class DocPageTest {
         val turkish = hasPantrixTag("Segment", "1", scope = "SegmentButton_sketch_language")
         press(turkish)
         until("the sketch in its other language") { chosen(turkish) }
+    }
+
+    @Test
+    fun a_guide_follows_the_library_and_one_it_has_none_of_says_whose_it_is() = siteAt(Route.Guide("previews")) {
+        until("the platforms of the preview") { has(hasTestTag(PREVIEW_PLATFORM)) }
+        chooseLibrary(Library.Android)
+        untilAt("/android/docs/guides/previews")
+        until("the sketch of an Android app") {
+            has(hasTestTag("Site_sketch_preview_clock")) && !has(hasTestTag(PREVIEW_PLATFORM))
+        }
+        assertTrue(words().any { it == "Every Jetpack Compose app" }, "${words()}")
+        press(hasPantrixTag("Link", "editPage"))
+        until("its source") { services.opened.isNotEmpty() }
+        assertTrue("/pantrix-ui-android/blob/main/docs/guide/previews/" in services.opened.single())
+    }
+
+    @Test
+    fun the_field_of_an_android_app_s_sketch_takes_digits_alone_until_its_check_is_off() =
+        siteAt(Route.Guide("number-keyboard"), library = Library.Android) {
+            val quantity = hasPantrixTag("TextField", "sketch_quantity")
+            val check = hasTestTag("Site_sketch_digitsOnly")
+            type(quantity, "-")
+            type(quantity, "5")
+            until("the digit alone") { said(quantity) == "125" }
+            press(check)
+            until("the check off") { !on(check) }
+            type(quantity, "-")
+            until("the sign too") { said(quantity) == "125-" }
+        }
+
+    @Test
+    fun a_guide_of_the_web_says_so_to_an_android_reader() =
+        siteAt(Route.Guide("web-fonts"), library = Library.Android) {
+            until("whose guide it is") { words().any { "Compose Multiplatform’s" in it } }
+            assertEquals("/docs/guides/web-fonts", address())
+        }
+
+    private companion object {
+        /** The control that chooses the platform a preview is drawn on. */
+        const val PREVIEW_PLATFORM = "SegmentButton_sketch_preview_platform"
     }
 }

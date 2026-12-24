@@ -1,6 +1,7 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasContentDescription
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
@@ -40,6 +41,17 @@ class GuidesPageTest {
         untilAt("/docs/guides")
         press(hasPantrixTag("Card", "guidesForAssistants"))
         until("the page for assistants") { address() != "/docs/guides" }
+    }
+
+    @Test
+    fun the_library_chosen_lists_its_own_guides() = siteAt(Route.Guides) {
+        until("every guide") { has(guide("web_fonts")) }
+        chooseLibrary(Library.Android)
+        untilAt("/android/docs/guides")
+        until("the library's own guides") { has(guide("semantics_tree")) && !has(guide("web_fonts")) }
+        press(guide("semantics_tree"))
+        untilAt("/android/docs/guides/semantics-tree")
+        until("the guide's own title") { "A small semantics tree" in headings() }
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package com.pantrixui.site
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
@@ -45,5 +46,15 @@ class ChangelogPageTest {
         press(hasPantrixTag("Button", "copyPage"))
         until("the copy") { copied() != null }
         assertTrue("0.1.0" in copied().orEmpty(), copied())
+    }
+
+    @Test
+    fun the_other_library_has_its_own_changes_and_leads_to_its_releases() = siteAt(Route.Changelog) {
+        until("what is planned") { has(hasTestTag("Site_plannedVersion")) }
+        chooseLibrary(Library.Android)
+        untilAt("/android/changelog")
+        until("its own versions") { !has(hasTestTag("Site_plannedVersion")) && !has(hasTestTag("Site_toc_v010")) }
+        press(hasPantrixTag("Link", "releases"))
+        until("its feed") { services.opened == listOf("${Library.Android.repository}/releases.atom") }
     }
 }

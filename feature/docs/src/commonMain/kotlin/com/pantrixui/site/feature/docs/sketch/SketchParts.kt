@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -29,8 +30,11 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.content.OnPlatform
 import com.pantrixui.site.core.designsystem.sized
+import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.Words
 import kotlinx.coroutines.awaitCancellation
 
 /**
@@ -51,7 +55,7 @@ internal fun SketchPhoneScreen(
     overlay: @Composable BoxScope.() -> Unit = {},
     screen: @Composable BoxScope.() -> Unit
 ) {
-    OnPlatform(PlatformType.Ios) {
+    OnPlatform(sketchPlatform()) {
         Box(modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -169,3 +173,20 @@ private fun RowScope.Key(
 internal class FocusFlag {
     var focused: Boolean = false
 }
+
+/**
+ * The platform a sketch's phone is drawn in, or its window where that is as [wide] as a tablet's or a desktop's:
+ * Android for a reader of the library for Android alone.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun sketchPlatform(wide: Boolean = false): PlatformType = when {
+    LocalLibrary.current == Library.Android -> PlatformType.Android
+    wide -> PlatformType.Desktop
+    else -> PlatformType.Ios
+}
+
+/** What a sketch says for the library the reader has chosen: [android]'s words, or these. */
+@Composable
+@ReadOnlyComposable
+internal fun Words.orOfAndroid(android: Words): Words = if (LocalLibrary.current == Library.Android) android else this

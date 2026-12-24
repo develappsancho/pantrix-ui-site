@@ -60,7 +60,9 @@ internal fun NumberFormatSketch() {
                 tag = "sketch_language"
             )
             SketchSwitch(code = "strings.decimal()", checked = fix, onToggle = { fix = !fix }, tag = "sketch_decimal")
-            SketchNote((if (fix) FormatSay.Fixed else FormatSay.Plain).of(language))
+            SketchNote(
+                (if (fix) FormatSay.Fixed.orOfAndroid(FormatSay.FixedOnAndroid) else FormatSay.Plain).of(language)
+            )
         }
     }
 }
@@ -96,6 +98,10 @@ private object FormatSay {
     val Fixed = Words(
         "The language’s own separators, its digits and the place of its percent sign, on every platform.",
         "Dilin kendi ayırıcıları, rakamları ve yüzde işaretinin yeri, her platformda."
+    )
+    val FixedOnAndroid = Words(
+        "The language’s own separators, its digits and the place of its percent sign, on every phone.",
+        "Dilin kendi ayırıcıları, rakamları ve yüzde işaretinin yeri, her telefonda."
     )
     val Caption = Words(
         "Pantrix’s own number strings, running on this page.",

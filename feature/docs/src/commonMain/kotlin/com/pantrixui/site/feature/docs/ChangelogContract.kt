@@ -6,18 +6,21 @@ import com.pantrixui.site.core.base.UiState
 import com.pantrixui.site.core.model.ChangeGroup
 import com.pantrixui.site.core.model.ChangeSection
 import com.pantrixui.site.core.model.Changelog
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Release
 
 /**
- * The changelog page, as its screen draws it: the library's changelog in the page's language, and the module and
+ * The changelog page, as its screen draws it: the changelog of [library] in the page's language, and the module and
  * the kind of change the reader keeps.
  *
+ * @property library the library whose changelog it is.
  * @property changelog the changelog, while it is read and once it has been.
  * @property module the key of the module whose changes alone are shown, or null for every module.
  * @property breakingOnly whether only the changes that break a call or a behaviour are shown.
  * @property copied whether the page was just copied: its button says so for a moment.
  */
 data class ChangelogUiState(
+    val library: Library = Library.Multiplatform,
     val changelog: LoadState<Changelog> = LoadState.Loading,
     val module: String? = null,
     val breakingOnly: Boolean = false,

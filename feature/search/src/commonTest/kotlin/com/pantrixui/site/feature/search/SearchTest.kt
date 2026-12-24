@@ -3,6 +3,7 @@ package com.pantrixui.site.feature.search
 import com.pantrixui.site.core.base.valueOrNull
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SearchEntry
 import com.pantrixui.site.core.model.SearchIndex
 import com.pantrixui.site.core.model.SearchKind
@@ -183,12 +184,13 @@ class SearchTest {
         assertEquals(1, model.state.value.index.valueOrNull?.entries?.size)
         assertEquals(0, model.state.value.selected)
         model.onAction(SearchAction.PickKind(SearchKind.Guide))
-        model.onAction(SearchAction.Open(Language.English))
+        model.onAction(SearchAction.Open(Language.English, Library.Android))
         advanceUntilIdle()
         with(model.state.value) {
             assertEquals("", query)
             assertNull(kind)
             assertEquals(Language.English, language)
+            assertEquals(Library.Android, library, "the library the reader chose meanwhile")
             assertEquals(entries.size, index.valueOrNull?.entries?.size)
         }
     }

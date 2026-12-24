@@ -1,6 +1,7 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlinx.coroutines.runBlocking
@@ -77,6 +78,21 @@ class ThemePageTest {
         val place = hasPantrixTag("Segment", "place2", scope = "SegmentButton_previewplace")
         press(place)
         until("the third place chosen") { chosen(place) }
+    }
+
+    @Test
+    fun its_code_is_written_for_the_library_chosen() = siteAt(Route.Theme) {
+        press(swatch("0F7B7D"))
+        press(hasTestTag("Site_face_own"))
+        until("the brand's own face") { chosen(hasTestTag("Site_face_own")) }
+        chooseLibrary(Library.Android)
+        until("no platform to choose") {
+            !has(hasPantrixTag("Segment", "ios", scope = "SegmentButton_previewplatform"))
+        }
+        press(hasPantrixTag("Button", "themeCopy"))
+        until("the copy") { copied() != null }
+        val code = copied().orEmpty()
+        assertTrue("(R.font.brand_regular)" in code && "0F7B7D" in code.uppercase(), code)
     }
 
     private companion object {

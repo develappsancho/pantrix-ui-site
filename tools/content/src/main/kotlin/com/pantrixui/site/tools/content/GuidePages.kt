@@ -2,6 +2,7 @@ package com.pantrixui.site.tools.content
 
 import com.pantrixui.site.core.model.GuideCatalogue
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.tools.content.GuideText.CODE_SPAN
 import com.pantrixui.site.tools.content.GuideText.LINK
@@ -14,14 +15,18 @@ import com.pantrixui.site.tools.content.GuideText.plain
 import com.pantrixui.site.tools.content.GuideText.symptomOf
 
 /**
- * The library's guides as the site's guide pages, `content/<language>/docs/guides/<key>.md`: the site's head, with
- * the site's title and a lead cut from the guide's first paragraph; numbered sections whose ids are the same in both
- * languages; headings in sentence case; tables as the site's table piece; links to the site's own guide pages; and
- * the guide's live sketch, beside its symptom or under it.
+ * A library's guides as the site's guide pages, `content/<language>/docs/guides/<key>.md`, and Pantrix UI Android's
+ * under `content/<language>/android/`: the site's head, with the site's title and a lead cut from the guide's first
+ * paragraph; numbered sections whose ids are the same in both languages; headings in sentence case; tables as the
+ * site's table piece; links to the site's own guide pages; and the guide's live sketch, beside its symptom or under it.
  *
- * @param guides the keys of the site's guides: a link to one of them leads to its page on the site.
+ * @param library the library whose guides they are.
+ * @param guides the keys of the site's guides of [library]: a link to one of them leads to its page on the site.
  */
-internal class GuidePages(private val guides: Set<String>) {
+internal class GuidePages(
+    private val library: Library = Library.Multiplatform,
+    private val guides: Set<String> = GuideCatalogue.of(library).map { it.key }.toSet()
+) {
     /**
      * The page of the guide [key] in [language].
      *
@@ -50,7 +55,8 @@ internal class GuidePages(private val guides: Set<String>) {
             .filterNot { OTHER_LANGUAGE.containsMatchIn(it) || BYLINE.containsMatchIn(it) }
             .dropWhile { it.isBlank() }
         val first = rest.takeWhile { it.isNotBlank() }.map { it.trim() }
-        val description = lead(plain(first.joinToString(" ")), language, key).replace("yazıldıklarını", "yazıldıkları")
+        val description =
+            lead(plain(first.joinToString(" ")), language, key, library).replace("yazıldıklarını", "yazıldıkları")
         val out = mutableListOf("---", "title: $title", "description: $description", "---")
         val used = mutableSetOf<String>()
         var inCode = false
@@ -163,14 +169,15 @@ internal class GuidePages(private val guides: Set<String>) {
         words: String,
         address: String,
         language: Language
-    ): String? = GuideCatalogue.entries
+    ): String? = GuideCatalogue.of(library)
         .firstOrNull { GUIDE_FILE.matches(words) && address == "/docs/guides/${it.key}" }
         ?.title
         ?.of(language)
 
     /**
      * Where a link of a guide leads on the site, or null where it is left as its text: a link within the guide, and
-     * one to a file of the library's repository that the site holds no copy of while the repository is private.
+     * one to a file of the library's repository that the site holds no copy of while the repository is private. Pantrix
+     * UI Android's repository is open, and a link to one of its files is one address as any other.
      */
     private fun targetOf(target: String): String? = when {
         target.startsWith(REPOSITORY_FILE) -> {
@@ -201,6 +208,7 @@ internal class GuidePages(private val guides: Set<String>) {
             "date-time",
             "diagnostics",
             "files",
+            "keyboard-dismissal",
             "language",
             "modal",
             "number-format",
@@ -235,7 +243,8 @@ internal class GuidePages(private val guides: Set<String>) {
                     return@forEach
                 }
                 pieces(part, SPACE).forEach { (word, space) ->
-                    val bare = word.trim { it in BARE_EDGES }
+                    // A name keeps its capitals with an ending on it too: `Kotlin's`, `Android'in`.
+                    val bare = word.trim { it in BARE_EDGES }.substringBefore('\'')
                     out.append(
                         when {
                             space || word.isEmpty() -> word
@@ -296,9 +305,10 @@ internal class GuidePages(private val guides: Set<String>) {
         private fun lead(
             text: String,
             language: Language,
-            key: String
+            key: String,
+            library: Library
         ): String {
-            LEADS[key to language]?.let { return it }
+            LEADS.getValue(library)[key to language]?.let { return it }
             val found = SENTENCE_END.split(text).map { it.trim() }.filter { it.isNotEmpty() }
             var first = found.first()
             val whose: String
@@ -316,12 +326,12 @@ internal class GuidePages(private val guides: Set<String>) {
         private val KEEP = (
             "Pantrix Compose Multiplatform Android iOS JVM Wasm JS MCP Material Kotlin Maestro Gradle Kotlinter " +
                 "Roborazzi Kover PNG SVG PDF API UI Cmd Ctrl Apple Chrome Skia Skiko AWT Robolectric Claude Copilot " +
-                "Cursor Unicode ICU CLDR GitHub Xcode macOS Windows Linux Web Pantrix's Pantrix'in Pantrix'e " +
-                "Material's Detekt MVI SDK URL HTML CSS WCAG Safari Firefox Figma iPhone iPad Mac RTL LTR II III I"
+                "Cursor Unicode ICU CLDR GitHub Xcode macOS Windows Linux Web " +
+                "Detekt MVI SDK URL HTML CSS WCAG Safari Firefox Figma iPhone iPad Mac RTL LTR II III I"
         ).split(" ").toSet()
 
         /** Leads that the rules above do not cut well, written by hand. */
-        private val LEADS = mapOf(
+        private val MULTIPLATFORM_LEADS = mapOf(
             ("adaptive-rules" to Language.English) to
                 "The rules by which an interface written with Pantrix fits its window: what to look at while writing " +
                 "a screen or a component, what changes and what stays, and what the library does today.",
@@ -354,13 +364,54 @@ internal class GuidePages(private val guides: Set<String>) {
                 "kendi font dosyasını kullanan her Compose Multiplatform projesinde aynı şekilde görülür."
         )
 
+        /** The same of Pantrix UI Android's guides. */
+        private val ANDROID_LEADS = mapOf(
+            ("adaptive-rules" to Language.Turkish) to
+                "Pantrix UI Android ile yazılan bir arayüzün pencereye nasıl uyacağının kuralları: bir ekran ya da " +
+                "bileşen yazarken neye bakılır, ne değişir, ne aynı kalır.",
+            ("adaptive-usage" to Language.English) to
+                "Which window helper to use, and how, while writing a screen or a component, worked through three " +
+                "sample cases.",
+            ("adaptive" to Language.Turkish) to
+                "PantrixTheme'in içeriğine verdiği pencere bilgisi: ne olduğu, nereden geldiği, nasıl okunduğu ve " +
+                "testte nasıl sabitlendiği.",
+            ("ai" to Language.Turkish) to
+                "Kodlama asistanlarının (Claude, Copilot, Cursor…) Pantrix UI Android'i tahminle değil kütüphanenin " +
+                "kendi kaynaklarından öğrenmesi için yazılan belgeler.",
+            ("chart-export" to Language.Turkish) to
+                "Bir Pantrix grafiğinin PNG, SVG ve PDF olarak nasıl dışa aktarıldığı, kütüphanenin neyi yapıp neyi " +
+                "uygulamaya bıraktığı, üretilen dosyanın kullanıcıya Android'de nasıl ulaştırılacağı ve üç dosya " +
+                "türünün sınırları.",
+            ("detekt" to Language.Turkish) to
+                "Projede detekt'in neyi denetlediği, nerede çalıştığı, projenin kendi kuralları, bir bulgunun nasıl " +
+                "ele alındığı ve Pantrix UI'ı kullanan bir uygulamanın bu kuralları nasıl açacağı.",
+            ("files" to Language.Turkish) to
+                "Jetpack Compose'da kullanıcının uygulamaya bir dosya vermesinin (sistemin seçicisinde seçerek ya da " +
+                "bir alanın üstüne sürükleyip bırakarak) neden tek bir çağrıdan fazlasını istediği, kütüphanenin " +
+                "bunun için ne verdiği, dosyanın nasıl okunduğu ve test edildiği; uygulamanın yaptığı bir dosyanın " +
+                "kullanıcıya nasıl kaydettirildiği. Sorun Pantrix'e özgü değildir: kullanıcısından dosya alan ya da " +
+                "ona dosya veren her Jetpack Compose uygulamasında aynı biçimde görünür.",
+            ("language" to Language.Turkish) to
+                "Okurunun dilini uygulamanın içinde seçtiği bir Android uygulamasında bileşenler seçilen dile " +
+                "geçerken uygulamanın kendi sözlerinin neden cihazın dilinde kaldığı ve onları da geçirmenin iki " +
+                "yolu. Sorun Pantrix'e özgü değildir: sözleri Android'in metin kaynaklarındayken temasına kendi bir " +
+                "dil veren her Jetpack Compose uygulamasında aynı biçimde görülür.",
+            ("material3" to Language.Turkish) to
+                "Material 3 kullanan bir uygulamanın Pantrix'e nasıl geçebileceği ya da ikisini bir arada nasıl " +
+                "kullanabileceği: iki temanın aynı renkleri, yazıları ve şekilleri konuşması. Sorun Pantrix'e özgü " +
+                "değildir."
+        )
+
+        private val LEADS =
+            mapOf(Library.Multiplatform to MULTIPLATFORM_LEADS, Library.Android to ANDROID_LEADS)
+
         private val OPENINGS = listOf("This document explains ", "This document describes ", "This document says ")
         private const val FENCE = "```"
         private const val BARE_EDGES = "():?,.!\"“”"
         private val OTHER_LANGUAGE = Regex("^(Türkçesi|English):")
 
         /** The line under a guide's title that says what it is for and its day: `**Compose Multiplatform** · …`. */
-        private val BYLINE = Regex("""^\*\*Compose Multiplatform\*\* · """)
+        private val BYLINE = Regex("""^\*\*(Compose Multiplatform|Jetpack Compose)\*\* · """)
 
         /** A picture on a line of its own, of the guide's own folder. */
         private val PICTURE = Regex("""!\[[^]]*]\((?!\w+://)[^)]+\)""")

@@ -3,6 +3,7 @@ package com.pantrixui.site.feature.ai
 import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.model.AskScope
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /** The words of the page that asks the server, in both of the site's languages, as its design writes them. */
@@ -96,7 +97,16 @@ internal object AskSay {
     )
     val CopyAddress = Words("Copy the address", "Adresi kopyala")
     val CopyCommand = Words("Copy the command", "Komutu kopyala")
-    val ClaudeCode = Words("The plugin brings the server and the skill.", "Eklenti sunucuyu ve beceriyi getirir.")
+
+    /** What Claude Code's card says of the way in, for [library]: the plugin is Compose Multiplatform's alone. */
+    fun claudeCode(library: Library): Words = when (library) {
+        Library.Multiplatform ->
+            Words("The plugin brings the server and the skill.", "Eklenti sunucuyu ve beceriyi getirir.")
+
+        Library.Android ->
+            Words("One command adds the server to the project.", "Tek bir komut sunucuyu projeye ekler.")
+    }
+
     val Cursor = Words("In one click, or the address in mcpServers.", "Tek tıkla, ya da adres mcpServers'ta.")
     val AddToCursor = Words("Add to Cursor ↗", "Cursor'a ekle ↗")
     val VsCode = Words(

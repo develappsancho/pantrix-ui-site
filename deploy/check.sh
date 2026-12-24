@@ -88,6 +88,12 @@ check "/android is the start page of the library for Jetpack Compose" \
 fetch GET /tr/android/components/button
 check "/tr/android/components/button is its component's page, in Turkish and with its own import" \
     eval 'is "$(status)" 200 && has "import com.pantrixui.android.components.elements.button.PantrixButton"'
+fetch GET /android/docs/guides/sharing
+check "/android/docs/guides/sharing is its own guide, written on Android's chooser" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/android/docs/guides/sharing\"" && has "Intent.createChooser"'
+fetch GET /tr/android/changelog
+check "/tr/android/changelog is its own changelog, in Turkish" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/tr/android/changelog\"" && has "Jetpack Compose · Pantrix UI</title>" && has "PantrixComponentPart"'
 fetch GET /download
 check "/download is the desktop app's page, which leads to the latest release's disk image" \
     eval 'is "$(status)" 200 && has "<title>" && has "releases/latest"'

@@ -46,7 +46,14 @@ internal data class StaticPage(
 
     /** The image a shared link of the page shows. */
     val shareImage: ShareImage
-        get() = ShareImage(ShareImage.fileOf(SiteRoutes.pathOf(route, library), language), title, kicker, language)
+        get() = ShareImage(
+            file = ShareImage.fileOf(SiteRoutes.pathOf(route, library), language),
+            title = title,
+            kicker = kicker,
+            language = language,
+            // The start page of a library for one platform is one page, and is its own all the same.
+            library = SiteRoutes.locationOf(address).library ?: library
+        )
 }
 
 /**

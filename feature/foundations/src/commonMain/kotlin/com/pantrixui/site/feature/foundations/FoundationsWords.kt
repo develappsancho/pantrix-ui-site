@@ -6,12 +6,12 @@ import com.pantrixui.site.core.model.Words
 internal object FoundationsSay {
     val Title = Words("Foundations", "Temeller")
     val Lead = Words(
-        "The tokens every component is drawn with. This page shows them in the Pantrix preset, the look this site " +
-            "wears: a brand's colours, type and shapes over Pantrix's own spacing, icon sizes, elevation, shadows, " +
-            "motion and density.",
-        "Her bileşenin çizildiği tokenlar. Bu sayfa onları sitenin giydiği görünüşte, Pantrix hazır ayarında " +
-            "gösteriyor: Pantrix'in kendi boşluğu, ikon boyutları, yükseltisi, gölgeleri, hareketi ve yoğunluğu " +
-            "üstünde bir markanın renkleri, yazısı ve şekilleri."
+        "The tokens every component is drawn with. This page shows them in the Pantrix preset, whichever library " +
+            "is chosen: a brand's colours, type and shapes over Pantrix's own spacing, icon sizes, elevation, " +
+            "shadows, motion and density.",
+        "Her bileşenin çizildiği tokenlar. Bu sayfa onları, hangi kütüphane seçili olursa olsun, Pantrix hazır " +
+            "ayarında gösteriyor: Pantrix'in kendi boşluğu, ikon boyutları, yükseltisi, gölgeleri, hareketi ve " +
+            "yoğunluğu üstünde bir markanın renkleri, yazısı ve şekilleri."
     )
     val LeadTablet = Words(
         "The tokens every component is drawn with, in the Pantrix preset: a brand's colours, type and shapes over " +

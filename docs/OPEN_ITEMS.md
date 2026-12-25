@@ -57,6 +57,7 @@ Sahibinin kararı (2026-12-24): ayrı bir belge bölümü değil, tek sitede bir
 
 ## 5. Görünüş
 
+*   [x] **Her kütüphanenin kendi rengi (2026-12-25).** Sahibinin isteği: hangi kütüphanenin sayfalarında olunduğu bakınca anlaşılsın. Tamamlandı (2026-12-25): Jetpack Compose camgöbeği, SwiftUI mor, Compose Multiplatform mavi (`SiteAccent`); yeşil ve turuncu, sitede başarı ve uyarı demek olduğu için seçilmedi. Paylaşılan bir bağlantının resmi de sayfanın kütüphanesinin rengindedir. Tasarım tuvalinde bu iki rengin çizimi yok.
 *   [x] **Simülatörün menü başlığı çerçevenin köşesine giriyor (2026-12-24).** `/adaptive`, dizüstü boyutu: "Shop admin" yazısı kenar boşluğu olmadan çiziliyordu, ilk harfi pencerenin yuvarlak köşesinin altında kalıyordu. Tamamlandı (2026-12-24): `PantrixSidebar`'ın başlığı kendi boşluğunu kendisi verir; site artık veriyor (`SimApps.kt`).
 *   [x] **Türkçe yazıda "fi" noktasız görünüyordu (2026-12-25).**
     *   Nerede: her Türkçe sayfa, "Tipografi", "grafik", "Tarifi paylaş"; Compose Multiplatform'un sayfalarında da.

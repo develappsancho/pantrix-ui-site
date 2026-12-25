@@ -476,6 +476,8 @@ private fun Table() {
 private fun Columns() {
     val language = LocalLanguage.current
     val muted = SiteTheme.colors.muted
+    val mark = SiteTheme.colors.mark
+    val corner = RoundedCornerShape(4.dp)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf("Compact · 4" to 4, "Medium · 8" to 8, "Expanded · 12" to 12).forEach { (name, count) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -487,11 +489,11 @@ private fun Columns() {
                 )
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (count == 12) {
-                        Box(Modifier.weight(8f).height(28.dp).background(COLUMN_STRONG, RoundedCornerShape(4.dp)))
-                        Box(Modifier.weight(4f).height(28.dp).background(COLUMN_WARM, RoundedCornerShape(4.dp)))
+                        Box(Modifier.weight(8f).height(28.dp).background(mark.copy(alpha = COLUMN_STRONG), corner))
+                        Box(Modifier.weight(4f).height(28.dp).background(COLUMN_WARM, corner))
                     } else {
                         repeat(count) {
-                            Box(Modifier.weight(1f).height(28.dp).background(COLUMN, RoundedCornerShape(4.dp)))
+                            Box(Modifier.weight(1f).height(28.dp).background(mark.copy(alpha = COLUMN), corner))
                         }
                     }
                 }
@@ -577,6 +579,8 @@ private val TABLE_FACE = Color(0x995386FF)
 private val TABLE_NIGHT = Color(0xFF0B0E15)
 private val TABLE_BUTTON = Color(0xFF333B4E)
 private val TABLE_LEAVE = Color(0xFFC42A55)
-private val COLUMN = Color(0x292264FF)
-private val COLUMN_STRONG = Color(0x522264FF)
+
+/** How much of the mark's colour a column of the grid is drawn in, and one that leads. */
+private const val COLUMN = 0x29 / 255f
+private const val COLUMN_STRONG = 0x52 / 255f
 private val COLUMN_WARM = Color(0x4DE5761F)

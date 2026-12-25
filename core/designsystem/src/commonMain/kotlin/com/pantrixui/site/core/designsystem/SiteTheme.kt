@@ -15,6 +15,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.foundation.token.color.rememberPantrixColors
 import com.pantrixui.site.core.i18n.ProvideLanguage
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 
 /**
  * The three ways the site lays a page out, by the width of its window, as its designs are drawn: a phone's, 390 wide,
@@ -28,17 +29,19 @@ enum class SiteLayout {
 }
 
 /**
- * The site's look around [content]: Pantrix's theme in [PantrixPreset], the site's own colours and styles, and the
- * words of [language].
+ * The site's look around [content]: Pantrix's theme in [PantrixPreset], in the colour the site wears for [library], the
+ * site's own colours and styles, and the words of [language].
  *
  * @param dark whether the theme is dark; the site's own button chooses it, not only the system.
  * @param language the language the site and Pantrix's components speak.
+ * @param library the library the reader has chosen, whose colour the site wears.
  * @param content what is drawn in it.
  */
 @Composable
 fun SiteTheme(
     dark: Boolean,
     language: Language,
+    library: Library = Library.Multiplatform,
     content: @Composable () -> Unit
 ) {
     // The window is classed before the theme is built: the theme's code type is the layout's.
@@ -50,15 +53,17 @@ fun SiteTheme(
     val sans = base.body.fontFamily ?: FontFamily.Default
     val mono = base.code.fontFamily ?: FontFamily.Monospace
     val type = remember(layout, sans, mono, features) { SiteType.of(layout, sans, mono, features) }
+    val colors = rememberPantrixColors(PantrixPreset, darkTheme = dark)
+    val siteColors = remember(dark, library) { SiteColors.of(dark, library) }
     PantrixTheme(
         preset = PantrixPreset,
-        colors = rememberPantrixColors(PantrixPreset, darkTheme = dark),
+        colors = remember(colors, library) { colors.wearing(SiteAccent.of(library, dark)) },
         typography = base,
         window = window,
         locale = language.pantrixLocale
     ) {
         CompositionLocalProvider(
-            LocalSiteColors provides SiteColors.of(dark),
+            LocalSiteColors provides siteColors,
             LocalSiteType provides type,
             LocalSiteLayout provides layout
         ) {

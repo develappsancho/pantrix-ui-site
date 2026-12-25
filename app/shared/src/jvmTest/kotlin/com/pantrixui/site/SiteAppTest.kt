@@ -1,9 +1,14 @@
 package com.pantrixui.site
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
@@ -211,6 +216,31 @@ class SiteAppTest {
             untilAt("/tr/android/components/button")
             until("Jetpack Compose's import") { has(importOf("com.pantrixui.android.components")) }
         }
+
+    /** The mark says at a glance whose pages these are; an example is in the Pantrix preset for each. */
+    @Test
+    fun the_site_wears_the_colour_of_the_library_chosen_and_an_example_does_not() = siteAt(Route.Component("button")) {
+        val marks = mapOf(
+            Library.Multiplatform to Color(0xFF2264FF),
+            Library.Android to Color(0xFF0F7B7D),
+            Library.Ios to Color(0xFF6D4AFF)
+        )
+        marks.forEach { (library, mark) ->
+            if (library != Library.Multiplatform) chooseLibrary(library)
+            until("the mark of $library") { colourOf(hasTestTag("Site_home"), inside = 4) == mark }
+            until("its example") { has(hasText("Solid")) }
+            assertEquals(marks[Library.Multiplatform], colourOf(hasText("Solid"), inside = 0), "$library")
+        }
+    }
+
+    /** The colour of the first node [matcher] finds, [inside] its start edge, halfway down. */
+    private fun SiteScreen.colourOf(
+        matcher: SemanticsMatcher,
+        inside: Int
+    ): Color {
+        val image = onAllNodes(matcher, useUnmergedTree = true).onFirst().captureToImage().toPixelMap()
+        return image[inside, image.height / 2]
+    }
 
     /** Every page of the header keeps the choice of SwiftUI, and none of them says it is another library's. */
     @Test

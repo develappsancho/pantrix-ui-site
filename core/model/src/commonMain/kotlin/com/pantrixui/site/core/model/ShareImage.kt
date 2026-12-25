@@ -9,13 +9,15 @@ import kotlinx.serialization.Serializable
  * @property title the page's title, large.
  * @property kicker what part of the site the page is in, over the title: `Components · Data`.
  * @property language the language the image is written in.
+ * @property library the library whose page it is, in whose colour the image is drawn.
  */
 @Serializable
 data class ShareImage(
     val file: String,
     val title: String,
     val kicker: String,
-    val language: Language
+    val language: Language,
+    val library: Library = Library.Multiplatform
 ) {
     companion object {
         /** The share image's width and height: what a shared link's card shows, at twice its least. */

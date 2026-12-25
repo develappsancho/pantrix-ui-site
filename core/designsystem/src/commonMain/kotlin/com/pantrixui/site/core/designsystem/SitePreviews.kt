@@ -4,10 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Token
 
@@ -29,15 +32,19 @@ const val PREVIEW_PHONE_HEIGHT: Int = 844
  * window's: a preview 1440 wide is the desktop's page, and one 390 wide the phone's.
  *
  * @param dark whether the theme is dark.
+ * @param library the library the reader has chosen, whose words and colour the page has.
  * @param content what the preview shows.
  */
 @Composable
 fun SitePreview(
     dark: Boolean,
+    library: Library = Library.Multiplatform,
     content: @Composable () -> Unit
 ) {
-    SiteTheme(dark = dark, language = Language.English) {
-        Box(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) { content() }
+    SiteTheme(dark = dark, language = Language.English, library = library) {
+        CompositionLocalProvider(LocalLibrary provides library) {
+            Box(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) { content() }
+        }
     }
 }
 

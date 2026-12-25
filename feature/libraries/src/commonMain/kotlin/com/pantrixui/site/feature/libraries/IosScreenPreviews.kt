@@ -7,6 +7,7 @@ import com.pantrixui.site.core.designsystem.PREVIEW_DESKTOP_WIDTH
 import com.pantrixui.site.core.designsystem.PREVIEW_PHONE_HEIGHT
 import com.pantrixui.site.core.designsystem.PREVIEW_PHONE_WIDTH
 import com.pantrixui.site.core.designsystem.SitePreview
+import com.pantrixui.site.core.model.Library
 
 @Preview(widthDp = PREVIEW_DESKTOP_WIDTH, heightDp = PREVIEW_DESKTOP_HEIGHT)
 @Composable
@@ -35,5 +36,5 @@ private fun IosScreenPhoneDarkPreview() {
 /** The start page of Pantrix UI iOS, nothing copied yet. */
 @Composable
 private fun IosScreenSample(dark: Boolean) {
-    SitePreview(dark) { IosScreen(state = LibraryUiState(), onAction = {}) }
+    SitePreview(dark, Library.Ios) { IosScreen(state = LibraryUiState(), onAction = {}) }
 }

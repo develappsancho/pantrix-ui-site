@@ -24,6 +24,9 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   Android'deki hâliyle gösterir; bunun kendi adresi vardır (`/android/components/button`) ve paylaşıldığı yerde aynı
   kütüphaneyle açılır. Sitenin adı seçilen kütüphanenin başlangıç sayfasını açar. Seçim sonraki ziyarette hatırlanır
   ve site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
+- **Her kütüphaneye bir renk:** site Jetpack Compose seçiliyken camgöbeği, SwiftUI seçiliyken mordur; işareti,
+  düğmeleri ve bağlantıları bu rengi alır, okuyan kimin sayfalarında olduğunu görür. Compose Multiplatform'da mavi
+  kalır. Bir bileşenin örnekleri, stilleri ve Temeller üçünde de aynı olan Pantrix hazır ayarıyla çizilir.
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
 - **Pantrix UI iOS:** `/ios`'ta SwiftUI kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede ayrıldığı,

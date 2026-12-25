@@ -104,7 +104,7 @@ fun SiteApp(
     BaseScreen(viewModel) { state, onAction ->
         val systemDark = isSystemInDarkTheme()
         val dark = state.dark ?: systemDark
-        SiteTheme(dark = dark, language = state.language) {
+        SiteTheme(dark = dark, language = state.language, library = state.library) {
             // The desktop and the web compose once before their window has a size: a phone's layout is not drawn
             // for that moment, and the start page is not decided in it.
             if (PantrixTheme.window.isSizeKnown) {

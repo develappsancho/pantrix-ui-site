@@ -368,7 +368,7 @@ private fun Brand(onClick: () -> Unit) {
         Box(
             Modifier
                 .size(if (phone) 26.dp else 30.dp)
-                .background(BrandBlue, RoundedCornerShape(if (phone) 8.dp else 9.dp)),
+                .background(SiteTheme.colors.mark, RoundedCornerShape(if (phone) 8.dp else 9.dp)),
             contentAlignment = Alignment.Center
         ) {
             PantrixText(
@@ -644,6 +644,3 @@ private const val WIDE_LINKS = 3
 
 /** The site's name, as its brand writes it. */
 private const val SITE_NAME = "Pantrix UI"
-
-/** The brand's own blue: the mark is the same in both themes. */
-private val BrandBlue = Color(0xFF2264FF)

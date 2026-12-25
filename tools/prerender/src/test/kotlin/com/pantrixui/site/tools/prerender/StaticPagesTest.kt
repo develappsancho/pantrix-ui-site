@@ -128,6 +128,17 @@ class StaticPagesTest {
     ) = StaticPage(Route.Doc("forms"), language, title, "$title'ın açıklaması", "Docs", "<h1>$title</h1>")
 
     @Test
+    fun a_shared_link_s_image_is_drawn_for_the_library_of_its_page() {
+        fun libraryOf(
+            route: Route,
+            library: Library = Library.Multiplatform
+        ) = StaticPage(route, Language.Turkish, "", "", "", "", library).shareImage.library
+        assertEquals(Library.Multiplatform, libraryOf(Route.Component("button")))
+        assertEquals(Library.Ios, libraryOf(Route.Component("button"), Library.Ios))
+        assertEquals(Library.Android, libraryOf(Route.Android), "a library's start page is its own")
+    }
+
+    @Test
     fun the_other_library_s_llms_txt_leads_to_its_own_pages_and_documents() {
         val llms = LlmsFiles(File("unused.jar"), SITE, Library.Android)
         val pages = mapOf("text-field" to "text-field")

@@ -26,7 +26,7 @@ fun main(args: Array<String>) {
     val out = File(options.getValue("--out"))
     var current by mutableStateOf(images.first())
     val scene = ImageComposeScene(ShareImage.WIDTH, ShareImage.HEIGHT, Density(1f)) {
-        SiteTheme(dark = false, language = current.language) { ShareCard(current) }
+        SiteTheme(dark = false, language = current.language, library = current.library) { ShareCard(current) }
     }
     var time = 0L
     // The typefaces are read while the first frames are drawn: the first card waits for them.

@@ -27,6 +27,9 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   Android has them, at an address of its own (`/android/components/button`) that opens in the same library wherever it
   is shared; the site's name leads to the start page of the library chosen; the choice is kept for the next visit,
   which opens at that page, and a page written for Compose Multiplatform alone says so.
+- **A colour for each library:** the site is teal with Jetpack Compose chosen and violet with SwiftUI, in its mark, its
+  buttons and its links, so that a reader sees whose pages these are; it stays blue for Compose Multiplatform. A
+  component's examples, its styles and Foundations are drawn in the Pantrix preset, the same for all three.
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
 - **Pantrix UI iOS:** a page about the library for SwiftUI at `/ios`: how it differs from Compose Multiplatform's, the

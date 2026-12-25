@@ -35,6 +35,7 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.platform.PantrixWindowTitle
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.base.BaseScreen
+import com.pantrixui.site.core.designsystem.InPantrixColors
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.ArticlePage
@@ -102,15 +103,18 @@ fun FoundationsScreen(
             )
         ) {
             Head(contents, scrollTo)
-            ColourSection(state, onAction, Modifier.pageAnchor(anchors, FoundationSection.Colour.anchor))
-            TypeSection(Modifier.pageAnchor(anchors, FoundationSection.Type.anchor))
-            SpacingSection(Modifier.pageAnchor(anchors, FoundationSection.Spacing.anchor))
-            ShapeSection(Modifier.pageAnchor(anchors, FoundationSection.Shape.anchor))
-            IconSizeSection(Modifier.pageAnchor(anchors, FoundationSection.IconSize.anchor))
-            ElevationSection(Modifier.pageAnchor(anchors, FoundationSection.Elevation.anchor))
-            ShadowSection(Modifier.pageAnchor(anchors, FoundationSection.Shadow.anchor))
-            MotionSection(state, onAction, Modifier.pageAnchor(anchors, FoundationSection.Motion.anchor))
-            DensitySection(Modifier.pageAnchor(anchors, FoundationSection.Density.anchor))
+            // The preset itself, not the colour the site wears for the library chosen.
+            InPantrixColors {
+                ColourSection(state, onAction, Modifier.pageAnchor(anchors, FoundationSection.Colour.anchor))
+                TypeSection(Modifier.pageAnchor(anchors, FoundationSection.Type.anchor))
+                SpacingSection(Modifier.pageAnchor(anchors, FoundationSection.Spacing.anchor))
+                ShapeSection(Modifier.pageAnchor(anchors, FoundationSection.Shape.anchor))
+                IconSizeSection(Modifier.pageAnchor(anchors, FoundationSection.IconSize.anchor))
+                ElevationSection(Modifier.pageAnchor(anchors, FoundationSection.Elevation.anchor))
+                ShadowSection(Modifier.pageAnchor(anchors, FoundationSection.Shadow.anchor))
+                MotionSection(state, onAction, Modifier.pageAnchor(anchors, FoundationSection.Motion.anchor))
+                DensitySection(Modifier.pageAnchor(anchors, FoundationSection.Density.anchor))
+            }
         }
     }
 }

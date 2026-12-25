@@ -57,6 +57,7 @@ The owner's decision (2026-12-24): not a documentation of its own but a library 
 
 ## 5. Looks
 
+*   [x] **A colour for each library (2026-12-25).** The owner asked for it: a reader should see at a glance whose pages they are on. Done (2026-12-25): Jetpack Compose is teal, SwiftUI violet and Compose Multiplatform blue (`SiteAccent`); a green and an orange were not taken, since they mean success and a warning on the site. The image of a shared link is in the colour of its page's library too. The design canvas has no drawing of the two colours.
 *   [x] **The simulator's menu title runs under the frame's corner (2026-12-24).** `/adaptive`, the laptop's size: "Shop admin" was drawn with no room at its sides, and its first letter was under the window's round corner. Done (2026-12-24): a `PantrixSidebar`'s header gives itself its room, and the site gives it now (`SimApps.kt`).
 *   [x] **In Turkish text "fi" was drawn without its dot (2026-12-25).**
     *   Where: every Turkish page, "Tipografi", "grafik", "Tarifi paylaş"; on Compose Multiplatform's pages too.

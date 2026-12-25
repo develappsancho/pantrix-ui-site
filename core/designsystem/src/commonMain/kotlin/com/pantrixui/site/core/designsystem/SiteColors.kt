@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.pantrixui.site.core.model.Library
 
 /**
  * The site's colours beyond Pantrix's roles: the grounds its pages are laid on and the colours of its code. Pantrix's
@@ -14,6 +15,8 @@ import androidx.compose.ui.graphics.Color
  * @property hover what a row or a link is filled with under a pointer.
  * @property hairline the line that splits a page's frame: under the header, beside the sidebar.
  * @property muted the quietest text: a section's label, a breadcrumb, a count.
+ * @property mark the fill of the site's mark, the same in both themes: the brand's blue, or the colour the site wears
+ *   for the library chosen ([SiteAccent]).
  * @property accentLine the edge of what is tinted in the primary colour.
  * @property warningLine the edge of a warning's note.
  * @property violet the fill of a mark of what is yet to come.
@@ -29,6 +32,7 @@ data class SiteColors(
     val hover: Color,
     val hairline: Color,
     val muted: Color,
+    val mark: Color,
     val accentLine: Color,
     val warningLine: Color,
     val violet: Color,
@@ -38,7 +42,7 @@ data class SiteColors(
     val sketch: SketchColors
 ) {
     /** Whether this is the dark set: what chooses a picture made for the dark theme. */
-    val dark: Boolean get() = this == Dark
+    val dark: Boolean get() = code == CodeColors.Dark
 
     companion object {
         /** The light set. */
@@ -48,7 +52,8 @@ data class SiteColors(
             hover = Color(0xFFEEF0F4),
             hairline = Color(0xFFECEEF3),
             muted = Color(0xFF63647B),
-            accentLine = Color(0xFFCFDFFF),
+            mark = SiteAccent.of(Library.Multiplatform, dark = false).mark,
+            accentLine = SiteAccent.of(Library.Multiplatform, dark = false).line,
             warningLine = Color(0xFFFBD3AD),
             violet = Color(0xFFEFEAFF),
             onViolet = Color(0xFF4C2FB8),
@@ -64,7 +69,8 @@ data class SiteColors(
             hover = Color(0xFF212839),
             hairline = Color(0xFF1F2533),
             muted = Color(0xFF9DA2B2),
-            accentLine = Color(0xFF264795),
+            mark = SiteAccent.of(Library.Multiplatform, dark = true).mark,
+            accentLine = SiteAccent.of(Library.Multiplatform, dark = true).line,
             warningLine = Color(0xFF5C3613),
             violet = Color(0xFF241A4A),
             onViolet = Color(0xFFC9BBFF),
@@ -73,8 +79,14 @@ data class SiteColors(
             sketch = SketchColors.Dark
         )
 
-        /** The set for the theme: the dark one when [dark]. */
-        fun of(dark: Boolean): SiteColors = if (dark) Dark else Light
+        /** The set for the theme, the dark one when [dark], in the colour the site wears for [library]. */
+        fun of(
+            dark: Boolean,
+            library: Library = Library.Multiplatform
+        ): SiteColors {
+            val accent = SiteAccent.of(library, dark)
+            return (if (dark) Dark else Light).copy(mark = accent.mark, accentLine = accent.line)
+        }
     }
 }
 

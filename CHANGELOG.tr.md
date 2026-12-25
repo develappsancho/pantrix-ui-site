@@ -9,6 +9,11 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+### Düzeltilenler
+
+- **Tek platforma özel kütüphanelerin başlangıç sayfaları:** her birini kuran satır bütün görünür; Pantrix UI iOS'unki
+  her boyda sürümünden önce, Pantrix UI Android'inki telefonda kesiliyordu.
+
 ## [26.12.25] - 2026-12-25
 
 Site artık üç kütüphanenin de sitesi, her biri kendi 1.0.0'ıyla: Compose Multiplatform, Jetpack Compose ve SwiftUI üst

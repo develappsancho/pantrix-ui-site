@@ -12,6 +12,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+### Fixed
+
+- **The start pages of the libraries for one platform:** the line that installs each is shown whole; Pantrix UI iOS's
+  was cut before its version in every window, and Pantrix UI Android's on a phone.
+
 ## [26.12.25] - 2026-12-25
 
 The site for all three libraries, each in its 1.0.0: Compose Multiplatform, Jetpack Compose and SwiftUI, chosen in the

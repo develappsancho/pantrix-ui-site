@@ -2,7 +2,6 @@ package com.pantrixui.site.feature.libraries
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,10 +11,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
@@ -80,7 +79,7 @@ import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Library
 
-/** The line that installs the library, dark in both themes, and its copy button. */
+/** The call that installs the library, dark in both themes and whole in every window, and its copy button. */
 @Composable
 internal fun InstallLine(
     page: LibraryPage,
@@ -89,19 +88,26 @@ internal fun InstallLine(
     modifier: Modifier
 ) {
     val code = SiteTheme.colors.code
+    val shown = page.hero.shown.of(SiteTheme.layout)
+    // In the size its longest line fits in: a phone's is the narrowest.
+    val size = when {
+        SiteTheme.layout == SiteLayout.Phone -> 11.5.sp
+        SiteTheme.layout == SiteLayout.Tablet && '\n' !in shown -> 13.sp
+        else -> 12.sp
+    }
     Row(
         modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(code.background)
             .border(1.dp, code.line, RoundedCornerShape(12.dp))
-            .padding(start = 14.dp, end = 6.dp),
+            .padding(start = 14.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         PantrixText(
             text = buildAnnotatedString {
-                val (call, rest) = page.hero.install.split('(', limit = 2)
+                val (call, rest) = shown.split('(', limit = 2)
                 withStyle(SpanStyle(color = code.annotation)) { append(call) }
                 append("(")
                 // What stands between quotes is the code's literal.
@@ -113,11 +119,9 @@ internal fun InstallLine(
                     }
                 }
             },
-            style = SiteTheme.type.code.copy(fontSize = if (SiteTheme.layout == SiteLayout.Tablet) 13.sp else 12.sp),
+            style = SiteTheme.type.code.copy(fontSize = size),
             color = code.text,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState())
+            modifier = Modifier.weight(1f).padding(vertical = 6.dp)
         )
         PantrixIconButton(
             imageVector = if (copied) PantrixIcons.Check else PantrixIcons.Copy,
@@ -129,7 +133,8 @@ internal fun InstallLine(
             style = IconButtonStyle(
                 medium = IconButtonSizeStyle(size = 36.dp, iconSize = IconSizeSpec.Fixed(14.dp))
             ),
-            tagKey = "${page.key}CopyInstall"
+            tagKey = "${page.key}CopyInstall",
+            modifier = Modifier.align(Alignment.Top)
         )
     }
 }

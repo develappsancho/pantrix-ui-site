@@ -2,6 +2,7 @@ package com.pantrixui.site.feature.libraries
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pantrixui.foundation.platform.PlatformType
+import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.i18n.LandingHead
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Library
@@ -64,13 +65,15 @@ internal interface Bands {
  * @property getStarted where "Get started" leads.
  * @property install the line that installs it, a call, as its button copies it.
  * @property repository where that line takes it from.
+ * @property shown the same call as the page draws it: on several lines where it is too long for one.
  */
 internal class Hero(
     val title: Words,
     val lead: Words,
     val getStarted: Way,
     val install: String,
-    val repository: Words
+    val repository: Words,
+    val shown: BySize<String> = BySize(install)
 )
 
 /**

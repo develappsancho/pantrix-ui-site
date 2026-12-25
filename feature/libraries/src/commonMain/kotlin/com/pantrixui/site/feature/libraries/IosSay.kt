@@ -1,6 +1,7 @@
 package com.pantrixui.site.feature.libraries
 
 import com.pantrixui.foundation.platform.PlatformType
+import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.i18n.LandingHeads
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
@@ -34,7 +35,8 @@ internal object IosSay : Bands {
         repository = Words(
             "A Swift package straight from GitHub: no account and no token.",
             "Doğrudan GitHub'dan bir Swift paketi: hesap da jeton da istemez."
-        )
+        ),
+        shown = BySize(".package(\n    url: \"$REPOSITORY\",\n    from: \"$RELEASE\"\n)")
     )
 
     override val stage = Stage(

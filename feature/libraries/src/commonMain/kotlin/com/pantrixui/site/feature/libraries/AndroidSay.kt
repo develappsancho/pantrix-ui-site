@@ -2,6 +2,7 @@ package com.pantrixui.site.feature.libraries
 
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.platform.PlatformType
+import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.i18n.LandingHeads
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Library
@@ -34,6 +35,10 @@ internal object AndroidSay : Bands {
         repository = Words(
             "From a Maven repository of its own: no account and no token.",
             "Kendi Maven deposundan: hesap da jeton da istemez."
+        ),
+        shown = BySize(
+            "implementation(\"$COORDINATES\")",
+            phone = "implementation(\n  \"$COORDINATES\"\n)"
         )
     )
 

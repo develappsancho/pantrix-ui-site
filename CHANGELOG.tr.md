@@ -9,6 +9,11 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+## [26.12.25] - 2026-12-25
+
+Site artık üç kütüphanenin de sitesi, her biri kendi 1.0.0'ıyla: Compose Multiplatform, Jetpack Compose ve SwiftUI üst
+çubukta seçilir; her birinin sayfaları, kodu, belgeleri, MCP sunucusu ve rengi kendinindir.
+
 ### Eklenenler
 
 - **Uyarlanabilir arayüzün kuralları:** artık kütüphanenin rehberlerinden biri, Rehberler'de ötekilerin arasında ve
@@ -19,11 +24,11 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Uyumluluk:** 1.x'in bir uygulamaya neye söz verdiğini, neye vermediğini ve 1.0.0'a 0.4'ten ve 0.3'ten gelirken
   değişen çağrıları anlatan bir sayfa, değişiklik günlüğünün yanında.
 - **Temeller:** ikon boyutları ve gölgeler, her birinin beş adımı temadan çizilmiş.
-- **Projenizin kütüphanesi:** sitenin adının yanında Compose Multiplatform ile Jetpack Compose arasında bir seçici.
-  Jetpack Compose seçiliyken bir bileşenin sayfası import'unu, örneklerini, API'sini ve stillerini Pantrix UI
+- **Projenizin kütüphanesi:** sitenin adının yanında Compose Multiplatform, Jetpack Compose ve SwiftUI arasında bir
+  seçici. Jetpack Compose seçiliyken bir bileşenin sayfası import'unu, örneklerini, API'sini ve stillerini Pantrix UI
   Android'deki hâliyle gösterir; bunun kendi adresi vardır (`/android/components/button`) ve paylaşıldığı yerde aynı
-  kütüphaneyle açılır. Sitenin adı seçilen kütüphanenin başlangıç sayfasını açar. Seçim sonraki ziyarette hatırlanır
-  ve site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
+  kütüphaneyle açılır. Sitenin adı seçilen kütüphanenin başlangıç sayfasını açar. Seçim sonraki ziyarette hatırlanır ve
+  site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
 - **Her kütüphaneye bir renk:** site Jetpack Compose seçiliyken camgöbeği, SwiftUI seçiliyken mordur; işareti,
   düğmeleri ve bağlantıları bu rengi alır, okuyan kimin sayfalarında olduğunu görür. Compose Multiplatform'da mavi
   kalır. Bir bileşenin örnekleri, stilleri ve Temeller üçünde de aynı olan Pantrix hazır ayarıyla çizilir.
@@ -57,8 +62,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Sunucuya sormak:** Jetpack Compose seçiliyken sayfa Pantrix UI Android'in sunucusuna sorar ve onu bir asistana
   ekleyen adresi ve komutları verir.
 - **Ana sayfa:** "Projeniz hangisi?", her tür projenin kütüphanesine giden yol.
-- **Jetpack Compose:** bir Android uygulamasının asistanı için `/mcp/android`'de bir MCP sunucusu; ona Pantrix UI Android
-  1.0.0'ın belgelerini verir. Yapay zekâ asistanları sayfası onun ve becerisinin nasıl ekleneceğini anlatır.
+- **Jetpack Compose:** bir Android uygulamasının asistanı için `/mcp/android`'de bir MCP sunucusu; ona Pantrix UI
+  Android 1.0.0'ın belgelerini verir. Yapay zekâ asistanları sayfası onun ve becerisinin nasıl ekleneceğini anlatır.
 
 ### Değişenler
 

@@ -12,6 +12,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+## [26.12.25] - 2026-12-25
+
+The site for all three libraries, each in its 1.0.0: Compose Multiplatform, Jetpack Compose and SwiftUI, chosen in the
+header, with the pages, the code, the documents, the MCP server and the colour of each.
+
 ### Added
 
 - **The rules of an adaptive interface:** one of the library's guides now, among the others under Guides, with a sketch
@@ -22,7 +27,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **Compatibility:** a page about what 1.x promises an app and what it does not, with the calls that change on the way
   to 1.0.0 from 0.4 and from 0.3, beside the changelog.
 - **Foundations:** the icon sizes and the shadows, each of their five steps drawn from the theme.
-- **The library of your project:** a switch beside the site's name, between Compose Multiplatform and Jetpack Compose.
+- **The library of your project:** a switch beside the site's name, between Compose Multiplatform, Jetpack Compose
+  and SwiftUI.
   With Jetpack Compose chosen a component's page shows its import, its examples, its API and its styles as Pantrix UI
   Android has them, at an address of its own (`/android/components/button`) that opens in the same library wherever it
   is shared; the site's name leads to the start page of the library chosen; the choice is kept for the next visit,
@@ -36,8 +42,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   same screen in both, its demo and what it gives a coding assistant. The home page, Installation and the roadmap lead
   to it.
 - **SwiftUI in the switch:** each component's page with its Swift import, its examples, its API and its styles as iOS
-  has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API and its
-  guides.
+  has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API and
+  its guides.
 - **SwiftUI's own guides and documentation:** with SwiftUI chosen the guides are the 25 of Pantrix UI iOS, in both
   languages and with live sketches of an iPhone's app; Introduction, Installation, Theming, On iOS, Forms, Testing, the
   AI assistants' page and Compatibility are written for an app in Swift, at addresses under `/ios/docs`. A library

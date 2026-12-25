@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.ResourcesExtension
  * the page is opened.
  *
  * It also gives the module `writeGuidePages`, run by hand when a library's guides change: it writes the guide pages in
- * `content` from the two Kotlin libraries' documents, and they are committed with the site.
+ * `content` from the libraries' documents, and they are committed with the site.
  */
 class ContentConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -77,6 +77,7 @@ class ContentConventionPlugin : Plugin<Project> {
             mainClass.set(GUIDES_MAIN)
             libraryDocuments.from(documents)
             androidLibraryDocuments.from(androidDocuments)
+            iosLibraryDocuments.from(iosDocuments)
             contentDirectory.set(rootProject.layout.projectDirectory.dir("content"))
         }
 
@@ -151,9 +152,9 @@ abstract class GenerateSiteContent : JavaExec() {
 }
 
 /**
- * Runs the content tool's guide writer: the two libraries' guides in [libraryDocuments] and [androidLibraryDocuments]
- * in, the site's guide pages in [contentDirectory] out. The pages are the site's sources, so the task has no outputs
- * and runs whenever it is asked.
+ * Runs the content tool's guide writer: the libraries' guides in [libraryDocuments], [androidLibraryDocuments] and
+ * [iosLibraryDocuments] in, the site's guide pages in [contentDirectory] out. The pages are the site's sources, so the
+ * task has no outputs and runs whenever it is asked.
  */
 abstract class WriteGuidePages : JavaExec() {
     /** The library's documents, the `com.pantrixui:mcp` jar: the guides in both languages come from it. */
@@ -166,7 +167,15 @@ abstract class WriteGuidePages : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidLibraryDocuments: ConfigurableFileCollection
 
-    /** The site's pages, `content/<language>/…`: the guides go under `docs/guides`, and `android/docs/guides`. */
+    /** The documents of the library for SwiftUI, the zip of its release: its own guides. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val iosLibraryDocuments: ConfigurableFileCollection
+
+    /**
+     * The site's pages, `content/<language>/…`: the guides go under `docs/guides`, `android/docs/guides` and
+     * `ios/docs/guides`.
+     */
     @get:Internal
     abstract val contentDirectory: DirectoryProperty
 
@@ -178,6 +187,8 @@ abstract class WriteGuidePages : JavaExec() {
                     libraryDocuments.singleFile.absolutePath,
                     "--android-docs",
                     androidLibraryDocuments.singleFile.absolutePath,
+                    "--ios-docs",
+                    iosLibraryDocuments.singleFile.absolutePath,
                     "--out",
                     contentDirectory.get().asFile.absolutePath
                 )

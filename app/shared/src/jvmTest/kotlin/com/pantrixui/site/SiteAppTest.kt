@@ -212,14 +212,18 @@ class SiteAppTest {
             until("Jetpack Compose's import") { has(importOf("com.pantrixui.android.components")) }
         }
 
-    /** The site has no guides and no documentation of SwiftUI's yet: a page of them says whose text it shows. */
+    /** A page that speaks for the library chosen and has nothing of SwiftUI's yet says whose text it shows. */
     @Test
     fun a_page_not_written_for_swiftui_says_whose_it_is_and_keeps_the_choice() = siteAt(Route.Components) {
         val line = hasText("Written for Compose Multiplatform for now", substring = true)
         chooseLibrary(Library.Ios)
         untilAt("/ios/components")
         assertFalse(has(line), "its own page")
-        listOf("docs" to "/docs/introduction", "foundations" to "/foundations", "ai" to "/ai").forEach { (key, path) ->
+        press(hasPantrixTag("Button", "nav_docs"))
+        untilAt("/ios/docs/introduction")
+        until("its own introduction") { has(hasText("import PantrixComponents", substring = true)) }
+        assertFalse(has(line), "the documentation is its own")
+        listOf("foundations" to "/foundations", "ai" to "/ai").forEach { (key, path) ->
             press(hasPantrixTag("Button", "nav_$key"))
             untilAt(path)
             until("the line on $path") { has(line) }

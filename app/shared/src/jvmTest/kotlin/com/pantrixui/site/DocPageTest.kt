@@ -14,6 +14,7 @@ import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -145,6 +146,56 @@ class DocPageTest {
             type(quantity, "-")
             until("the sign too") { said(quantity) == "125-" }
         }
+
+    /** A guide that a library calls otherwise is the one it answers with, whichever way the reader goes. */
+    @Test
+    fun a_guide_that_swiftui_s_library_calls_otherwise_opens_as_its_own() = siteAt(Route.Guide("detekt")) {
+        until("the rules of detekt") { has(hasTestTag("Site_sketch_detekt")) }
+        chooseLibrary(Library.Ios)
+        untilAt("/ios/docs/guides/lint")
+        until("the rules of pantrix-lint") { has(hasTestTag("Site_sketch_lint")) }
+        press(hasPantrixTag("Link", "editPage"))
+        until("its source") { services.opened.isNotEmpty() }
+        assertEquals(
+            "https://github.com/develappsancho/pantrix-ui-ios/blob/main/docs/guides/lint.md",
+            services.opened.single()
+        )
+        chooseLibrary(Library.Android)
+        untilAt("/android/docs/guides/detekt")
+    }
+
+    @Test
+    fun a_guide_of_material_says_so_to_a_reader_of_swiftui() =
+        siteAt(Route.Guide("material3"), library = Library.Ios) {
+            until("whose guide it is") { words().any { "an app in SwiftUI does not meet it" in it } }
+            assertEquals("/docs/guides/material3", address())
+        }
+
+    @Test
+    fun the_sketches_of_an_iphone_app_run_live() {
+        siteAt(Route.Guide("scroll-padding"), library = Library.Ios) {
+            val inset = hasTestTag("Site_sketch_safeAreaInset")
+            press(inset)
+            until("the bar in the safe area") { on(inset) }
+            press(hasPantrixTag("Button", "sketch_toEnd"))
+            until("the last order") { has(hasText("Order 20 / 20")) }
+        }
+        siteAt(Route.Guide("clipboard"), library = Library.Ios) {
+            press(hasPantrixTag("Button", "sketch_copy"))
+            until("the button says so") { has(hasText("Copied")) }
+        }
+        siteAt(Route.Guide("sharing"), library = Library.Ios) {
+            press(hasPantrixTag("Button", "sketch_share"))
+            press(hasText("Cancel"))
+            until("how it ended") { words().any { it == "The app is told: .cancelled" } }
+            assertFalse(has(hasTestTag("SegmentButton_sketch_platform")), "one platform, and nothing to choose")
+        }
+        siteAt(Route.Guide("accessibility-tree"), library = Library.Ios) {
+            until("the row in pieces") { words().any { it == "1. “Order 1042”" } }
+            press(hasTestTag("Site_sketch_listItem"))
+            until("the row as one") { words().any { it.startsWith("1. “Order 1042, 2 items, On its way") } }
+        }
+    }
 
     @Test
     fun a_guide_of_the_web_says_so_to_an_android_reader() =

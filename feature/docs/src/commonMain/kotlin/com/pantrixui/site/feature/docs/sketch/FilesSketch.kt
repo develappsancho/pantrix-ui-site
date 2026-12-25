@@ -18,6 +18,7 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.files.PantrixFileType
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -70,9 +71,9 @@ internal fun FilesSketch() {
             )
             SketchNote(
                 if (picked.isEmpty()) {
-                    FilesSay.Start.orOfAndroid(FilesSay.StartOnAndroid).of(language)
+                    FilesSay.Start.orOfAndroid(FilesSay.StartOfApp).orOfIos(FilesSay.StartOfApp).of(language)
                 } else {
-                    FilesSay.Read.orOfAndroid(FilesSay.ReadOnAndroid).of(language)
+                    FilesSay.Read.orOfAndroid(FilesSay.ReadByApp).orOfIos(FilesSay.ReadByApp).of(language)
                 }
             )
         }
@@ -97,7 +98,7 @@ private object FilesSay {
         "Choose a file with the platform’s own picker, or drop one on a desktop and in a browser.",
         "Platformun kendi seçicisiyle bir dosya seç, ya da masaüstünde ve tarayıcıda bir tane bırak."
     )
-    val StartOnAndroid = Words(
+    val StartOfApp = Words(
         "Choose a file with the system’s own picker, or drop one from another window.",
         "Sistemin kendi seçicisiyle bir dosya seç, ya da başka bir pencereden bir tane bırak."
     )
@@ -105,7 +106,7 @@ private object FilesSay {
         "Read in common code: its name, size and type. It stays on this machine.",
         "Ortak kodda okundu: adı, boyutu ve türü. Bu makinede kalıyor."
     )
-    val ReadOnAndroid = Words(
+    val ReadByApp = Words(
         "Read by the app: its name, size and type. It stays on this machine.",
         "Uygulama okudu: adı, boyutu ve türü. Bu makinede kalıyor."
     )

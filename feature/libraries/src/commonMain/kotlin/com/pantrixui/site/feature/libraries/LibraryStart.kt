@@ -48,19 +48,14 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.WithSiteLayout
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.CodeView
-import com.pantrixui.site.core.designsystem.content.FollowPageSection
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.LandingButtonKind
 import com.pantrixui.site.core.designsystem.content.LinkCard
-import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.RoundTag
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.designsystem.content.landingGutter
 import com.pantrixui.site.core.designsystem.content.landingHeading
-import com.pantrixui.site.core.designsystem.content.pageAnchor
-import com.pantrixui.site.core.designsystem.content.pageAnchorRoot
-import com.pantrixui.site.core.designsystem.content.rememberScrollToAnchor
 import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Route
@@ -113,22 +108,17 @@ internal fun LibraryStart(
 ) {
     val language = LocalLanguage.current
     val scroll = rememberScrollState()
-    val anchors = remember { PageAnchors() }
-    val scrollTo = rememberScrollToAnchor(anchors, scroll)
-    FollowPageSection(anchors, scroll)
     val open: (Way) -> Unit = { way ->
         when (way) {
             is Way.Page -> onAction(LibraryAction.OpenLink(SiteRoutes.addressOf(way.route, language, page.library)))
             is Way.Address -> onAction(LibraryAction.OpenLink(way.url.of(language)))
-            is Way.Section -> scrollTo(way.anchor)
         }
     }
     PantrixWindowTitle(page.head.title.of(language))
     Column(modifier.fillMaxSize().pantrixVerticalScroll(scroll)) {
-        Column(Modifier.fillMaxWidth().pageAnchorRoot(anchors)) {
+        Column(Modifier.fillMaxWidth()) {
             Hero(page, state, onAction, open)
             Numbers(page)
-            page.setup?.let { Setup(it, Modifier.pageAnchor(anchors, SETUP)) }
             Compare(page)
             SameCode(page)
             Tools(page, open)
@@ -289,33 +279,6 @@ private fun Numbers(page: LibraryPage) {
                 row.forEach { number(it, Modifier.weight(1f)) }
                 // The last number of a phone's keeps to its own column.
                 if (phone && row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-/**
- * How an app starts with a library that has no Installation of its own on the site: its steps as cards side by side,
- * each with its code, or one over the other where the window is narrow.
- */
-@Composable
-private fun Setup(
-    steps: List<Step>,
-    modifier: Modifier
-) {
-    val desktop = SiteTheme.layout == SiteLayout.Desktop
-    LandingBand(sectionPadding(), modifier, gap = 24.dp) {
-        SectionTitle(LibrarySay.SetupTitle)
-        val cards: List<@Composable (Modifier) -> Unit> = steps.map { step ->
-            { card -> ToolCard(step.title, step.text, card) { CodeView(step.code) } }
-        }
-        if (desktop) {
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                cards.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                cards.forEach { card -> card(Modifier.fillMaxWidth()) }
             }
         }
     }
@@ -565,9 +528,6 @@ internal val STAGE_WIDTH = 686.dp
 /** How wide the screen in both libraries is, and the least the band has for it beside its words. */
 private val DIFF_WIDTH = 640.dp
 private val SAME_LEAST = 1040.dp
-
-/** The part of the page "Get started" leads to where the library's steps are on it. */
-internal const val SETUP = "setup"
 
 private const val TITLE_LINE = 1.04f
 private const val TITLE_SPACING = -0.035f

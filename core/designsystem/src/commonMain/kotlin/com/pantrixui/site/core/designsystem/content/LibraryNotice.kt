@@ -23,17 +23,17 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
 
-/** What a page of Compose Multiplatform's alone tells a reader who has chosen Jetpack Compose. */
+/** What a page of Compose Multiplatform's alone tells a reader who has chosen another library. */
 enum class LibraryNote {
-    /** It is a copy of files of Compose Multiplatform's repository; the other library's has its own. */
+    /** It is a copy of files of Compose Multiplatform's repository; the other libraries have their own. */
     Files,
 
-    /** What it solves is not met in the other library's apps: a guide about a browser, or a desktop's window. */
+    /** What it solves is not met in the reader's app: a guide about a browser, or a desktop's window. */
     Elsewhere
 }
 
 /**
- * The line at the top of a page that is Compose Multiplatform's alone, for a reader who has chosen Jetpack Compose in
+ * The line at the top of a page that is Compose Multiplatform's alone, for a reader who has chosen another library in
  * the header: what of it holds for their app, or where theirs is. With Compose Multiplatform chosen it draws nothing.
  *
  * @param note what the line says.
@@ -48,10 +48,11 @@ fun LibraryNotice(
     modifier: Modifier = Modifier,
     room: PaddingValues = PaddingValues(bottom = 24.dp)
 ) {
-    if (LocalLibrary.current == Library.Multiplatform) return
+    val library = LocalLibrary.current
+    if (library == Library.Multiplatform) return
     val language = LocalLanguage.current
     val shape = RoundedCornerShape(12.dp)
-    val say = Say.getValue(note)
+    val say = said(note, library)
     Box(
         modifier
             .padding(room)
@@ -129,18 +130,42 @@ private fun link(
 ): (Language) -> Span =
     { Span.Link(listOf(Span.Text(Words(english, turkish).of(it))), href) }
 
-/** What each line says after its first sentence, a part at a time. */
-private val Say: Map<LibraryNote, List<(Language) -> Span>> = mapOf(
-    LibraryNote.Files to listOf(
-        text("Pantrix UI Android has files of its own: ", "Pantrix UI Android'in kendi dosyaları var: "),
-        link("its config/detekt", "config/detekt klasörü", "${Library.Android.repository}/tree/main/config/detekt"),
-        text(".", ".")
+/** What the line says after its first sentence, a part at a time, to a reader of [library]. */
+private fun said(
+    note: LibraryNote,
+    library: Library
+): List<(Language) -> Span> = when (note) {
+    LibraryNote.Files -> if (library == Library.Ios) SwiftRules else AndroidFiles
+    LibraryNote.Elsewhere -> if (library == Library.Ios) NotInSwift else NotOnAndroid
+}
+
+private val AndroidFiles = listOf(
+    text("Pantrix UI Android has files of its own: ", "Pantrix UI Android'in kendi dosyaları var: "),
+    link("its config/detekt", "config/detekt klasörü", "${Library.Android.repository}/tree/main/config/detekt"),
+    text(".", ".")
+)
+
+private val SwiftRules = listOf(
+    text(
+        "The rules for an app in Swift are pantrix-lint’s: ",
+        "Swift'le yazılan bir uygulamanın kuralları pantrix-lint'in: "
     ),
-    LibraryNote.Elsewhere to listOf(
-        text(
-            "What it solves is a browser’s or a desktop window’s: an Android app on Jetpack Compose does not meet it.",
-            "Çözdüğü sorun bir tarayıcının ya da masaüstü penceresinindir: Jetpack Compose'la yazılan bir Android " +
-                "uygulaması onunla karşılaşmaz."
-        )
+    link("Lint rules for your app", "Uygulamanız için lint kuralları", "/docs/guides/lint"),
+    text(".", ".")
+)
+
+private val NotOnAndroid = listOf(
+    text(
+        "What it solves is a browser’s or a desktop window’s: an Android app on Jetpack Compose does not meet it.",
+        "Çözdüğü sorun bir tarayıcının ya da masaüstü penceresinindir: Jetpack Compose'la yazılan bir Android " +
+            "uygulaması onunla karşılaşmaz."
+    )
+)
+
+private val NotInSwift = listOf(
+    text(
+        "What it solves is a browser’s, a desktop window’s or Material’s: an app in SwiftUI does not meet it.",
+        "Çözdüğü sorun bir tarayıcının, bir masaüstü penceresinin ya da Material'ındır: SwiftUI ile yazılan bir " +
+            "uygulama onunla karşılaşmaz."
     )
 )

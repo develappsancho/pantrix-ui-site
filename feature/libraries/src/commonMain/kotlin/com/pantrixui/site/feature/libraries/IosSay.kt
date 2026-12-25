@@ -10,16 +10,12 @@ import com.pantrixui.site.feature.libraries.LibrarySay.same
 
 /**
  * What the start page of Pantrix UI iOS says, in each language, and the Swift it shows, which was compiled with the
- * release it names. The site has no documentation of this library's own yet: how an app starts with it stands on the
- * page itself, and its guides are read in its repository.
+ * release it names.
  */
 internal object IosSay : Bands {
     private const val COMPONENTS = LibraryFacts.COMPONENTS
     private const val RELEASE = LibraryFacts.IOS_RELEASE
     private const val REPOSITORY = LibraryFacts.IOS_REPOSITORY
-
-    /** The release's own files in the repository, as they were when it came out. */
-    private const val FILES = "$REPOSITORY/blob/$RELEASE"
 
     override val head = LandingHeads.Ios
 
@@ -33,7 +29,7 @@ internal object IosSay : Bands {
                 "çatıları üstünde $COMPONENTS bileşen; iPhone, iPad ve katlanan iPhone için. Adları, tokenları ve " +
                 "otomasyon etiketleri Pantrix UI'ınkilerdir."
         ),
-        getStarted = Way.Section(SETUP),
+        getStarted = Way.Page(Route.Doc("installation")),
         install = ".package(url: \"$REPOSITORY\", from: \"$RELEASE\")",
         repository = Words(
             "A Swift package straight from GitHub: no account and no token.",
@@ -75,59 +71,6 @@ internal object IosSay : Bands {
         "${LibraryFacts.IOS_GUIDES}" to Words("guides of its own", "kendi rehberi"),
         "3" to Words("languages: English, Turkish, Arabic", "dil: İngilizce, Türkçe, Arapça"),
         "0" to Words("dependencies beyond Apple’s own", "Apple'ınkiler dışında bağımlılık")
-    )
-
-    override val setup = listOf(
-        Step(
-            title = Words("Add the package", "Paketi ekleyin"),
-            text = Words(
-                "In Xcode ${LibraryFacts.IOS_XCODE} or newer: File → Add Package Dependencies…, with the " +
-                    "repository’s address. Add PantrixComponents to the app, and PantrixCharts where it draws " +
-                    "charts. A Swift package names it itself:",
-                "Xcode ${LibraryFacts.IOS_XCODE} ya da daha yenisinde: File → Add Package Dependencies…, deponun " +
-                    "adresiyle. Uygulamaya PantrixComponents'i, grafik çiziyorsa PantrixCharts'ı da ekleyin. Bir " +
-                    "Swift paketi onu kendisi yazar:"
-            ),
-            code = LibrarySay.code(
-                """
-                dependencies: [
-                    .package(
-                        url: "$REPOSITORY",
-                        from: "$RELEASE"
-                    )
-                ]
-                """,
-                "swift",
-                "Package.swift"
-            )
-        ),
-        Step(
-            title = Words("Wrap the app in its theme", "Uygulamayı temasına sarın"),
-            text = Words(
-                "The theme gives what is inside it the colours, the type, the window and the language. Every " +
-                    "component under it is ready to draw.",
-                "Tema, içindekilere renkleri, yazıyı, pencereyi ve dili verir. Altındaki her bileşen çizilmeye " +
-                    "hazırdır."
-            ),
-            code = LibrarySay.code(
-                """
-                import PantrixComponents
-                import PantrixFoundation
-                import SwiftUI
-
-                @main
-                struct ShopApp: App {
-                    var body: some Scene {
-                        WindowGroup {
-                            PantrixTheme { ContentView() }
-                        }
-                    }
-                }
-                """,
-                "swift",
-                "ShopApp.swift"
-            )
-        )
     )
 
     override val rows: List<Difference> = listOf(
@@ -247,6 +190,12 @@ internal object IosSay : Bands {
 
     override val next = listOf(
         Next(
+            "installation",
+            Words("Installation", "Kurulum"),
+            Words("The package, its products and the theme.", "Paket, ürünleri ve tema."),
+            Way.Page(Route.Doc("installation"))
+        ),
+        Next(
             "components",
             LibrarySay.Components,
             Words(
@@ -258,17 +207,8 @@ internal object IosSay : Bands {
         Next(
             "guides",
             Words("Its guides", "Rehberleri"),
-            Words(
-                "${LibraryFacts.IOS_GUIDES} of them, in its repository.",
-                "${LibraryFacts.IOS_GUIDES} tane, deposunda."
-            ),
-            Way.Address(Words("$FILES/README.md#guides", "$FILES/README.tr.md#rehberler"))
-        ),
-        Next(
-            "assistants",
-            Words("For AI assistants", "Yapay zekâ asistanları için"),
-            Words("The skill, the MCP server and llms.txt.", "Beceri, MCP sunucusu ve llms.txt."),
-            Way.Address(Words("$FILES/docs/guides/ai.md", "$FILES/docs/guides/ai.tr.md"))
+            Words("From the problem to the test.", "Sorundan teste kadar."),
+            Way.Page(Route.Guides)
         ),
         Next("source", LibrarySay.Source, LibrarySay.SourceText, Way.Address(REPOSITORY))
     )

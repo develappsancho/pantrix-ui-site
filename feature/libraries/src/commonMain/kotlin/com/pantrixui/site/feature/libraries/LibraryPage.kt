@@ -29,7 +29,6 @@ internal class LibraryPage(
     val hero: Hero = say.hero
     val stage: Stage = say.stage
     val numbers: List<Pair<String, Words>> = say.numbers
-    val setup: List<Step>? = say.setup
     val rows: List<Difference> = say.rows
     val moving: Moving = say.moving
     val demo: Demo = say.demo
@@ -46,9 +45,6 @@ internal interface Bands {
 
     /** The library in five numbers, each with what it counts. */
     val numbers: List<Pair<String, Words>>
-
-    /** How an app starts with it, a card for each step; null where the library has an Installation on the site. */
-    val setup: List<Step>?
 
     /** What it and Compose Multiplatform's library differ in, a row each. */
     val rows: List<Difference>
@@ -89,13 +85,6 @@ internal class Stage(
     val platform: PlatformType,
     val conventions: Words,
     val file: String,
-    val code: Block.Code
-)
-
-/** A step of starting with the library: its [title], what is done and its [code]. */
-internal class Step(
-    val title: Words,
-    val text: Words,
     val code: Block.Code
 )
 
@@ -164,7 +153,4 @@ internal sealed interface Way {
     class Address(val url: Words) : Way {
         constructor(url: String) : this(Words(url, url))
     }
-
-    /** A part of this page, by its anchor. */
-    class Section(val anchor: String) : Way
 }

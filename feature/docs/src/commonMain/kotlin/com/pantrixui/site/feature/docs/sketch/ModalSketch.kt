@@ -37,6 +37,7 @@ import com.pantrixui.components.overlay.modal.PantrixModal
 import com.pantrixui.foundation.adaptive.BoxWithPantrixWindow
 import com.pantrixui.foundation.adaptive.PantrixWindowFrame
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -131,7 +132,7 @@ internal fun ModalSketch() {
                 tag = "sketch_position"
             )
             SketchSwitch(
-                code = "PantrixModal",
+                code = codeOf("PantrixModal", "pantrixModal"),
                 checked = fix,
                 onToggle = {
                     fix = !fix
@@ -143,7 +144,7 @@ internal fun ModalSketch() {
                 when {
                     !open -> ModalSay.Start
                     fix -> ModalSay.Done
-                    else -> ModalSay.Bare
+                    else -> ModalSay.Bare.orOfIos(ModalSay.BareInSwift)
                 }.of(language)
             )
         }
@@ -213,6 +214,12 @@ private object ModalSay {
     val Bare = Words(
         "A Popup is no modal: no scrim, no “Close” for a screen reader, and the focus is neither kept nor given back.",
         "Bir Popup modal değildir: perde yok, ekran okuyucuya “Kapat” yok, odak ne içinde tutulur ne geri verilir."
+    )
+    val BareInSwift = Words(
+        "A layer in a ZStack is no modal: no scrim, no “Close” for VoiceOver, and the focus is neither kept nor " +
+            "given back.",
+        "Bir ZStack'teki katman modal değildir: perde yok, VoiceOver'a “Kapat” yok, odak ne içinde tutulur ne geri " +
+            "verilir."
     )
     val Caption = Words(
         "Pantrix's modal layer, with the phone's frame for its window, running on this page.",

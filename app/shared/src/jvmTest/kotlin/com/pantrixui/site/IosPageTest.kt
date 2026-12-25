@@ -1,6 +1,7 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
@@ -8,13 +9,17 @@ import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The start page of Pantrix UI iOS: its steps, its line, its form, its ways to the components and its repository. */
+/** The start page of Pantrix UI iOS: its line, its form, its ways to its pages, the demo and its repository. */
 class IosPageTest {
     @Test
-    fun get_started_leads_to_the_steps_on_the_page() = siteAt(Route.Ios) {
+    fun get_started_leads_to_its_own_installation() = siteAt(Route.Ios) {
         press(hasPantrixTag("Button", "iosGetStarted"))
-        until("the page at its steps") { services.navigator?.section == "setup" }
-        assertEquals("/ios", address())
+        untilAt("/ios/docs/installation")
+        until("the package's line") { has(hasText("pantrix-ui-ios\", from", substring = true)) }
+        back()
+        untilAt("/ios")
+        press(hasPantrixTag("Card", "iosNext_guides"))
+        untilAt("/ios/docs/guides")
     }
 
     @Test
@@ -39,18 +44,14 @@ class IosPageTest {
     }
 
     @Test
-    fun the_demo_the_guides_and_the_source_open_outside_the_site() = siteAt(Route.Ios, SiteSize.Tablet) {
+    fun the_demo_and_the_source_open_outside_the_site() = siteAt(Route.Ios, SiteSize.Tablet) {
         press(hasPantrixTag("Button", "iosDemo"))
         until("the demo") { services.opened.size == 1 }
-        press(hasPantrixTag("Card", "iosNext_guides"))
-        until("the guides") { services.opened.size == 2 }
         press(hasPantrixTag("Card", "iosNext_source"))
-        until("the source") { services.opened.size == 3 }
-        val files = "${LibraryFacts.IOS_REPOSITORY}/blob/${LibraryFacts.IOS_RELEASE}"
+        until("the source") { services.opened.size == 2 }
         assertEquals(
             listOf(
                 "${LibraryFacts.IOS_REPOSITORY}/tree/${LibraryFacts.IOS_RELEASE}/Demo",
-                "$files/README.md#guides",
                 LibraryFacts.IOS_REPOSITORY
             ),
             services.opened

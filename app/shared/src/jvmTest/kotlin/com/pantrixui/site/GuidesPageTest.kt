@@ -54,6 +54,14 @@ class GuidesPageTest {
         until("the guide's own title") { "A small semantics tree" in headings() }
     }
 
+    @Test
+    fun the_library_for_swiftui_lists_the_guides_it_names_itself() = siteAt(Route.Guides, library = Library.Ios) {
+        until("its own guides") { has(guide("lint")) && !has(guide("detekt")) && !has(guide("web_fonts")) }
+        press(guide("lint"))
+        untilAt("/ios/docs/guides/lint")
+        until("the guide's own title") { "Lint rules for your app" in headings() }
+    }
+
     private companion object {
         /** The card of the guide [key] names. */
         fun guide(key: String) = hasPantrixTag("Card", "guide_$key")

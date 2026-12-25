@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +35,8 @@ import com.pantrixui.foundation.adaptive.PantrixWindow
 import com.pantrixui.foundation.adaptive.byWidth
 import com.pantrixui.foundation.adaptive.isNarrow
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.OnPlatform
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -42,6 +45,7 @@ import com.pantrixui.site.core.designsystem.content.SketchNote
 import com.pantrixui.site.core.designsystem.content.WindowFrame
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -62,7 +66,7 @@ internal fun AdaptiveSketch() {
         }
         SketchControls {
             SketchChoice(
-                options = SketchWidth.entries.map { it to it.label.of(language) },
+                options = widthsToChoose(language),
                 selected = size,
                 onSelect = { size = it },
                 tag = "sketch_window"
@@ -127,7 +131,7 @@ internal fun AdaptiveUsageSketch() {
         }
         SketchControls {
             SketchChoice(
-                options = SketchWidth.entries.map { it to it.label.of(language) },
+                options = widthsToChoose(language),
                 selected = size,
                 onSelect = { size = it },
                 tag = "sketch_window"
@@ -196,7 +200,7 @@ private fun SignIn(
 internal fun AdaptiveRulesSketch() {
     val language = LocalLanguage.current
     var size by rememberSaveable { mutableStateOf(SketchWidth.Tablet) }
-    SketchFigure(caption = LayoutSay.RulesCaption.of(language)) {
+    SketchFigure(caption = LayoutSay.RulesCaption.orOfIos(LayoutSay.RulesCaptionInSwift).of(language)) {
         WindowFrame(
             title = "${size.width.value.toInt()} × ${size.height.value.toInt()}",
             modifier = Modifier.widthIn(max = size.width).fillMaxWidth(),
@@ -206,7 +210,7 @@ internal fun AdaptiveRulesSketch() {
         }
         SketchControls {
             SketchChoice(
-                options = SketchWidth.entries.map { it to it.label.of(language) },
+                options = widthsToChoose(language),
                 selected = size,
                 onSelect = { size = it },
                 tag = "sketch_window"
@@ -264,6 +268,20 @@ private fun PageGrid(
 /** The orders the sketch lists, by their numbers. */
 private val ORDERS = (1..8).toList()
 
+/** The windows a reader chooses from: iOS has no desktop's, and calls its phones and its tablet by their names. */
+@Composable
+@ReadOnlyComposable
+private fun widthsToChoose(language: Language): List<Pair<SketchWidth, String>> =
+    if (LocalLibrary.current == Library.Ios) {
+        listOf(
+            SketchWidth.Phone to "iPhone",
+            SketchWidth.Foldable to LayoutSay.HalfAnIpad.of(language),
+            SketchWidth.Tablet to "iPad"
+        )
+    } else {
+        SketchWidth.entries.map { it to it.label.of(language) }
+    }
+
 /** What each width's choice says. */
 private val SketchWidth.label: Words
     get() = when (this) {
@@ -277,6 +295,7 @@ private val SketchWidth.label: Words
 private object LayoutSay {
     val Order = Words("Order", "Sipariş")
     val OrderLine = Words("3 items · on its way", "3 ürün · yolda")
+    val HalfAnIpad = Words("Half an iPad", "iPad'in yarısı")
     val ClassNote = Words(
         "The content asks the window it is drawn in, not the device: its class picks the columns.",
         "İçerik cihaza değil çizildiği pencereye soruyor: sınıfı sütunları seçiyor."
@@ -293,6 +312,10 @@ private object LayoutSay {
     val RulesCaption = Words(
         "The measures PantrixTheme.layout gives in a window of the size chosen, as the theme has them.",
         "PantrixTheme.layout'un seçilen boyutta bir pencerede verdiği ölçüler, temadaki hâlleriyle."
+    )
+    val RulesCaptionInSwift = Words(
+        "The measures theme.layout(for: window) gives in a window of the size chosen, as the theme has them.",
+        "theme.layout(for: window)'un seçilen boyutta bir pencerede verdiği ölçüler, temadaki hâlleriyle."
     )
     val Brand = Words("Harbor", "Harbor")
     val SignIn = Words("Sign in", "Giriş yap")

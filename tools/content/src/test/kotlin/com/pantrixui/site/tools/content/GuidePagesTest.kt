@@ -213,4 +213,25 @@ class GuidePagesTest {
         assertTrue("[the clipboard](/docs/guides/clipboard)" in page, page)
         assertTrue("## 2. Android's chooser and Kotlin's types {#" in page, "a name keeps its capital: $page")
     }
+
+    /** Pantrix UI iOS's guides are written in sentence case, link one another by key and say what they are about. */
+    @Test
+    fun a_guide_of_the_library_for_swiftui_keeps_its_first_paragraph_and_its_headings() {
+        val text =
+            """
+            # Sharing
+
+            This guide is about handing a text to another app. The [files](./files.md) guide has the rest.
+
+            ## 1. What iOS Asks
+
+            See [clipboard](./clipboard.md#3-copying) and [the lint guide](./lint.md). `[a link](${GuidePages.CUT_ADDRESS})`.
+            """.trimIndent()
+        val page = GuidePages(Library.Ios).page("sharing", Language.English, text, text, "Sharing")
+        assertTrue("description: This guide is about handing a text to another app.\n" in page, page)
+        assertTrue("## 1. What iOS Asks {#what-ios-asks" in page, page)
+        assertTrue("See [The clipboard](/docs/guides/clipboard) and [the lint guide](/docs/guides/lint)." in page, page)
+        assertTrue("`[a link](…)`" in page, page)
+        assertTrue(":::sketch sharing\n:::" in page, page)
+    }
 }

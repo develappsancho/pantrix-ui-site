@@ -49,6 +49,7 @@ import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.platform.currentOperatingSystem
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.OnPlatform
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -232,12 +233,17 @@ internal fun KeyboardShortcutsSketch() {
             }
         }
         SketchControls {
-            SketchSwitch(code = "shortcutRoot()", checked = fix, onToggle = { fix = !fix }, tag = "sketch_shortcutRoot")
+            SketchSwitch(
+                code = codeOf("shortcutRoot()", "onShortcut"),
+                checked = fix,
+                onToggle = { fix = !fix },
+                tag = "sketch_shortcutRoot"
+            )
             SketchNote(
                 when {
-                    fix && rootFocused -> WindowSay.RootHolds
+                    fix && rootFocused -> WindowSay.RootHolds.orOfIos(WindowSay.HeardInSwift)
                     fix -> WindowSay.ClickRoom
-                    else -> WindowSay.FieldOnly
+                    else -> WindowSay.FieldOnly.orOfIos(WindowSay.FieldOnlyInSwift)
                 }.of(language).replace("%s", shortcut.writtenOn(system))
             )
         }
@@ -290,6 +296,14 @@ private object WindowSay {
     val FieldOnly = Words(
         "Without a root that holds the focus, %s is heard only while the field has it.",
         "Odağı tutan bir kök olmadan %s yalnızca alan odaktayken duyuluyor."
+    )
+    val HeardInSwift = Words(
+        "No field has the focus, and onShortcut hears %s all the same.",
+        "Odak hiçbir alanda değil, onShortcut %s'i yine de duyuyor."
+    )
+    val FieldOnlyInSwift = Words(
+        "onKeyPress on the field hears %s only while the field has the focus.",
+        "Alanın onKeyPress'i %s'i yalnızca alan odaktayken duyuyor."
     )
     val ShortcutCaption = Words(
         "Pantrix’s own shortcut and text field, running on this page.",

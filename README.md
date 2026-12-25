@@ -66,8 +66,9 @@ runs where and why (nginx, the images, the stack, compression and caching, the s
 
 The pages are Markdown in `content/<language>/`, with the site's own pieces (`:::steps`, `:::facts`, `:::tabs`, …). The
 content tool (`tools/content`) turns them into JSON at build time; the app never reads Markdown. The guide pages are
-written from the two libraries' guides: `./gradlew :core:content:writeGuidePages` after a library is published. A page
-of Pantrix UI Android's own is under `content/<language>/android/`.
+written from the libraries' guides: `./gradlew :core:content:writeGuidePages` after a library is published. A page of
+Pantrix UI Android's own is under `content/<language>/android/`, and one of Pantrix UI iOS's under
+`content/<language>/ios/`.
 
 The components' pages, the changelogs and the search are read from each library's own documents: the `mcp` jars of the two
 Kotlin libraries, and the zip on the release of Pantrix UI iOS.

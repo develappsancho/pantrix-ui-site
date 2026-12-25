@@ -38,7 +38,7 @@ Rehberler, Türkçe ve İngilizce: [ARCHITECTURE_GUIDE.md](./docs/deploy/ARCHITE
 
 ## İçerik
 
-Sayfalar `content/<dil>/` altında Markdown'dır, sitenin kendi parçalarıyla (`:::steps`, `:::facts`, `:::tabs`, …). İçerik aracı (`tools/content`) onları derlemede JSON'a çevirir; uygulama asla Markdown okumaz. Rehber sayfaları iki kütüphanenin rehberlerinden yazılır: bir kütüphane yayınlandıktan sonra `./gradlew :core:content:writeGuidePages`. Pantrix UI Android'in kendi sayfaları `content/<dil>/android/` altındadır.
+Sayfalar `content/<dil>/` altında Markdown'dır, sitenin kendi parçalarıyla (`:::steps`, `:::facts`, `:::tabs`, …). İçerik aracı (`tools/content`) onları derlemede JSON'a çevirir; uygulama asla Markdown okumaz. Rehber sayfaları kütüphanelerin rehberlerinden yazılır: bir kütüphane yayınlandıktan sonra `./gradlew :core:content:writeGuidePages`. Pantrix UI Android'in kendi sayfaları `content/<dil>/android/`, Pantrix UI iOS'unkiler `content/<dil>/ios/` altındadır.
 
 Bileşenlerin sayfaları, değişiklik günlükleri ve arama her kütüphanenin kendi belgelerinden okunur: iki Kotlin kütüphanesinin `mcp` jar'larından ve Pantrix UI iOS'un sürümündeki zip'ten.
 

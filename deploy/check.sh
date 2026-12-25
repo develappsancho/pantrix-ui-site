@@ -91,6 +91,9 @@ check "/ios is the start page of the library for SwiftUI" \
 fetch GET /tr/ios/components/button
 check "/tr/ios/components/button is SwiftUI's page of the component, in Turkish and in Swift" \
     eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/tr/ios/components/button\"" && has "import PantrixComponents"'
+fetch GET /tr/ios/docs/guides/lint
+check "/tr/ios/docs/guides/lint is a guide of SwiftUI's own, in Turkish" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/tr/ios/docs/guides/lint\"" && has "pantrix-lint"'
 fetch GET /tr/android/components/button
 check "/tr/android/components/button is its component's page, in Turkish and with its own import" \
     eval 'is "$(status)" 200 && has "import com.pantrixui.android.components.elements.button.PantrixButton"'

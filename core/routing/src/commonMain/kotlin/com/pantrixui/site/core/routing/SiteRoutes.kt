@@ -56,24 +56,27 @@ object SiteRoutes {
      * Whether [route] is a page the site has for each library, with its own packages, code and API: the documentation,
      * the components, the guides and the changelog. Such a page's address names the library, so that a link to it opens
      * in the library it was shared in. Any other page is one page whatever library the reader has chosen, and so is a
-     * guide that Pantrix UI Android has none of, one about a browser's fonts.
+     * guide that Compose Multiplatform's library alone has, one about a browser's fonts.
      */
     fun hasLibraries(route: Route): Boolean = when (route) {
         Route.Components, is Route.Component, Route.Guides, Route.Changelog -> true
         is Route.Doc -> route.slug in LIBRARY_DOCS
-        is Route.Guide -> GuideCatalogue.of(route.key, Library.Android) != null
+        is Route.Guide -> (Library.entries - Library.Multiplatform).any { GuideCatalogue.of(route.key, it) != null }
         else -> false
     }
 
     /**
-     * Whether the site has a page of [library]'s own at [route]: of each page it has for the libraries
-     * ([hasLibraries]), but for the documentation and the guides of one that has none yet ([Library.hasDocs]).
+     * Whether the site has a page of [library]'s own at [route]: each page it has for the libraries ([hasLibraries]),
+     * but for a guide of the others.
      */
     fun hasPageOf(
         route: Route,
         library: Library
-    ): Boolean = hasLibraries(route) &&
-        (library.hasDocs || route == Route.Components || route is Route.Component || route == Route.Changelog)
+    ): Boolean = if (route is Route.Guide) {
+        hasLibraries(route) && GuideCatalogue.of(route.key, library) != null
+    } else {
+        hasLibraries(route)
+    }
 
     /** The path of [route] in [library], in no language: `/components/button`, `/android/components/button`. */
     fun pathOf(
@@ -188,17 +191,23 @@ val Library.startPage: Route
     }
 
 /**
- * The library whose text a reader of [this] one is shown at [route]: its own, on its pages and on a page that says
- * nothing of any library's code, or Compose Multiplatform's where the site has nothing of its own to say there yet.
+ * The library whose text a reader of [this] one is shown at [route]: its own, or Compose Multiplatform's on a page that
+ * speaks for the library chosen and has nothing to say of this one yet ([Library.shownFor]).
  */
-fun Library.shownAt(route: Route): Library = when {
-    SiteRoutes.hasPageOf(route, this) || route in FOR_EVERY_LIBRARY || route is Route.NotFound -> this
-    else -> shownFor
+fun Library.shownAt(route: Route): Library = if (route in SPEAKING) shownFor else this
+
+/**
+ * This page as [library] has it: another library's guide is the one that answers it there, `lint` for `detekt`. A
+ * guide [library] has no answer to stays, and any other page is the same in each.
+ */
+fun Route.answeredIn(library: Library): Route = if (this is Route.Guide) {
+    GuideCatalogue.answering(key, library)?.let { Route.Guide(it.key) } ?: this
+} else {
+    this
 }
 
-/** The pages that say nothing of a library's code: the start pages, and those about the site and its apps. */
-private val FOR_EVERY_LIBRARY =
-    setOf(Route.Home, Route.Android, Route.Ios, Route.Roadmap, Route.Download, Route.References)
+/** The pages that are one for every library and speak for the one chosen, with its code. */
+private val SPEAKING = setOf(Route.Foundations, Route.Adaptive, Route.Theme, Route.Ai, Route.Ask)
 
 /** The key of a path that is [prefix] and one key more, `docs/installation` under `docs`; null for any other. */
 private fun List<String>.keyUnder(vararg prefix: String): String? =

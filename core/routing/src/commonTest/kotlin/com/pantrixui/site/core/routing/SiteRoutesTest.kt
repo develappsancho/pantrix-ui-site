@@ -65,27 +65,37 @@ class SiteRoutesTest {
     }
 
     @Test
-    fun the_library_for_swiftui_has_its_components_and_its_changelog_and_shows_the_rest_as_it_is() {
+    fun the_library_for_swiftui_has_a_page_of_its_own_but_where_a_page_is_one_for_all() {
         fun ios(
             route: Route,
             language: Language = Language.English
         ) = SiteRoutes.addressOf(route, language, Library.Ios)
         assertEquals("/tr/ios/components/button", ios(Route.Component("button"), Language.Turkish))
         assertEquals("/ios/changelog", ios(Route.Changelog))
-        assertEquals("/docs/installation", ios(Route.Doc("installation")), "not written yet")
-        assertEquals("/docs/guides/sharing", ios(Route.Guide("sharing")))
+        assertEquals("/ios/docs/installation", ios(Route.Doc("installation")))
+        assertEquals("/tr/ios/docs/guides/lint", ios(Route.Guide("lint"), Language.Turkish))
+        assertEquals("/docs/guides/material3", ios(Route.Guide("material3")), "a guide it has none of")
+        assertEquals("/foundations", ios(Route.Foundations))
         assertEquals(
             SiteLocation(Language.Turkish, Route.Component("button"), Library.Ios),
             SiteRoutes.locationOf("/tr/ios/components/button")
         )
         assertEquals(SiteLocation(Language.Turkish, Route.Ios, Library.Ios), SiteRoutes.locationOf("/tr/ios"))
-        val none = SiteRoutes.locationOf("/ios/docs/installation")
-        assertEquals(Route.NotFound("/ios/docs/installation"), none.route, "an address of a page still to come")
-        assertEquals(Library.Multiplatform, Library.Ios.shownAt(Route.Doc("installation")))
+        val none = SiteRoutes.locationOf("/ios/docs/guides/material3")
+        assertEquals(Route.NotFound("/ios/docs/guides/material3"), none.route, "a guide it has none of")
+        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Doc("installation")))
         assertEquals(Library.Multiplatform, Library.Ios.shownAt(Route.Foundations))
         assertEquals(Library.Ios, Library.Ios.shownAt(Route.Component("button")))
         assertEquals(Library.Ios, Library.Ios.shownAt(Route.Roadmap))
         assertEquals(Library.Android, Library.Android.shownAt(Route.Foundations))
+    }
+
+    @Test
+    fun a_guide_opens_as_the_one_a_library_answers_it_with() {
+        assertEquals(Route.Guide("lint"), Route.Guide("detekt").answeredIn(Library.Ios))
+        assertEquals(Route.Guide("detekt"), Route.Guide("lint").answeredIn(Library.Multiplatform))
+        assertEquals(Route.Guide("web-fonts"), Route.Guide("web-fonts").answeredIn(Library.Ios), "none of its own")
+        assertEquals(Route.Doc("forms"), Route.Doc("forms").answeredIn(Library.Ios))
     }
 
     @Test

@@ -51,6 +51,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
@@ -177,19 +178,35 @@ internal fun AiSketch() {
                         .background(PantrixTheme.colors.primary.container, RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
-                CodeView(plainCode(if (fix) WITH_SERVER.inLibrary(LocalLibrary.current) else GUESSED), compact = true)
+                CodeView(plainCode(answerOf(LocalLibrary.current, asked = fix)), compact = true)
             }
         }
         SketchControls {
             val server = "${LocalLibrary.current.assistants} MCP"
             SketchSwitch(code = server, checked = fix, onToggle = { fix = !fix }, tag = "sketch_mcp")
-            SketchNote((if (fix) ToolSay.Asked else ToolSay.Guessed).of(language))
+            SketchNote(
+                if (fix) {
+                    ToolSay.Asked.orOfIos(ToolSay.AskedForSwift).of(language)
+                } else {
+                    ToolSay.Guessed.orOfIos(ToolSay.GuessedSwift).of(language)
+                }
+            )
         }
     }
 }
 
+/** What an assistant writes for an app on [library]: once it has [asked] its server, or out of its own head. */
+private fun answerOf(
+    library: Library,
+    asked: Boolean
+): String = when {
+    library == Library.Ios -> if (asked) SWIFT_WITH_SERVER else SWIFT_GUESSED
+    asked -> WITH_SERVER.inLibrary(library)
+    else -> GUESSED
+}
+
 /** [code] as a block the site's code view draws, every line plain. */
-private fun plainCode(code: String) = Block.Code(
+internal fun plainCode(code: String) = Block.Code(
     language = "kotlin",
     lines = code.trimIndent().lines().map {
         listOf(Token(it))
@@ -218,6 +235,35 @@ private const val GUESSED = """
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("E-mail") })
             Button(onClick = { onSignUp(email) }) { Text("Sign up") }
+        }
+    }
+"""
+
+private const val SWIFT_WITH_SERVER = """
+    struct SignUpScreen: View {
+        @Environment(\.pantrixTheme) private var theme
+        @State private var email = ""
+        let onSignUp: (String) -> Void
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: theme.spacing.md) {
+                PantrixTextField(text: ${'$'}email, label: String(localized: "Email"), tagKey: "email")
+                PantrixButton(String(localized: "Sign up"), tagKey: "sign_up") { onSignUp(email) }
+            }
+        }
+    }
+"""
+
+private const val SWIFT_GUESSED = """
+    struct SignUpScreen: View {
+        @State private var email = ""
+        let onSignUp: (String) -> Void
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                TextField("E-mail", text: ${'$'}email).textFieldStyle(.roundedBorder)
+                Button("Sign up") { onSignUp(email) }.buttonStyle(.borderedProminent)
+            }
         }
     }
 """
@@ -273,9 +319,12 @@ internal fun AnalyticsSketch() {
             EventLog(events)
         }
         SketchControls {
-            SketchSwitch(code = "TestTagPolicy.Off", checked = release, onToggle = {
-                release = !release
-            }, tag = "sketch_release")
+            SketchSwitch(
+                code = codeOf("TestTagPolicy.Off", "testTagPolicy: .off"),
+                checked = release,
+                onToggle = { release = !release },
+                tag = "sketch_release"
+            )
             SketchNote((if (release) ToolSay.Release else ToolSay.Debug).of(language))
         }
     }
@@ -378,8 +427,9 @@ internal fun DetektSketch() {
     }
 }
 
+/** One finding of a rule: its name, and what is wrong in the words of the page. */
 @Composable
-private fun Finding(
+internal fun Finding(
     rule: String,
     text: String
 ) {
@@ -540,6 +590,14 @@ private object ToolSay {
     val Guessed = Words(
         "Without the server it guessed: Material’s components, words in the code, no tags.",
         "Sunucu olmadan tahmin etti: Material'ın bileşenleri, kodun içinde sözcükler, etiket yok."
+    )
+    val AskedForSwift = Words(
+        "The assistant asked the server: Pantrix’s views, gaps from the theme, a tag on every control.",
+        "Asistan sunucuya sordu: Pantrix'in görünümleri, temadan boşluklar, her kontrolde bir etiket."
+    )
+    val GuessedSwift = Words(
+        "Without the server it guessed: SwiftUI’s own views, a bare number of points, no tags.",
+        "Sunucu olmadan tahmin etti: SwiftUI'ın kendi görünümleri, çıplak bir punto sayısı, etiket yok."
     )
     val AiCaption =
         Words(

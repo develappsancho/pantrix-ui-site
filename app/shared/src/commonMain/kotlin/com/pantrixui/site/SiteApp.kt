@@ -61,6 +61,7 @@ import com.pantrixui.site.core.navigation.Navigator
 import com.pantrixui.site.core.navigation.NoNavigationHistory
 import com.pantrixui.site.core.navigation.rememberNavigator
 import com.pantrixui.site.core.routing.SiteRoutes
+import com.pantrixui.site.core.routing.answeredIn
 import com.pantrixui.site.core.routing.shownAt
 import com.pantrixui.site.core.routing.startPage
 import com.pantrixui.site.feature.adaptive.AdaptiveRoute
@@ -126,8 +127,8 @@ fun SiteApp(
                     val section = remember(navigator) { NavigatorSection(navigator) }
                     val chooseLanguage: (Language) -> Unit = { onAction(SiteAction.ChooseLanguage(it)) }
                     val chooseLibrary: (Library) -> Unit = { library ->
-                        navigator.showStartOf(library)
                         onAction(SiteAction.ChooseLibrary(library))
+                        navigator.showIn(library)
                     }
                     CompositionLocalProvider(
                         LocalPageSection provides section,
@@ -145,11 +146,31 @@ fun SiteApp(
 
 /**
  * Opens [library]'s own start page where the page on show is a start page: the landing page, which is Compose
- * Multiplatform's, or that of a library for one platform. Any other page stays, and shows the library's own text
- * where it has one.
+ * Multiplatform's, or that of a library for one platform; and its own guide where it calls the one on show otherwise.
+ * Any other page stays, and shows the library's own text where it has one.
  */
-private fun Navigator<Route>.showStartOf(library: Library) {
-    if (current.isStartPage) navigate(library.startPage)
+private fun Navigator<Route>.showIn(library: Library) {
+    val page = if (current.isStartPage) library.startPage else current.answeredIn(library)
+    if (page != current) navigate(page)
+}
+
+/**
+ * Follows [href], a link of the site's own: it opens its page, at the part its `#` names; a `#` alone moves the page on
+ * show. The page opens in the reader's language and in [library], the reader's: a link says which page, and the header
+ * what it is read in. A link from a page of the one library to another's says so itself, and is given to [choose].
+ */
+private fun Navigator<Route>.follow(
+    href: String,
+    library: Library,
+    choose: (Library) -> Unit
+) {
+    val section = href.substringAfter('#', "").ifEmpty { null }
+    if (href.startsWith("#")) {
+        section?.let(::showSection)
+    } else {
+        val named = SiteRoutes.libraryNamedBy(href)?.also(choose)
+        navigate(SiteRoutes.locationOf(href).route.answeredIn(named ?: library), section)
+    }
 }
 
 /** The header, the sidebar beside a desktop's page, the page, and the menu of a narrow window. */
@@ -164,20 +185,11 @@ private fun SiteShell(
     val layout = SiteTheme.layout
     val uriHandler = LocalUriHandler.current
     val route = navigator.current
-    // A link of the site's own opens its page, at the part its `#` names; a `#` alone moves the page on show. The page
-    // opens in the reader's language and library: a link says which page, and the header what it is read in. A link
-    // from a page of the one library to the other's says so itself, and chooses it.
     val open: (String) -> Unit = { href ->
-        val section = href.substringAfter('#', "").ifEmpty { null }
-        when {
-            href.startsWith("#") -> section?.let(navigator::showSection)
-
-            href.startsWith("/") -> {
-                SiteRoutes.libraryNamedBy(href)?.let { onAction(SiteAction.ChooseLibrary(it)) }
-                navigator.navigate(SiteRoutes.locationOf(href).route, section)
-            }
-
-            else -> uriHandler.openUri(href)
+        if (href.startsWith("#") || href.startsWith("/")) {
+            navigator.follow(href, state.library) { onAction(SiteAction.ChooseLibrary(it)) }
+        } else {
+            uriHandler.openUri(href)
         }
     }
     // The search opens from the header's box, and from ⌘K or Ctrl+K anywhere on the site.

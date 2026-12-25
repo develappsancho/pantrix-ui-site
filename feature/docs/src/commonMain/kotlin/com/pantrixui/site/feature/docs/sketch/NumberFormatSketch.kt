@@ -20,6 +20,7 @@ import com.pantrixui.foundation.l10n.PantrixLocale
 import com.pantrixui.foundation.l10n.PantrixStrings
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -62,7 +63,11 @@ internal fun NumberFormatSketch() {
             )
             SketchSwitch(code = "strings.decimal()", checked = fix, onToggle = { fix = !fix }, tag = "sketch_decimal")
             SketchNote(
-                (if (fix) FormatSay.Fixed.orOfAndroid(FormatSay.FixedOnAndroid) else FormatSay.Plain).of(language)
+                if (fix) {
+                    FormatSay.Fixed.orOfAndroid(FormatSay.FixedOnAndroid).orOfIos(FormatSay.FixedOnIos)
+                } else {
+                    FormatSay.Plain.orOfIos(FormatSay.PlainInSwift)
+                }.of(language)
             )
         }
     }
@@ -96,6 +101,10 @@ private object FormatSay {
         "toString(): the same in every language, with no group separator and every digit of the fraction.",
         "toString(): her dilde aynı, binlik ayırıcısı yok ve kesrin her basamağı orada."
     )
+    val PlainInSwift = Words(
+        "\"\\(total)\": the same in every language, with no group separator and every digit of the fraction.",
+        "\"\\(total)\": her dilde aynı, binlik ayırıcısı yok ve kesrin her basamağı orada."
+    )
     val Fixed = Words(
         "The language’s own separators, its digits and the place of its percent sign, on every platform.",
         "Dilin kendi ayırıcıları, rakamları ve yüzde işaretinin yeri, her platformda."
@@ -103,6 +112,10 @@ private object FormatSay {
     val FixedOnAndroid = Words(
         "The language’s own separators, its digits and the place of its percent sign, on every phone.",
         "Dilin kendi ayırıcıları, rakamları ve yüzde işaretinin yeri, her telefonda."
+    )
+    val FixedOnIos = Words(
+        "The language’s own separators, its digits and the place of its percent sign, on every device.",
+        "Dilin kendi ayırıcıları, rakamları ve yüzde işaretinin yeri, her cihazda."
     )
     val Caption = Words(
         "Pantrix’s own number strings, running on this page.",

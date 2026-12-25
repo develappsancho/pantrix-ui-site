@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.pantrixui.components.inputs.textfield.PantrixTextField
 import com.pantrixui.foundation.keyboard.clearFocusOnTap
 import com.pantrixui.foundation.platform.numberKeyboardOptions
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchControls
 import com.pantrixui.site.core.designsystem.content.SketchFigure
@@ -44,7 +45,7 @@ internal fun NumberKeyboardSketch() {
     val focused by interactions.collectIsFocusedAsState()
     val focus = LocalFocusManager.current
     LaunchedEffect(focused, fix) { if (focused) note = if (fix) NumberPadSay.Punctuation else NumberPadSay.Pad }
-    SketchFigure(caption = NumberPadSay.Caption.of(language)) {
+    SketchFigure(caption = NumberPadSay.Caption.orOfIos(NumberPadSay.CaptionInSwift).of(language)) {
         PhoneFrame {
             SketchPhoneScreen(
                 app = NumberPadSay.App.of(language),
@@ -86,7 +87,7 @@ internal fun NumberKeyboardSketch() {
         }
         SketchControls {
             SketchSwitch(
-                code = "numberKeyboardOptions()",
+                code = codeOf("numberKeyboardOptions()", "withReturnKey: true"),
                 checked = fix,
                 onToggle = {
                     fix = !fix
@@ -94,7 +95,14 @@ internal fun NumberKeyboardSketch() {
                 },
                 tag = "sketch_numberKeyboardOptions"
             )
-            SketchNote((note ?: NumberPadSay.Start).of(language))
+            val said = note ?: NumberPadSay.Start
+            SketchNote(
+                when (said) {
+                    NumberPadSay.On -> said.orOfIos(NumberPadSay.OnInSwift)
+                    NumberPadSay.Off -> said.orOfIos(NumberPadSay.OffInSwift)
+                    else -> said
+                }.of(language)
+            )
         }
     }
 }
@@ -150,6 +158,14 @@ private object NumberPadSay {
         "The field asks for its keyboard with numberKeyboardOptions().",
         "Alan klavyesini numberKeyboardOptions() ile istiyor."
     )
+    val OnInSwift = Words(
+        "The field asks for its keyboard with numberKeyboard(withReturnKey: true).",
+        "Alan klavyesini numberKeyboard(withReturnKey: true) ile istiyor."
+    )
+    val OffInSwift = Words(
+        "The field asks for SwiftUI’s own .decimalPad, which has no return key.",
+        "Alan SwiftUI'ın kendi .decimalPad'ini istiyor; onun return tuşu yok."
+    )
     val Off = Words(
         "The field asks for KeyboardType.Decimal with ImeAction.Done, as Compose has it.",
         "Alan, Compose'un verdiği gibi ImeAction.Done ile KeyboardType.Decimal istiyor."
@@ -157,5 +173,9 @@ private object NumberPadSay {
     val Caption = Words(
         "Pantrix’s own text field and keyboard options, running on this page.",
         "Pantrix'in kendi metin alanı ve klavye seçenekleri, bu sayfada çalışıyor."
+    )
+    val CaptionInSwift = Words(
+        "A field for an amount and the keyboard an iPhone opens for it, drawn on this page.",
+        "Bir tutar alanı ve iPhone'un onun için açtığı klavye, bu sayfada çizildi."
     )
 }

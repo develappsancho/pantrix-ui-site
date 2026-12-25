@@ -24,6 +24,7 @@ import com.pantrixui.foundation.testing.TestScope
 import com.pantrixui.foundation.testing.pantrixTestTagOf
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -79,8 +80,13 @@ internal fun TestingSketch() {
                 onSelect = { shown = it },
                 tag = "sketch_language"
             )
-            SketchSwitch(code = "testTag", checked = tags, onToggle = { tags = !tags }, tag = "sketch_tags")
-            SketchNote(TestingSay.Note.of(language))
+            SketchSwitch(
+                code = codeOf("testTag", "accessibilityIdentifier"),
+                checked = tags,
+                onToggle = { tags = !tags },
+                tag = "sketch_tags"
+            )
+            SketchNote(TestingSay.Note.orOfIos(TestingSay.NoteInSwift).of(language))
         }
     }
 }
@@ -112,6 +118,12 @@ private object TestingSay {
             "button in both.",
         "Dili değiştir: sözcükler değişiyor, etiketler değişmiyor. onPantrixNode(\"Button\", \"pay\") düğmeyi " +
             "ikisinde de buluyor."
+    )
+    val NoteInSwift = Words(
+        "Change the language: the words change, the tags do not. app.buttons[\"Checkout.Button_pay\"] is the button " +
+            "in both.",
+        "Dili değiştir: sözcükler değişiyor, etiketler değişmiyor. app.buttons[\"Checkout.Button_pay\"] ikisinde de " +
+            "o düğme."
     )
     val Caption = Words(
         "Pantrix’s own components and tags, running on this page.",

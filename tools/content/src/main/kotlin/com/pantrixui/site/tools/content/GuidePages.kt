@@ -1,6 +1,7 @@
 package com.pantrixui.site.tools.content
 
 import com.pantrixui.site.core.model.GuideCatalogue
+import com.pantrixui.site.core.model.GuideEntry
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
@@ -15,10 +16,11 @@ import com.pantrixui.site.tools.content.GuideText.plain
 import com.pantrixui.site.tools.content.GuideText.symptomOf
 
 /**
- * A library's guides as the site's guide pages, `content/<language>/docs/guides/<key>.md`, and Pantrix UI Android's
- * under `content/<language>/android/`: the site's head, with the site's title and a lead cut from the guide's first
- * paragraph; numbered sections whose ids are the same in both languages; headings in sentence case; tables as the
- * site's table piece; links to the site's own guide pages; and the guide's live sketch, beside its symptom or under it.
+ * A library's guides as the site's guide pages, `content/<language>/docs/guides/<key>.md`, Pantrix UI Android's under
+ * `content/<language>/android/` and Pantrix UI iOS's under `content/<language>/ios/`: the site's head, with the site's
+ * title and a lead cut from the guide's first paragraph; numbered sections whose ids are the same in both languages;
+ * headings in sentence case; tables as the site's table piece; links to the site's own guide pages; and the guide's
+ * live sketch, beside its symptom or under it.
  *
  * @param library the library whose guides they are.
  * @param guides the keys of the site's guides of [library]: a link to one of them leads to its page on the site.
@@ -55,8 +57,7 @@ internal class GuidePages(
             .filterNot { OTHER_LANGUAGE.containsMatchIn(it) || BYLINE.containsMatchIn(it) }
             .dropWhile { it.isBlank() }
         val first = rest.takeWhile { it.isNotBlank() }.map { it.trim() }
-        val description =
-            lead(plain(first.joinToString(" ")), language, key, library).replace("yazıldıklarını", "yazıldıkları")
+        val description = leadOf(first.joinToString(" "), language, key)
         val out = mutableListOf("---", "title: $title", "description: $description", "---")
         val used = mutableSetOf<String>()
         var inCode = false
@@ -80,11 +81,11 @@ internal class GuidePages(
                     val (number, words) = numbered.destructured
                     val english = englishHeadings[section++]
                     val toc = shortToc(number, english, language)?.let { " toc=\"$it\"" }.orEmpty()
-                    "## $number. ${sentence(words.trim(), language)} {#${sectionId(english, used)}$toc}"
+                    "## $number. ${headingOf(words.trim(), language)} {#${sectionId(english, used)}$toc}"
                 }
 
                 heading != null -> {
-                    "${heading.groupValues[1]} ${sentence(heading.groupValues[2].trim(), language)}"
+                    "${heading.groupValues[1]} ${headingOf(heading.groupValues[2].trim(), language)}"
                 }
 
                 else -> {
@@ -95,6 +96,23 @@ internal class GuidePages(
         if (table) out += ":::"
         return collapsed(out.joinToString("\n").trimEnd() + "\n")
     }
+
+    /** The page's lead, from the guide's [first] paragraph: Pantrix UI iOS's guides write theirs to be read alone. */
+    private fun leadOf(
+        first: String,
+        language: Language,
+        key: String
+    ): String = if (library == Library.Ios) {
+        wholeLead(first)
+    } else {
+        lead(plain(first), language, key, library).replace("yazıldıklarını", "yazıldıkları")
+    }
+
+    /** [words], a heading, as the site writes one: Pantrix UI iOS's guides write theirs in sentence case already. */
+    private fun headingOf(
+        words: String,
+        language: Language
+    ): String = if (library == Library.Ios) words else sentence(words, language)
 
     /**
      * [lines] without a picture of the guide's own and the paragraph after it, which says what file it is made from:
@@ -149,7 +167,7 @@ internal class GuidePages(
     /**
      * [line] with its links led to the site: a guide's to its page, an address as it is, a section's to its text. A
      * link whose words are code is one too; a link written inside code is code, and stays as it is. A link that calls a
-     * guide by its file is given the title the site calls it by in [language].
+     * guide by its file, or by its key, is given the title the site calls it by in [language].
      */
     private fun links(
         line: String,
@@ -157,20 +175,23 @@ internal class GuidePages(
     ): String = pieces(line, LINK_OR_CODE).joinToString("") { (part, matched) ->
         val link = if (matched) LINK.matchEntire(part) else null
         if (link == null) {
-            part
+            part.replace(CUT_ADDRESS, "…")
         } else {
             val (words, target) = link.destructured
             targetOf(target)?.let { "[${titleOf(words, it, language) ?: words}]($it)" } ?: words
         }
     }
 
-    /** The site's title of the guide at [address], where [words] are its file's name: `MODAL_GUIDE.en.md`. */
+    /**
+     * The site's title of the guide at [address], where [words] are its file's name, `MODAL_GUIDE.en.md`, or its key
+     * where the library's guides call one another by it.
+     */
     private fun titleOf(
         words: String,
         address: String,
         language: Language
     ): String? = GuideCatalogue.of(library)
-        .firstOrNull { GUIDE_FILE.matches(words) && address == "/docs/guides/${it.key}" }
+        .firstOrNull { address == "/docs/guides/${it.key}" && (GUIDE_FILE.matches(words) || it.isCalledBy(words)) }
         ?.title
         ?.of(language)
 
@@ -202,6 +223,9 @@ internal class GuidePages(
     }
 
     companion object {
+        /** What the documents of Pantrix UI iOS write for `[a link](…)`, a link with its address left out, in code. */
+        internal const val CUT_ADDRESS = "${LibraryFacts.IOS_REPOSITORY}/blob/main/docs/guides/…"
+
         /** The guides whose sketch is a phone's, which stands beside the symptom; the others' are windows or wider. */
         val PHONE_SKETCHES = setOf(
             "clipboard",
@@ -277,6 +301,7 @@ internal class GuidePages(
                 heading == "verification" || "verified" in heading -> "verification"
                 "repository" in heading -> "repository"
                 "left open" in heading -> "open"
+                heading.startsWith("what holds") -> "verification"
                 else -> heading.replace("`", "").replace(NOT_ID, "-").trim('-')
             }
             var unique = id
@@ -321,6 +346,13 @@ internal class GuidePages(
             }
             return (listOf(first) + found.drop(1).take(1).filter { it.startsWith(whose) }).joinToString(" ")
         }
+
+        /**
+         * The first paragraph of a guide of Pantrix UI iOS, which says what the guide is about and what it answers,
+         * without a sentence that leads to another guide: a lead has no links.
+         */
+        private fun wholeLead(text: String): String =
+            SENTENCE_END.split(text).filterNot { LINK.containsMatchIn(it) }.joinToString(" ") { plain(it.trim()) }
 
         /** The words that keep their capitals inside a heading: names, and words that are capitals throughout. */
         private val KEEP = (
@@ -419,7 +451,9 @@ internal class GuidePages(
         private val SECTION = Regex("""## (\d+)\.\s+(.*)""")
         private val SUBHEADING = Regex("""(###+) (.*)""")
         private val GUIDE_FILE = Regex("""[A-Z0-9_]+_GUIDE(\.en)?\.md""")
-        private val GUIDE_LINK = Regex("""(?:^|/)guides/([a-z0-9-]+)\.md$""")
+
+        /** A link to a guide: by its folder, or beside the one it stands in. */
+        private val GUIDE_LINK = Regex("""(?:^|(?:^|/)guides/|^\./)([a-z0-9-]+)\.md$""")
 
         /** A link or a span of code, whichever starts first: a link inside code is the code's. */
         private val LINK_OR_CODE = Regex("${LINK.pattern}|${CODE_SPAN.pattern}")
@@ -444,3 +478,6 @@ internal class GuidePages(
         private val TURKISH_OPENING = Regex("""Bu belge,? (.*?)( açıklar| anlatır| söyler)\.""")
     }
 }
+
+/** Whether [words] call this guide by its key, as Pantrix UI iOS's guides call one another. */
+private fun GuideEntry.isCalledBy(words: String): Boolean = library == Library.Ios && words == key

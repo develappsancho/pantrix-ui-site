@@ -24,6 +24,7 @@ import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.elements.iconbutton.PantrixIconButton
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.diagnostics.PantrixDiagnostics
+import com.pantrixui.foundation.diagnostics.PantrixFinding
 import com.pantrixui.foundation.diagnostics.PantrixFindings
 import com.pantrixui.foundation.icons.PantrixIcons
 import com.pantrixui.foundation.theme.PantrixTheme
@@ -62,7 +63,7 @@ internal fun DiagnosticsSketch() {
         }
         SketchControls {
             SketchSwitch(
-                code = "PantrixDiagnostics",
+                code = codeOf("PantrixDiagnostics", "PantrixTheme(diagnostics:)"),
                 checked = on,
                 onToggle = {
                     findings.clear()
@@ -78,7 +79,7 @@ internal fun DiagnosticsSketch() {
                 Column(Modifier.widthIn(max = 304.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     found.forEach { finding ->
                         PantrixText(
-                            text = "${finding.check.name}: ${finding.message}",
+                            text = finding.said(),
                             style = SiteTheme.type.bodySmall,
                             color = PantrixTheme.colors.textSecondary
                         )
@@ -131,6 +132,13 @@ private fun FlawedScreen(language: com.pantrixui.site.core.model.Language) {
         )
     }
 }
+
+/** A finding as the reader's library writes it: in Swift a check is a case, and a section has the prefix. */
+@Composable
+private fun PantrixFinding.said(): String = codeOf(
+    kotlin = "${check.name}: $message",
+    swift = check.name.replaceFirstChar { it.lowercase() } + ": " + message.replace(" TestScope", " PantrixTestScope")
+)
 
 /** The sketch's words, in each language. */
 private object DiagnosticsSay {

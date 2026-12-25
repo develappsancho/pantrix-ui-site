@@ -174,12 +174,12 @@ private object QuantitySay {
 }
 
 /**
- * The previews guide's sketch for an Android app: a screen that says the day, drawn in `PantrixPreviewTheme` in the
- * light or the dark. With a clock of the preview's own the day is the same whenever it is drawn; without one it is
- * this machine's, and the picture is another tomorrow.
+ * The previews guide's sketch for an app for one platform, Android's or iOS's: a screen that says the day, drawn in
+ * `PantrixPreviewTheme` in the light or the dark. With a clock of the preview's own the day is the same whenever it is
+ * drawn; without one it is this machine's, and the picture is another tomorrow.
  */
 @Composable
-internal fun AndroidPreviewsSketch() {
+internal fun PreviewedDaySketch() {
     val language = LocalLanguage.current
     var dark by rememberSaveable { mutableStateOf(false) }
     var fixed by rememberSaveable { mutableStateOf(true) }
@@ -206,12 +206,17 @@ internal fun AndroidPreviewsSketch() {
         }
         SketchControls {
             SketchSwitch(
-                code = "clock = PreviewClock",
+                code = codeOf("clock = PreviewClock", "clock: PreviewClock()"),
                 checked = fixed,
                 onToggle = { fixed = !fixed },
                 tag = "sketch_preview_clock"
             )
-            SketchSwitch(code = "dark = true", checked = dark, onToggle = { dark = !dark }, tag = "sketch_preview_dark")
+            SketchSwitch(
+                code = codeOf("dark = true", "dark: true"),
+                checked = dark,
+                onToggle = { dark = !dark },
+                tag = "sketch_preview_dark"
+            )
             SketchNote((if (fixed) DaySay.Fixed else DaySay.Moving).of(language))
         }
     }

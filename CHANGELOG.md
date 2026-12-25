@@ -29,12 +29,16 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   which opens at that page, and a page written for Compose Multiplatform alone says so.
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
-- **Pantrix UI iOS:** a page about the library for SwiftUI at `/ios`: how an app takes its Swift package and starts with
-  it, how it differs from Compose Multiplatform's, its demo and what it gives a coding assistant. The home page,
-  Installation and the roadmap lead to it.
+- **Pantrix UI iOS:** a page about the library for SwiftUI at `/ios`: how it differs from Compose Multiplatform's, the
+  same screen in both, its demo and what it gives a coding assistant. The home page, Installation and the roadmap lead
+  to it.
 - **SwiftUI in the switch:** each component's page with its Swift import, its examples, its API and its styles as iOS
-  has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API. A page
-  that is written for Compose Multiplatform alone so far says so.
+  has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API and its
+  guides. A page that is written for Compose Multiplatform alone so far says so.
+- **SwiftUI's own guides and documentation:** with SwiftUI chosen the guides are the 25 of Pantrix UI iOS, in both
+  languages and with live sketches of an iPhone's app; Introduction, Installation, Theming, On iOS, Forms, Testing, the
+  AI assistants' page and Compatibility are written for an app in Swift, at addresses under `/ios/docs`. A library
+  chosen on a guide opens the guide that answers it there: `pantrix-lint`'s for detekt's.
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
   UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
   releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.

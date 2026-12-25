@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.components.elements.button.PantrixButton
 import com.pantrixui.components.inputs.textarea.PantrixTextArea
 import com.pantrixui.foundation.keyboard.clearFocusOnTap
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchControls
 import com.pantrixui.site.core.designsystem.content.SketchFigure
@@ -102,7 +103,10 @@ internal fun KeyboardDismissalSketch() {
                 },
                 tag = "sketch_clearFocusOnTap"
             )
-            SketchNote((note ?: if (focused) DismissalSay.Open else DismissalSay.Closed).of(language))
+            val said = note ?: if (focused) DismissalSay.Open else DismissalSay.Closed
+            SketchNote(
+                (if (said == DismissalSay.Cleared) said.orOfIos(DismissalSay.ClearedOnIos) else said).of(language)
+            )
         }
     }
 }
@@ -184,6 +188,10 @@ private object DismissalSay {
     val Cleared = Words(
         "Nothing took the tap: clearFocus() ran, and the keyboard went.",
         "Dokunuşu hiçbir şey almadı: clearFocus() çalıştı, klavye gitti."
+    )
+    val ClearedOnIos = Words(
+        "Nothing took the tap: the modifier heard it, and the keyboard went.",
+        "Dokunuşu hiçbir şey almadı: değiştirici duydu, klavye gitti."
     )
     val Stays = Words(
         "Nothing took the tap, and nothing clears the focus: the keyboard stays over Send.",

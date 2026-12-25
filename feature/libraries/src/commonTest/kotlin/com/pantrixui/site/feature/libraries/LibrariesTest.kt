@@ -18,7 +18,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -95,28 +94,24 @@ class LibrariesTest {
         )
     }
 
-    /** The site has an Installation for Jetpack Compose alone: the page of SwiftUI's says how an app starts itself. */
     @Test
-    fun get_started_leads_to_the_library_s_steps() {
-        assertEquals(Route.Doc("installation"), assertIs<Way.Page>(AndroidSay.Page.hero.getStarted).route)
-        assertNull(AndroidSay.Page.setup)
-        assertEquals(SETUP, assertIs<Way.Section>(IosSay.Page.hero.getStarted).anchor)
-        assertEquals(2, IosSay.Page.setup?.size)
+    fun get_started_leads_to_the_library_s_installation() {
+        listOf(AndroidSay.Page, IosSay.Page).forEach { page ->
+            assertEquals(Route.Doc("installation"), assertIs<Way.Page>(page.hero.getStarted).route, page.key)
+        }
     }
 
     @Test
-    fun a_link_to_the_ios_library_s_files_opens_them_as_they_were_in_its_release() {
-        val ways = IosSay.Page.next.map { it.way } + IosSay.Page.demo.way
-        val files = ways.filterIsInstance<Way.Address>().map { it.url.english } - LibraryFacts.IOS_REPOSITORY
-        assertEquals(3, files.size)
-        files.forEach { assertTrue("/${LibraryFacts.IOS_RELEASE}/" in it, it) }
+    fun the_ios_library_s_demo_opens_as_it_was_in_its_release() {
+        val demo = assertIs<Way.Address>(IosSay.Page.demo.way).url.english
+        assertTrue("/${LibraryFacts.IOS_RELEASE}/" in demo, demo)
     }
 
     @Test
     fun each_page_says_everything_in_both_languages() {
         listOf(AndroidSay.Page, IosSay.Page).forEach { page ->
             val words = listOf(page.hero.title, page.hero.lead, page.hero.repository, page.stage.conventions) +
-                page.numbers.map { it.second } + page.setup.orEmpty().flatMap { listOf(it.title, it.text) } +
+                page.numbers.map { it.second } +
                 page.rows.flatMap { listOf(it.name, it.own, it.multiplatform) } +
                 page.moving.changes.flatMap { it.toList() } + listOf(page.moving.title, page.moving.lead) +
                 listOf(page.demo.title, page.demo.text, page.demo.button, page.demo.facts, page.assistant.text) +

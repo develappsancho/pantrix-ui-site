@@ -67,9 +67,7 @@ internal class StaticPages(
 
     /** The pages, the landing page first, then each library's own. */
     fun all(): List<StaticPage> =
-        landingPages() + Library.entries.flatMap { library ->
-            (if (library.hasDocs) docs(library) else emptyList()) + components(library) + changelog(library)
-        }
+        landingPages() + Library.entries.flatMap { docs(it) + components(it) + changelog(it) }
 
     private fun landingPages(): List<StaticPage> =
         LANDING_PAGES.map { route ->

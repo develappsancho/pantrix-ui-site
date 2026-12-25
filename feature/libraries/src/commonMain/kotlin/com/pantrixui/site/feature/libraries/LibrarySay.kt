@@ -30,9 +30,6 @@ internal object LibrarySay {
     val Cancel = Words("Cancel", "Vazgeç")
     val Send = Words("Send", "Gönder")
 
-    // The steps.
-    val SetupTitle = Words("Ready in two steps.", "İki adımda hazır.")
-
     // The two libraries.
     val CompareTitle = Words("One design, two libraries.", "Tek tasarım, iki kütüphane.")
     val CompareLead = Words(

@@ -50,10 +50,12 @@ class PageScreenshotTest {
     @Test
     fun component_of_swiftui() = capture("component_button_ios", Route.Component("button"), library = Library.Ios)
 
-    /** A page the site has not written for SwiftUI, for a reader who has chosen it. */
     @Test
-    fun doc_with_none_of_swiftui() =
-        capture("introduction_ios", Route.Doc("introduction"), library = Library.Ios)
+    fun doc_of_swiftui() = capture("introduction_ios", Route.Doc("introduction"), library = Library.Ios)
+
+    /** A page that speaks for the library chosen, for a reader of SwiftUI's, which it has nothing of yet. */
+    @Test
+    fun page_with_none_of_swiftui() = capture("foundations_ios", Route.Foundations, library = Library.Ios)
 
     @Test
     fun guide_of_jetpack_compose() =

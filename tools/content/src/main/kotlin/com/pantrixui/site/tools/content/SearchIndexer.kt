@@ -18,7 +18,6 @@ import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
 import com.pantrixui.site.core.routing.SiteLocation
 import com.pantrixui.site.core.routing.SiteRoutes
-import com.pantrixui.site.core.routing.shownAt
 
 /**
  * What the site's search finds for a reader of [library], in each language: the components from their list, the
@@ -63,16 +62,15 @@ internal class SearchIndexer(
     }.distinctBy { it.api.title to it.path }
 
     /**
-     * Whether a reader of [library] is shown the page: one of its own, or of the library it is shown where the site
-     * has none of its own, or one that is the same for every library. A guide of another library alone is none of
-     * theirs.
+     * Whether a reader of [library] is shown the page: one of its own, or one that is the same for every library. A
+     * guide of another library alone is none of theirs.
      */
     private fun SiteLocation.isFor(library: Library): Boolean {
         val guide = (route as? Route.Guide)?.key
         return if (guide != null && GuideCatalogue.of(guide, library) == null) {
             false
         } else {
-            this.library == null || this.library == library.shownAt(route)
+            this.library == null || this.library == library
         }
     }
 

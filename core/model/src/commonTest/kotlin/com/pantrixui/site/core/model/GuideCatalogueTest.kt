@@ -56,4 +56,33 @@ class GuideCatalogueTest {
             GuideCatalogue.of("date-time", Library.Android)?.source(Language.Turkish)
         )
     }
+
+    @Test
+    fun the_library_for_swiftui_says_its_guides_in_its_own_words_and_names_two_of_them_itself() {
+        val ios = GuideCatalogue.of(Library.Ios)
+        assertEquals(LibraryFacts.IOS_GUIDES, ios.map { it.key }.toSet().size)
+        assertTrue(ios.all { it.library == Library.Ios && it.seenOn.isEmpty() && !it.withoutPantrix })
+        val elsewhere =
+            Regex("Android|browser|tarayıcı|every platform|her platform|common code|[Oo]rtak kod|detekt|Compose")
+        ios.forEach { guide ->
+            Language.entries.forEach { language ->
+                val said = "${guide.title.of(language)} ${guide.summary.of(language)}"
+                assertFalse(elsewhere.containsMatchIn(said), said)
+            }
+        }
+        assertEquals(
+            "https://github.com/develappsancho/pantrix-ui-ios/blob/main/docs/guides/lint.tr.md",
+            GuideCatalogue.of("lint", Library.Ios)?.source(Language.Turkish)
+        )
+    }
+
+    @Test
+    fun a_guide_is_answered_by_the_one_of_the_same_subject_in_another_library() {
+        assertEquals("lint", GuideCatalogue.answering("detekt", Library.Ios)?.key)
+        assertEquals("detekt", GuideCatalogue.answering("lint", Library.Android)?.key)
+        assertEquals("semantics-tree", GuideCatalogue.answering("accessibility-tree", Library.Multiplatform)?.key)
+        assertEquals("sharing", GuideCatalogue.answering("sharing", Library.Ios)?.key)
+        assertNull(GuideCatalogue.answering("material3", Library.Ios))
+        assertNull(GuideCatalogue.answering("no-such-guide", Library.Ios))
+    }
 }

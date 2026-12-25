@@ -25,7 +25,8 @@ data class Words(
 enum class GuideTopic(
     val title: Words,
     private val note: Words,
-    private val androidNote: Words = note
+    private val androidNote: Words = note,
+    private val iosNote: Words = note
 ) {
     Layout(
         Words("Layout and windows", "Düzen ve pencereler"),
@@ -41,7 +42,8 @@ enum class GuideTopic(
     Platform(
         Words("Platform services", "Platform hizmetleri"),
         Words("What common code cannot reach by itself.", "Ortak kodun kendi başına ulaşamadıkları."),
-        Words("What a composable cannot reach by itself.", "Bir composable'ın kendi başına ulaşamadıkları.")
+        Words("What a composable cannot reach by itself.", "Bir composable'ın kendi başına ulaşamadıkları."),
+        Words("What a view asks of iOS.", "Bir görünümün iOS'tan istedikleri.")
     ),
     Quality(
         Words("Quality and tooling", "Kalite ve araçlar"),
@@ -52,7 +54,11 @@ enum class GuideTopic(
     );
 
     /** The line under its heading: what its guides are about, in [library]. */
-    fun note(library: Library): Words = if (library == Library.Android) androidNote else note
+    fun note(library: Library): Words = when (library) {
+        Library.Multiplatform -> note
+        Library.Android -> androidNote
+        Library.Ios -> iosNote
+    }
 }
 
 /** A platform a guide's problem is seen on, where it is not seen on all of them. */
@@ -76,6 +82,8 @@ enum class GuidePlatform {
  * @property seenOn the platforms its problem is seen on, or none where it is seen on every one.
  * @property withoutPantrix whether it gives its fix without the library too, for any project to copy.
  * @property library the library whose guide it is.
+ * @property origin the key of Compose Multiplatform's guide it answers to, where the library calls its own otherwise:
+ *   Pantrix UI iOS's `lint` is `detekt`.
  */
 data class GuideEntry(
     val key: String,
@@ -86,13 +94,19 @@ data class GuideEntry(
     val everyApp: Boolean = false,
     val seenOn: Set<GuidePlatform> = emptySet(),
     val withoutPantrix: Boolean = false,
-    val library: Library = Library.Multiplatform
+    val library: Library = Library.Multiplatform,
+    val origin: String = key
 ) {
     /**
      * Where the library keeps the guide in [language], on its repository: the text the site's page is written from,
-     * `docs/guide/keyboard-dismissal/KEYBOARD_DISMISSAL_GUIDE.en.md` in English.
+     * `docs/guide/keyboard-dismissal/KEYBOARD_DISMISSAL_GUIDE.en.md` in English, and Pantrix UI iOS's
+     * `docs/guides/keyboard-dismissal.md`.
      */
     fun source(language: Language): String {
+        if (library == Library.Ios) {
+            val file = if (language == Language.English) "$key.md" else "$key.${language.code}.md"
+            return "${library.repository}/blob/main/docs/guides/$file"
+        }
         val name = key.uppercase().replace('-', '_') + "_GUIDE"
         val suffix = when (language) {
             Language.English -> ".en.md"
@@ -111,12 +125,25 @@ data class GuideEntry(
             library = Library.Android
         )
     }
+
+    /** The same of Pantrix UI iOS's, whose guides give what is done with the library and no fix without it. */
+    internal fun ofIos(): GuideEntry? = IosGuides[key]?.let { ios ->
+        copy(
+            key = ios.key ?: key,
+            title = ios.title ?: title,
+            summary = ios.summary ?: summary,
+            seenOn = emptySet(),
+            withoutPantrix = false,
+            library = Library.Ios,
+            origin = key
+        )
+    }
 }
 
 /**
  * The guides of each library as the site lists them, in the order each topic shows them. A guide a library adds gets a
- * line here, and one of Pantrix UI Android's in [AndroidGuides] too, or the content tool stops the build: the site
- * lists every guide the documents hold.
+ * line here, one of Pantrix UI Android's in [AndroidGuides] too and one of Pantrix UI iOS's in [IosGuides], or the
+ * content tool stops the build: the site lists every guide the documents hold.
  */
 object GuideCatalogue {
     /** Compose Multiplatform's guides. */
@@ -459,11 +486,24 @@ object GuideCatalogue {
 
     private val byLibrary: Map<Library, List<GuideEntry>> = mapOf(
         Library.Multiplatform to entries,
-        Library.Android to entries.mapNotNull { it.ofAndroid() }
+        Library.Android to entries.mapNotNull { it.ofAndroid() },
+        Library.Ios to entries.mapNotNull { it.ofIos() }
     )
 
-    /** The guides of [library], or those its reader is shown where the site has none of its own. */
-    fun of(library: Library): List<GuideEntry> = byLibrary.getValue(library.shownFor)
+    /** The guides of [library]. */
+    fun of(library: Library): List<GuideEntry> = byLibrary.getValue(library)
+
+    /**
+     * The guide of [library] that answers what [key], a guide of any of them, does: the one of the same key, or the one
+     * that library calls otherwise, `lint` for `detekt`. Null where it has none.
+     */
+    fun answering(
+        key: String,
+        library: Library
+    ): GuideEntry? {
+        val origin = Library.entries.firstNotNullOfOrNull { of(key, it) }?.origin ?: return null
+        return of(library).firstOrNull { it.origin == origin }
+    }
 
     /** What the site says of the guide [key] of [library], or null where it lists no such guide. */
     fun of(

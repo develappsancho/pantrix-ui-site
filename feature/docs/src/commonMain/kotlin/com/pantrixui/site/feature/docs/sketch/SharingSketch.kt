@@ -27,6 +27,7 @@ import com.pantrixui.foundation.platform.ShareResult
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -40,18 +41,24 @@ import com.pantrixui.site.core.model.Words
  * The sharing guide's sketch: a link and its share button, on the platform chosen. Where the platform has a sheet,
  * the button opens it and the app is told what became of the text: Android hands it to a chooser that says no more
  * than that it started, iOS and a browser say whether it was sent. Where it has none, as on the desktop,
- * `rememberShareSheet()` is null and the screen offers to copy the link in its place. For an Android app the platform
- * is Android's alone.
+ * `rememberShareSheet()` is null and the screen offers to copy the link in its place. For an app for one platform
+ * alone the platform is that one.
  */
 @Composable
 internal fun SharingSketch() {
     val language = LocalLanguage.current
-    val onAndroid = LocalLibrary.current == Library.Android
+    val only = when (LocalLibrary.current) {
+        Library.Multiplatform -> null
+        Library.Android -> ShareWhere.Android
+        Library.Ios -> ShareWhere.Ios
+    }
     var picked by rememberSaveable { mutableStateOf(ShareWhere.Android) }
-    val platform = if (onAndroid) ShareWhere.Android else picked
+    val platform = only ?: picked
     var open by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<ShareResult?>(null) }
-    SketchFigure(caption = ShareSay.Caption.orOfAndroid(ShareSay.CaptionOnAndroid).of(language)) {
+    SketchFigure(
+        caption = ShareSay.Caption.orOfAndroid(ShareSay.CaptionOnAndroid).orOfIos(ShareSay.CaptionOnIos).of(language)
+    ) {
         PhoneFrame {
             SketchPhoneScreen(
                 app = ShareSay.App.of(language),
@@ -97,7 +104,7 @@ internal fun SharingSketch() {
             }
         }
         SketchControls {
-            if (!onAndroid) {
+            if (only == null) {
                 SketchChoice(
                     options = ShareWhere.entries.map { it to it.label.of(language) },
                     selected = platform,
@@ -113,7 +120,7 @@ internal fun SharingSketch() {
                 when {
                     !platform.hasSheet -> ShareSay.NoSheet
                     result == null -> ShareSay.Start
-                    else -> ShareSay.told(result.toString())
+                    else -> ShareSay.told(codeOf("ShareResult.$result", ".${result.toString().lowercase()}"))
                 }.of(language)
             )
         }
@@ -181,11 +188,15 @@ private object ShareSay {
         "One call from a composable; the system’s chooser says that it opened, and no more.",
         "Bir composable'dan tek bir çağrı; sistemin seçicisi açıldığını söyler, fazlasını değil."
     )
+    val CaptionOnIos = Words(
+        "One call from a button of the app’s own; the share sheet says how it ended.",
+        "Uygulamanın kendi düğmesinden tek bir çağrı; paylaşım sayfası nasıl bittiğini söyler."
+    )
     val Start = Words("Press the button to share the link.", "Bağlantıyı paylaşmak için düğmeye bas.")
     val NoSheet = Words(
         "rememberShareSheet() is null here: the screen offers to copy the link instead.",
         "rememberShareSheet() burada null: ekran onun yerine bağlantıyı kopyalamayı sunar."
     )
 
-    fun told(result: String) = Words("The app is told: ShareResult.$result", "Uygulamaya söylenen: ShareResult.$result")
+    fun told(result: String) = Words("The app is told: $result", "Uygulamaya söylenen: $result")
 }

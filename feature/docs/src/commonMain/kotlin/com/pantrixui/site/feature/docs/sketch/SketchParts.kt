@@ -173,6 +173,14 @@ internal class FocusFlag {
     var focused: Boolean = false
 }
 
+/** What a sketch's switch shows as code: [swift] for a reader of the library for SwiftUI, or [kotlin]. */
+@Composable
+@ReadOnlyComposable
+internal fun codeOf(
+    kotlin: String,
+    swift: String
+): String = if (LocalLibrary.current == Library.Ios) swift else kotlin
+
 /**
  * The platform a sketch's phone is drawn in, or its window where that is as [wide] as a tablet's or a desktop's:
  * Android for a reader of the library for Android alone.

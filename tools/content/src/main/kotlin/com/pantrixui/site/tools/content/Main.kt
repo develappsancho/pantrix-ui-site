@@ -41,7 +41,7 @@ fun main(args: Array<String>) {
         Library.Ios to LibraryDocuments(File(options.getValue("--ios-docs")), Library.Ios)
     )
     val out = File(options.getValue("--out"))
-    val guides = Library.entries.filter { it.hasDocs }.map { SiteGuides.read(folder, it) }
+    val guides = Library.entries.map { SiteGuides.read(folder, it) }
     val writer = ContentWriter(out)
     val sitePages = SitePages.read(folder, options.getValue("--site"))
         .map { page -> guides.fold(page) { read, ofLibrary -> ofLibrary.withCatalogue(ofLibrary.withMinutes(read)) } }
@@ -74,7 +74,7 @@ fun main(args: Array<String>) {
 
 /**
  * Stops the build where a page the site has for each library ([SiteRoutes.hasLibraries]) is written for one of them
- * alone, or a page stands under a library at an address the site has no page for.
+ * and not for another that has it, or a page stands under a library at an address the site has no page for.
  */
 private fun checkEachLibraryHasItsPages(pages: List<Page>) {
     val written = pages.map { page -> page.language to SiteRoutes.locationOf(page.path) }
@@ -82,8 +82,8 @@ private fun checkEachLibraryHasItsPages(pages: List<Page>) {
     check(lost.isEmpty()) { "The site has no page at $lost" }
     val alone = written.filter { (_, location) -> SiteRoutes.hasLibraries(location.route) }
         .groupBy { (language, location) -> language to location.route }
-        .filterValues { it.size < Library.entries.count { library -> library.hasDocs } }.keys
-    check(alone.isEmpty()) { "Pages written for one library alone: $alone" }
+        .filter { (page, of) -> of.size < Library.entries.count { SiteRoutes.hasPageOf(page.second, it) } }.keys
+    check(alone.isEmpty()) { "Pages not written for each library that has them: $alone" }
 }
 
 /** The changelog [documents] hold, in each language. */
@@ -207,10 +207,10 @@ internal object SitePages {
 }
 
 /**
- * The guides of [library] the site writes itself, `<language>/docs/guides/<key>.md`, and Pantrix UI Android's in
- * `<language>/android/docs/guides`: each is one the site lists ([GuideCatalogue]), under the name it lists it by, in
- * both languages, or the build stops saying which is not. How long a guide takes to read is counted on its English,
- * and is the same in both.
+ * The guides of [library] the site writes itself, `<language>/docs/guides/<key>.md`, Pantrix UI Android's in
+ * `<language>/android/docs/guides` and Pantrix UI iOS's in `<language>/ios/docs/guides`: each is one the site lists
+ * ([GuideCatalogue]), under the name it lists it by, in both languages, or the build stops saying which is not. How
+ * long a guide takes to read is counted on its English, and is the same in both.
  *
  * @property library the library whose guides they are.
  * @property minutes how long each guide takes to read, by its key.

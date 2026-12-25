@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.PhoneFrame
 import com.pantrixui.site.core.designsystem.content.SketchChoice
 import com.pantrixui.site.core.designsystem.content.SketchControls
@@ -70,7 +71,7 @@ internal fun TypographySketch() {
                 onSelect = { fontScale = it },
                 tag = "sketch_fontScale"
             )
-            SketchNote(TypeSay.Note.of(language))
+            SketchNote(TypeSay.Note.orOfIos(TypeSay.NoteOnIos).of(language))
         }
     }
 }
@@ -111,6 +112,10 @@ private object TypeSay {
     val Note = Words(
         "The system’s font size, as a reader sets it: every role grows with it, since the scale is in sp.",
         "Sistemin yazı boyutu, okurun ayarladığı gibi: ölçek sp olduğu için her rol onunla büyür."
+    )
+    val NoteOnIos = Words(
+        "Dynamic Type, as a person sets it on their iPhone: every role grows with it, and its line too.",
+        "Dynamic Type, kişinin iPhone'unda ayarladığı gibi: her rol onunla büyür, satırı da."
     )
     val Caption = Words(
         "Pantrix’s own type scale, running on this page.",

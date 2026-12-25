@@ -160,22 +160,26 @@ class SearchIndexerTest {
         assertTrue(documents.none { it.title == "Installation" }, "the other library's page is not found")
     }
 
-    /** The site has no guides of Pantrix UI iOS yet: its reader finds those the site shows them. */
     @Test
-    fun the_search_of_the_library_for_swiftui_finds_the_documentation_its_reader_is_shown() {
+    fun the_search_of_the_library_for_swiftui_finds_its_own_documentation_and_guides() {
         fun guide(path: String) =
             Page(path = path, language = Language.English, title = path, description = "", blocks = emptyList())
         val index = SearchIndexer(
             LibraryApi.ofKotlin("""{ "components": [], "declarations": [] }"""),
-            sitePages = listOf(guide("/docs/guides/sharing"), guide("/android/docs/guides/sharing"), installation),
+            sitePages = listOf(
+                guide("/docs/guides/sharing"),
+                guide("/ios/docs/guides/sharing"),
+                guide("/ios/docs/guides/lint"),
+                installation
+            ),
             indexes = mapOf(Language.English to ComponentIndex(Language.English, emptyList())),
             components = mapOf(Language.English to emptyList()),
             library = Library.Ios
         ).index(Language.English)
         assertEquals(
-            listOf("/docs/guides/sharing"),
-            index.entries.filter { it.kind == SearchKind.Guide }.map { it.title }
+            mapOf("/ios/docs/guides/sharing" to "/docs/guides/sharing", "/ios/docs/guides/lint" to "/docs/guides/lint"),
+            index.entries.filter { it.kind == SearchKind.Guide }.associate { it.title to it.path }
         )
-        assertTrue(index.entries.any { it.title == "Installation" })
+        assertTrue(index.entries.none { it.title == "Installation" }, "the other library's page is not found")
     }
 }

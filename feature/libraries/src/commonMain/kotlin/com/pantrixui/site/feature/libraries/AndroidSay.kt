@@ -75,8 +75,6 @@ internal object AndroidSay : Bands {
         "0" to Words("Material dependencies", "Material bağımlılığı")
     )
 
-    override val setup: List<Step>? = null
-
     override val rows: List<Difference> = listOf(
         Difference(
             Words("For", "Proje"),

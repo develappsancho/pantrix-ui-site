@@ -82,8 +82,8 @@ Run what the change can affect.
 - **The library's version:** `pantrix` in `gradle/libs.versions.toml`, `LibraryFacts.RELEASE` once it is released, the
   content's own lines (Installation, the AI assistants' page and the demo's download in `references.json`), the roadmap,
   the skill written again with the new jar, and the rough sizes of the AI page's files (`FilesSay`).
-- **The libraries' guides:** `./gradlew :core:content:writeGuidePages`, and the diff of `content/*/docs/guides/` and
-  `content/*/android/docs/guides/` read before the change is handed over.
+- **The libraries' guides:** `./gradlew :core:content:writeGuidePages`, and the diff of `content/*/docs/guides/`,
+  `content/*/android/docs/guides/` and `content/*/ios/docs/guides/` read before the change is handed over.
 
 In the pull request, say what was verified, on which platforms, and what was not.
 

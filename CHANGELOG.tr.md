@@ -26,12 +26,16 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   ve site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
-- **Pantrix UI iOS:** `/ios`'ta SwiftUI kütüphanesinin sayfası: bir uygulamanın Swift paketini nasıl aldığı ve onunla
-  nasıl başladığı, Compose Multiplatform'unkinden nerede ayrıldığı, demosu ve bir kodlama asistanına verdikleri. Ana
-  sayfa, Kurulum ve yol haritası oraya götürür.
+- **Pantrix UI iOS:** `/ios`'ta SwiftUI kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede ayrıldığı,
+  ikisinde de aynı ekran, demosu ve bir kodlama asistanına verdikleri. Ana sayfa, Kurulum ve yol haritası oraya
+  götürür.
 - **Seçicide SwiftUI:** her bileşenin sayfası Swift import'u, örnekleri, API'si ve iOS'taki stilleriyle kendi adresinde
-  (`/ios/components/button`), kütüphanenin değişiklik günlüğü ve API'sinde arama. Şimdilik yalnızca Compose Multiplatform
-  için yazılmış bir sayfa bunu söyler.
+  (`/ios/components/button`), kütüphanenin değişiklik günlüğü, API'sinde ve rehberlerinde arama. Şimdilik yalnızca
+  Compose Multiplatform için yazılmış bir sayfa bunu söyler.
+- **SwiftUI'ın kendi rehberleri ve belgeleri:** SwiftUI seçiliyken rehberler Pantrix UI iOS'un 25 rehberidir, iki dilde
+  ve bir iPhone uygulamasının canlı çizimleriyle; Giriş, Kurulum, Tema, iOS'ta, Formlar, Test, yapay zekâ asistanları
+  sayfası ve Uyumluluk Swift'le yazılan bir uygulama içindir, `/ios/docs` altındaki adreslerde. Bir rehberde seçilen
+  kütüphane, onun orada karşılığı olan rehberi açar: detekt'inkinin yerine `pantrix-lint`'inkini.
 - **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix
   UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
   kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`

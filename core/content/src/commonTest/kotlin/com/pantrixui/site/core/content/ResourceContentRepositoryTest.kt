@@ -70,18 +70,23 @@ class ResourceContentRepositoryTest {
     }
 
     @Test
-    fun the_library_for_swiftui_has_every_component_in_swift_and_the_documentation_its_reader_is_shown() = runTest {
+    fun the_library_for_swiftui_has_every_component_its_documentation_and_its_guides_in_swift() = runTest {
         val every = repository.componentIndex(Language.Turkish)
         val own = repository.componentIndex(Language.Turkish, Library.Ios)
         assertEquals(every.components.map { it.key }, own.components.map { it.key }, "the same, in the same order")
         val button = repository.component(Language.Turkish, "button", Library.Ios)
         assertEquals("import PantrixComponents", button?.importLine)
         assertTrue(button?.examples.orEmpty().all { it.code.language == "swift" })
-        val route = Route.Doc("installation")
-        assertSame(repository.page(Language.English, route), repository.page(Language.English, route, Library.Ios))
+        val installation = repository.page(Language.Turkish, Route.Doc("installation"), Library.Ios)
+        assertEquals("/ios/docs/installation", installation?.path)
+        assertTrue("https://github.com/develappsancho/pantrix-ui-ios" in installation?.markdown.orEmpty())
+        val minutes = repository.guideMinutes(Library.Ios)
+        assertTrue("lint" in minutes && "detekt" !in minutes, "${minutes.keys}")
+        assertEquals("/ios/docs/guides/lint", repository.page(Language.English, Route.Guide("lint"), Library.Ios)?.path)
         assertEquals("1.0.0", repository.changelog(Language.Turkish, Library.Ios).releases.last().version)
         val found = repository.searchIndex(Language.English, Library.Ios).entries
         assertTrue(found.any { it.sub == "View · PantrixComponents" && it.path == "/components/button" })
-        assertTrue(found.any { it.path == "/docs/guides/sharing" })
+        assertTrue(found.any { it.path == "/docs/guides/accessibility-tree" })
+        assertTrue(found.none { it.path == "/docs/guides/semantics-tree" })
     }
 }

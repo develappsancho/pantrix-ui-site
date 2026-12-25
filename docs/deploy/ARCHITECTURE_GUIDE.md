@@ -10,7 +10,7 @@ Adım adım yayın [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md)'dedir; bu belge, o adım
 
 Site iki parçadan oluşur, ikisi de bu depodan derlenir:
 
-*   **Sitenin dosyaları:** Gradle'ın derlediği web uygulaması (Kotlin/Wasm ile Compose; Wasm sürümünü çalıştıramayan bir tarayıcı için Kotlin/JS ile de), her sayfanın statik HTML'i (834 sayfa ve 404 sayfası), paylaşım görselleri, `sitemap.xml`, `robots.txt` ve her kütüphanenin `llms.txt`'si. Toplam yaklaşık 170 MB. Bunlar değişmeyen dosyalardır: onları sunan şeyin yalnızca göndermesi gerekir, hesaplayacağı bir şey yoktur.
+*   **Sitenin dosyaları:** Gradle'ın derlediği web uygulaması (Kotlin/Wasm ile Compose; Wasm sürümünü çalıştıramayan bir tarayıcı için Kotlin/JS ile de), her sayfanın statik HTML'i (902 sayfa ve 404 sayfası), paylaşım görselleri, `sitemap.xml`, `robots.txt` ve her kütüphanenin `llms.txt`'si. Toplam yaklaşık 180 MB. Bunlar değişmeyen dosyalardır: onları sunan şeyin yalnızca göndermesi gerekir, hesaplayacağı bir şey yoktur.
 *   **Sitenin sunucusu:** Spring Boot üzerinde, kütüphanenin MCP sunucusunu `/mcp` adresinde, Jetpack Compose kütüphanesininkini `/mcp/android` adresinde HTTP ile sunan küçük bir uygulama. Kodlama asistanları (Claude Code, Cursor…) kütüphanenin belgelerini buradan sorar. Bu, çalışan koddur.
 
 İkisi iki ayrı konteynerde, tek bir Docker Compose yığınında çalışır. Dışarıdan gelen her istek önce nginx'e uğrar: dosyaları nginx kendisi verir, `/mcp`'yi arkadaki sunucuya geçirir.

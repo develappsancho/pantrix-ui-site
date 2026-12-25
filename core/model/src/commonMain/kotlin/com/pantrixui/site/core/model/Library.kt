@@ -67,15 +67,11 @@ enum class Library(
         get() = if (this == Ios) "swift" else "kotlin"
 
     /**
-     * Whether the site has a documentation and guides of its own: Pantrix UI iOS has its components and its changelog
-     * alone so far, and a reader of it is shown Compose Multiplatform's text elsewhere, which says so ([shownFor]).
+     * The library whose text a page is shown in that speaks for the one chosen and has nothing of this one's to say
+     * yet: Foundations, Adaptive UI, the theme builder and the pages for assistants do not speak Swift.
      */
-    val hasDocs: Boolean
-        get() = this != Ios
-
-    /** The library whose text a page is shown in that has none of this one's own. */
     val shownFor: Library
-        get() = if (hasDocs) this else Multiplatform
+        get() = if (this == Ios) Multiplatform else this
 
     /** The line that brings [name], of [module], into a file: a class of a package, or a module whole. */
     fun importOf(

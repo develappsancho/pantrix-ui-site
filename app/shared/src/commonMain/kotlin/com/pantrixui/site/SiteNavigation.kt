@@ -201,7 +201,11 @@ internal fun docsSections(
                 item("theming", strings.theming, Route.Doc("theming")),
                 item(
                     "platforms",
-                    if (library == Library.Android) strings.onAndroid else strings.platforms,
+                    when (library) {
+                        Library.Multiplatform -> strings.platforms
+                        Library.Android -> strings.onAndroid
+                        Library.Ios -> strings.onIos
+                    },
                     Route.Doc("platforms")
                 ),
                 item("forms", strings.forms, Route.Doc("forms")),

@@ -82,7 +82,8 @@ class DocPageTest {
     @Test
     fun it_leads_an_android_reader_to_the_other_library_s_page() = siteAt(Route.Doc("installation")) {
         until("the page") { has(hasText("GitHubPackagesUsername", substring = true)) }
-        val callout = onAllNodes(hasText("Its installation", substring = true), useUnmergedTree = true).onFirst()
+        val said = hasText("An app for one platform alone", substring = true)
+        val callout = onAllNodes(said, useUnmergedTree = true).onFirst()
         callout.performFirstLinkClick()
         untilAt("/android/docs/installation")
         until("its own lines") { has(hasText("com.pantrixui.android:components", substring = true)) }

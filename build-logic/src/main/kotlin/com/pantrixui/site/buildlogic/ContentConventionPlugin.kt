@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.ResourcesExtension
  * the page is opened.
  *
  * It also gives the module `writeGuidePages`, run by hand when a library's guides change: it writes the guide pages in
- * `content` from the two libraries' documents, and they are committed with the site.
+ * `content` from the two Kotlin libraries' documents, and they are committed with the site.
  */
 class ContentConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -49,6 +49,13 @@ class ContentConventionPlugin : Plugin<Project> {
             isTransitive = false
         }
         dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
+        // And those of the library for SwiftUI, the zip attached to its release.
+        val iosDocuments = configurations.create("siteIosLibraryDocuments") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(iosDocuments.name, libs.pantrix.ios.documents)
 
         val generate = tasks.register<GenerateSiteContent>("generateSiteContent") {
             group = "site"
@@ -58,6 +65,7 @@ class ContentConventionPlugin : Plugin<Project> {
             pagesDirectory.set(rootProject.layout.projectDirectory.dir("content"))
             libraryDocuments.from(documents)
             androidLibraryDocuments.from(androidDocuments)
+            iosLibraryDocuments.from(iosDocuments)
             site.set(siteUrl)
             outputDirectory.set(layout.buildDirectory.dir("generated/siteContent"))
         }
@@ -85,8 +93,8 @@ class ContentConventionPlugin : Plugin<Project> {
 }
 
 /**
- * Runs the content tool: the pages in [pagesDirectory] and the two libraries' documents in [libraryDocuments] and
- * [androidLibraryDocuments] in, the app's content in [outputDirectory] out.
+ * Runs the content tool: the pages in [pagesDirectory] and the three libraries' documents in [libraryDocuments],
+ * [androidLibraryDocuments] and [iosLibraryDocuments] in, the app's content in [outputDirectory] out.
  */
 abstract class GenerateSiteContent : JavaExec() {
     /** The pages the site writes itself, in Markdown: `content/<language>/<route>.md`. */
@@ -107,6 +115,11 @@ abstract class GenerateSiteContent : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidLibraryDocuments: ConfigurableFileCollection
 
+    /** The documents of the library for SwiftUI, the zip of its release: its components and its changelog. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val iosLibraryDocuments: ConfigurableFileCollection
+
     /** The site's address, with no slash at its end, which a page names as `{{site}}`. */
     @get:Input
     abstract val site: Property<String>
@@ -125,6 +138,8 @@ abstract class GenerateSiteContent : JavaExec() {
                     libraryDocuments.singleFile.absolutePath,
                     "--android-docs",
                     androidLibraryDocuments.singleFile.absolutePath,
+                    "--ios-docs",
+                    iosLibraryDocuments.singleFile.absolutePath,
                     "--site",
                     site.get(),
                     "--out",

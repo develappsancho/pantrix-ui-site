@@ -38,6 +38,9 @@ internal object StyleValues {
         else -> value.substringAfterLast('.').takeIf { value.matches(ENUM) } ?: value
     }
 
+    /** [shown], a value as the page writes it, in iOS's points: `48pt` for `48dp`, and for `48sp`. */
+    fun inPoints(shown: String): String = if (LENGTH.matches(shown)) shown.dropLast(UNIT) + "pt" else shown
+
     private fun number(written: String): String = written.removeSuffix(".0")
 
     /** The pieces of [text] that commas part outside every bracket. */
@@ -67,6 +70,10 @@ internal object StyleValues {
 
     /** An icon's size off the theme's scale, which the page writes as the size it is. */
     private const val FIXED_ICON = "IconSizeSpec.Fixed("
+
+    /** A length as the page writes it, `48dp`, and how long its unit is. */
+    private val LENGTH = Regex("""-?\d+(\.\d+)?(dp|sp)""")
+    private const val UNIT = 2
 
     private val DP = Regex("""-?\d+(\.\d+)?\.dp""")
     private val SP = Regex("""-?\d+(\.\d+)?\.sp""")

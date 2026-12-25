@@ -39,24 +39,35 @@ internal object SiteExamples {
 
     /**
      * [examples] for [library]: the same code, its imports from that library's packages. The site runs its examples,
-     * so their code calls nothing the libraries tell apart, as an app's resources are.
+     * so their code calls nothing the two Kotlin libraries tell apart, as an app's resources are. They are Kotlin:
+     * Pantrix UI iOS shows its demo's own.
      */
     fun of(
         library: Library,
         examples: Map<Language, Map<String, LibraryPage>>
-    ): Map<Language, Map<String, LibraryPage>> = examples.mapValues { (_, pages) ->
-        pages.mapValues { (_, page) ->
-            page.copy(
-                examples = page.examples.map { example ->
-                    example.copy(imports = example.imports.map { it.inPackagesOf(library) })
-                }
-            )
-        }
+    ): Map<Language, Map<String, LibraryPage>> = if (library == Library.Ios) {
+        emptyMap()
+    } else {
+        examples.mapValues { (_, pages) -> withImportsOf(library, pages) }
     }
 
-    /** [this], a name an example imports, in [library]'s packages where it is one of Pantrix UI's. */
-    private fun String.inPackagesOf(library: Library): String =
-        if (startsWith(PANTRIX)) library.packageName + "." + removePrefix(PANTRIX) else this
+    /** [pages], their examples' imports from [library]'s packages. */
+    private fun withImportsOf(
+        library: Library,
+        pages: Map<String, LibraryPage>
+    ): Map<String, LibraryPage> = pages.mapValues { (_, page) ->
+        page.copy(
+            examples = page.examples.map { example ->
+                example.copy(imports = example.imports.map { packageIn(library, it) })
+            }
+        )
+    }
+
+    /** [name], which an example imports, in [library]'s packages where it is one of Pantrix UI's. */
+    private fun packageIn(
+        library: Library,
+        name: String
+    ): String = if (name.startsWith(PANTRIX)) library.packageName + "." + name.removePrefix(PANTRIX) else name
 
     private val PANTRIX = Library.Multiplatform.packageName + "."
 }

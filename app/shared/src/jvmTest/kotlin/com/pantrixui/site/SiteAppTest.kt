@@ -202,13 +202,34 @@ class SiteAppTest {
         }
 
     @Test
-    fun the_library_for_swiftui_leads_to_its_start_page_and_the_choice_stays() = siteAt(Route.Components) {
-        press(hasPantrixTag("Button", "library"))
-        val swift = hasPantrixTag("MenuItem", "library_ios", scope = "Menu_library")
-        untilShown("the menu of the libraries", swift)
-        press(swift)
+    fun the_library_for_swiftui_shows_a_component_in_swift_at_an_address_of_its_own() =
+        siteAt(Route.Component("button"), language = Language.Turkish) {
+            chooseLibrary(Library.Ios)
+            untilAt("/tr/ios/components/button")
+            until("Swift's import") { has(hasText("import PantrixComponents", substring = true)) }
+            chooseLibrary(Library.Android)
+            untilAt("/tr/android/components/button")
+            until("Jetpack Compose's import") { has(importOf("com.pantrixui.android.components")) }
+        }
+
+    /** The site has no guides and no documentation of SwiftUI's yet: a page of them says whose text it shows. */
+    @Test
+    fun a_page_not_written_for_swiftui_says_whose_it_is_and_keeps_the_choice() = siteAt(Route.Components) {
+        val line = hasText("Written for Compose Multiplatform for now", substring = true)
+        chooseLibrary(Library.Ios)
+        untilAt("/ios/components")
+        assertFalse(has(line), "its own page")
+        listOf("docs" to "/docs/introduction", "foundations" to "/foundations", "ai" to "/ai").forEach { (key, path) ->
+            press(hasPantrixTag("Button", "nav_$key"))
+            untilAt(path)
+            until("the line on $path") { has(line) }
+            assertEquals(Library.Ios, library(), path)
+        }
+        press(hasPantrixTag("Button", "nav_roadmap"))
+        untilAt("/roadmap")
+        until("no line on a page about the site") { !has(line) }
+        press(hasTestTag("Site_home"))
         untilAt("/ios")
-        assertEquals(Library.Multiplatform, library())
     }
 
     @Test

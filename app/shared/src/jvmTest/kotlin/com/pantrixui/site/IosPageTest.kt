@@ -18,14 +18,14 @@ class IosPageTest {
     }
 
     @Test
-    fun the_components_open_in_the_library_the_reader_has_chosen() = siteAt(Route.Ios) {
+    fun the_components_open_in_swift() = siteAt(Route.Ios) {
+        until("the library of the page, whatever was chosen before") { library() == Library.Ios }
         press(hasPantrixTag("Button", "iosBrowse"))
-        untilAt("/components")
+        untilAt("/ios/components")
         back()
         untilAt("/ios")
         press(hasPantrixTag("Card", "iosNext_components"))
-        untilAt("/components")
-        assertEquals(Library.Multiplatform, library())
+        untilAt("/ios/components")
     }
 
     @Test
@@ -66,15 +66,16 @@ class IosPageTest {
         until("the name off it") { !on(named) }
     }
 
-    /** The page is a start page: a library chosen on it opens that library's own, and the site's name leads home. */
+    /** The page is a start page: a library chosen on it opens that library's own, and coming back chooses SwiftUI. */
     @Test
     fun a_library_chosen_on_it_opens_that_library_s_start_page() = siteAt(Route.Ios, SiteSize.Phone) {
         chooseLibrary(Library.Android)
         untilAt("/android")
         back()
         untilAt("/ios")
+        until("SwiftUI chosen again") { library() == Library.Ios }
         press(hasTestTag("Site_home"))
-        untilAt("/android")
+        untilAt("/ios")
     }
 
     @Test

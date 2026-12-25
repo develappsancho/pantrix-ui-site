@@ -83,9 +83,23 @@ object LandingHeads {
         )
     )
 
+    /** The components of the library for SwiftUI, `/ios/components`. */
+    private val IosComponents = LandingHead(
+        title = Words("Components · SwiftUI", "Bileşenler · SwiftUI"),
+        description = Words(
+            "All ${LibraryFacts.COMPONENTS} components of Pantrix UI iOS by group, each with its Swift code, its API " +
+                "and its examples live.",
+            "Pantrix UI iOS'un ${LibraryFacts.COMPONENTS} bileşeni grup grup; her biri Swift koduyla, API'siyle ve " +
+                "canlı örnekleriyle."
+        )
+    )
+
     /** The head of the page of [library]'s components. */
-    fun components(library: Library): LandingHead =
-        if (library == Library.Android) AndroidComponents else Components
+    fun components(library: Library): LandingHead = when (library) {
+        Library.Multiplatform -> Components
+        Library.Android -> AndroidComponents
+        Library.Ios -> IosComponents
+    }
 
     /** The tokens, `/foundations`. */
     val Foundations = LandingHead(

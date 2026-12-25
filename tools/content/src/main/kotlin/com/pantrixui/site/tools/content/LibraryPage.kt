@@ -266,12 +266,14 @@ internal data class LibraryExample(
  * @property signature how it is declared.
  * @property description what its documentation says of it, as Markdown.
  * @property parameters its parameters, or a type's fields.
+ * @property lead what a page opens with, as Markdown: its description, but where a form's says what that form does.
  */
 internal class LibraryDeclaration(
     val name: String,
     val signature: String,
     val description: String,
-    val parameters: List<LibraryParameter>
+    val parameters: List<LibraryParameter>,
+    val lead: String = description
 )
 
 /**

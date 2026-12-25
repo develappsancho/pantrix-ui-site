@@ -247,10 +247,10 @@ internal fun vsCodeCommand(library: Library = Library.Multiplatform): String =
 /**
  * Claude Code's commands that add the server of [library] for the whole project, whose files the team gets through
  * git: Compose Multiplatform's comes in a plugin, which brings the skill too; Pantrix UI Android has none, and its
- * server is added by its address.
+ * server is added by its address. Pantrix UI iOS's runs on a Mac, not here: its reader asks Compose Multiplatform's.
  */
 internal fun claudeCodeCommands(library: Library): List<String> = when (library) {
-    Library.Multiplatform -> listOf(
+    Library.Multiplatform, Library.Ios -> listOf(
         "claude plugin marketplace add ${LibraryFacts.PACKAGES_REPOSITORY} --scope project",
         "claude plugin install pantrix-ui@pantrix-ui --scope project"
     )

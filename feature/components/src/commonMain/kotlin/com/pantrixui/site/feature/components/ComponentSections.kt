@@ -45,6 +45,7 @@ import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.PageAnchors
 import com.pantrixui.site.core.designsystem.content.RichText
 import com.pantrixui.site.core.designsystem.content.RoundTag
+import com.pantrixui.site.core.designsystem.content.platform
 import com.pantrixui.site.core.designsystem.content.siteName
 import com.pantrixui.site.core.designsystem.sized
 import com.pantrixui.site.core.i18n.LocalLanguage
@@ -52,6 +53,7 @@ import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.ChangeKind
 import com.pantrixui.site.core.model.ComponentPage
 import com.pantrixui.site.core.model.ComponentType
+import com.pantrixui.site.core.model.Highlighter
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
@@ -86,7 +88,11 @@ internal fun ExamplesSection(
                     liveExampleOf(language, page.card.key, example.name)?.let { LiveExample(it, example.wide) }
                 }
                 if (live != null) ExampleFrame(live, page.library, Modifier.padding(top = 4.dp))
-                val file = if (page.library == Library.Android) "$KOTLIN · ${page.library.title}" else KOTLIN
+                val file = when (page.library) {
+                    Library.Multiplatform -> KOTLIN
+                    Library.Android -> "$KOTLIN · ${page.library.title}"
+                    Library.Ios -> SWIFT
+                }
                 CodeView(example.code.copy(file = file), Modifier.padding(top = if (live == null) 4.dp else 0.dp))
             }
         }
@@ -283,7 +289,8 @@ internal fun StylesSection(
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         page.style?.let { style ->
             if (style.description.isNotEmpty()) RichText(style.description, onLink, codeSize = 13.sp)
-            val values = remember(style.name) { presetValues(style.name) }
+            // A type of the library for SwiftUI is called as this one's is, with the library's name before it.
+            val values = remember(style.name) { presetValues(style.name.removePrefix(PANTRIX)) }
             if (values != null) StyleTable(style, values, page.library)
         }
         page.colors?.let { colors ->
@@ -300,7 +307,7 @@ private fun StyleTable(
     values: Map<PlatformType, Map<String, String>>,
     library: Library
 ) {
-    val platforms = if (library == Library.Android) listOf(PlatformType.Android) else PlatformType.entries
+    val platforms = library.platform?.let(::listOf) ?: PlatformType.entries
     // The fields the presets give, in the order the style declares them, a style inside it by its own fields.
     val names = values.values.flatMap { it.keys }.distinct()
     val ordered = style.fields.flatMap { field -> names.filter { it == field.name || it.startsWith("${field.name}.") } }
@@ -311,7 +318,13 @@ private fun StyleTable(
         rows = ordered.map { name ->
             listOf<@Composable () -> Unit>({ Mono(name, PantrixTheme.colors.textPrimary, bold = true) }) +
                 platforms.map { platform ->
-                    { Mono(values[platform]?.get(name) ?: StyleValues.NONE, PantrixTheme.colors.textSecondary) }
+                    {
+                        val value = values[platform]?.get(name) ?: StyleValues.NONE
+                        Mono(
+                            if (library == Library.Ios) StyleValues.inPoints(value) else value,
+                            PantrixTheme.colors.textSecondary
+                        )
+                    }
                 }
         }
     )
@@ -506,14 +519,14 @@ internal fun TestingSection(
             }
         }
         val first = page.tags.first().prefix
-        val code = if (tab ==
-            0
-        ) {
-            composeTest(page.card.function.removePrefix(PANTRIX), first, key)
-        } else {
-            maestro(first, key)
+        val swift = page.library == Library.Ios
+        val code = when {
+            tab == 1 -> maestro(first, key)
+            swift -> uiTest(first, key)
+            else -> composeTest(page.card.function.removePrefix(PANTRIX), first, key)
         }
-        CodeView(code, tabs = TestSay.Tabs, selectedTab = tab, onSelectTab = { tab = it })
+        val tabs = if (swift) TestSay.SwiftTabs else TestSay.Tabs
+        CodeView(code, tabs = tabs, selectedTab = tab, onSelectTab = { tab = it })
     }
 }
 
@@ -527,6 +540,26 @@ private fun composeTest(
     "    setContent { PantrixTestTheme { Screen() } }",
     "    onPantrixNode(\"$component\", \"$key\").assertExists()",
     "}"
+)
+
+/** A test of XCUITest that finds the component by its tag, whatever kind of element the system takes it for. */
+private fun uiTest(
+    component: String,
+    key: String
+): Block.Code = Block.Code(
+    language = "swift",
+    lines = Highlighter.lines(
+        """
+        func testFinds$component() {
+            let app = XCUIApplication()
+            app.launch()
+            let found = app.descendants(matching: .any)
+                .matching(hasPantrixTag("$component", tagKey: "$key"))
+            XCTAssertTrue(found.firstMatch.waitForExistence(timeout: 5))
+        }
+        """.trimIndent(),
+        "swift"
+    )
 )
 
 private fun maestro(
@@ -601,6 +634,7 @@ private object ApiSay {
 /** The words of the tests' part, in each language. */
 private object TestSay {
     val Tabs = listOf("Compose test", "Maestro")
+    val SwiftTabs = listOf("XCUITest", "Maestro")
 
     fun lead(language: Language): List<Span> = when (language) {
         Language.English -> listOf(
@@ -641,6 +675,7 @@ private val STYLE_WEIGHTS = listOf(1.6f, 1f, 1f, 1f, 1f)
 private const val FIRST_PARAMETERS = 12
 
 private const val KOTLIN = "Kotlin"
+private const val SWIFT = "Swift"
 private const val PANTRIX = "Pantrix"
 
 /** The key a test is shown with where the component's examples give it none. */

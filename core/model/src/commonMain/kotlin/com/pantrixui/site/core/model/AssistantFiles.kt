@@ -24,6 +24,9 @@ class AssistantFiles(private val library: Library) {
             "https://github.com/${LibraryFacts.PACKAGES_REPOSITORY}/releases/tag/v${library.release}"
 
         Library.Android -> "${library.repository}/releases/tag/v${library.release}"
+
+        // A Swift package's version is its tag, with nothing before it.
+        Library.Ios -> "${library.repository}/releases/tag/${library.release}"
     }
 
     /** Where [file], one attached to the release, is downloaded from. */

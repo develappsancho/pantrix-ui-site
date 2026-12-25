@@ -88,6 +88,9 @@ check "/android is the start page of the library for Jetpack Compose" \
 fetch GET /ios
 check "/ios is the start page of the library for SwiftUI" \
     eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/ios\"" && has "pantrix-ui-ios"'
+fetch GET /tr/ios/components/button
+check "/tr/ios/components/button is SwiftUI's page of the component, in Turkish and in Swift" \
+    eval 'is "$(status)" 200 && has "rel=\"canonical\" href=\"$BASE/tr/ios/components/button\"" && has "import PantrixComponents"'
 fetch GET /tr/android/components/button
 check "/tr/android/components/button is its component's page, in Turkish and with its own import" \
     eval 'is "$(status)" 200 && has "import com.pantrixui.android.components.elements.button.PantrixButton"'

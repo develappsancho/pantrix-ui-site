@@ -14,11 +14,6 @@ import com.pantrixui.site.core.model.DemoPages
 import com.pantrixui.site.core.model.Highlighter
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The library's components as the site shows them, in both languages, from its documents: the list of
@@ -29,58 +24,23 @@ import kotlinx.serialization.json.jsonPrimitive
  * page whose code calls it, and its API is its own function's forms. A component the site writes examples of its own
  * for shows those in place of the demo's.
  *
- * @param json the text of `pantrix-ui.json`.
+ * @param components the library's components, as its documents list them ([ComponentList]).
  * @param pages the demo's pages in each language, by their keys.
  * @param changelogs the changelog in each language.
  * @param siteExamples the site's own examples in each language, by the key of the component's page ([SiteExamples]).
  * @param library the library whose components they are.
  */
 internal class ComponentReader(
-    json: String,
+    components: ComponentList,
     private val pages: Map<Language, Map<String, LibraryPage>>,
     changelogs: Map<Language, Changelog> = emptyMap(),
     private val siteExamples: Map<Language, Map<String, LibraryPage>> = emptyMap(),
     private val library: Library = Library.Multiplatform
 ) {
-    /** A component as `pantrix-ui.json` lists it. */
-    private class Listed(
-        val name: String,
-        val function: String,
-        val group: String,
-        val description: String,
-        val packageName: String,
-        val page: String,
-        val tags: List<String>
-    ) {
-        val key: String = keyOf(name)
-    }
-
-    private val listed: List<Listed>
-    private val pageTitles: Map<String, String>
+    private val listed: List<ListedComponent> = components.listed
+    private val pageTitles: Map<String, String> = components.pageTitles
     private val types = LibraryTypes(pages)
-    private val changes = ComponentChanges(changelogs)
-
-    init {
-        val written = Json.parseToJsonElement(json).jsonObject
-        pageTitles = written.getValue("pages").jsonArray.associate { page ->
-            page.jsonObject.string("key") to page.jsonObject.string("title")
-        }
-        val all = written.getValue("components").jsonArray.map { it.jsonObject }.map { component ->
-            Listed(
-                name = component.string("name"),
-                function = component.string("function"),
-                group = component.string("category"),
-                description = component.string("description"),
-                packageName = component.string("package"),
-                page = component.string("page"),
-                tags = component["tags"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
-            )
-        }
-        // The demo's order within each group, and the groups in the order the site shows them.
-        listed = ComponentGroups.keys.flatMap { group -> all.filter { it.group == group } }
-        val unknown = all.map { it.group }.distinct() - ComponentGroups.keys.toSet()
-        check(unknown.isEmpty()) { "The library has components in groups the site does not show: $unknown" }
-    }
+    private val changes = ComponentChanges(changelogs, wholeRelease = library == Library.Ios)
 
     /** Every component's composable, `PantrixButton`, in the order the site shows them. */
     val functions: List<String> get() = listed.map { it.function }
@@ -112,26 +72,27 @@ internal class ComponentReader(
     }
 
     private fun cardOf(
-        component: Listed,
+        component: ListedComponent,
         language: Language
     ): ComponentCard = ComponentCard(
         key = component.key,
         name = nameOf(component),
         function = component.function,
-        // The annotation says what it is in English alone; in Turkish its documentation's first sentence does.
-        summary = if (language == Language.English) {
+        // The annotation says what it is in English alone; in Turkish its documentation's first sentence does, and in
+        // both languages for the library for SwiftUI, which has no annotations.
+        summary = if (language == Language.English && library != Library.Ios) {
             MarkdownBlocks.spans(component.description)
         } else {
-            firstParagraphOf(functionOf(component, language)?.description.orEmpty())
+            firstParagraphOf(functionOf(component, language)?.lead.orEmpty())
         },
         group = component.group
     )
 
     private fun pageOf(
-        component: Listed,
+        component: ListedComponent,
         language: Language,
-        previous: Listed?,
-        next: Listed?
+        previous: ListedComponent?,
+        next: ListedComponent?
     ): ComponentPage {
         val page = pageIn(component.page, language)
         val forms = formsOf(component, language)
@@ -145,10 +106,10 @@ internal class ComponentReader(
             language = language,
             card = cardOf(component, language),
             packageName = component.packageName,
-            lead = firstParagraphOf(functionOf(component, language)?.description.orEmpty()),
+            lead = firstParagraphOf(functionOf(component, language)?.lead.orEmpty()),
             features = features.filterNot(::isAboutAccessibility),
             accessibility = features.filter(::isAboutAccessibility),
-            bindsToForm = typed.any { it.type.startsWith(FORM_FIELD) },
+            bindsToForm = typed.any { FORM_FIELD.containsMatchIn(it.type) },
             examples = examplesOf(component, language).map { (name, example) ->
                 ComponentExample(
                     name = name,
@@ -156,7 +117,7 @@ internal class ComponentReader(
                     description = MarkdownBlocks.blocks(example.description)
                         .filterIsInstance<Block.Paragraph>()
                         .map { it.text },
-                    code = Block.Code(language = KOTLIN, lines = Highlighter.lines(example.code, KOTLIN)),
+                    code = Block.Code(language = library.code, lines = Highlighter.lines(example.code, library.code)),
                     imports = example.imports,
                     wide = siteExamples[Language.English]?.containsKey(component.key) == true
                 )
@@ -171,7 +132,8 @@ internal class ComponentReader(
             ),
             tags = tagsOf(
                 component.tags,
-                functionOf(component, language)?.parameters?.firstOrNull { it.name == TAG_KEY }?.description
+                functionOf(component, language)?.parameters?.firstOrNull { it.name == TAG_KEY }?.description,
+                language
             ),
             tagKey = page.examples.firstNotNullOfOrNull { TAG_KEY_GIVEN.find(it.code)?.groupValues?.get(1) },
             changes = changes.of(component.function, nameOf(component), language),
@@ -183,7 +145,7 @@ internal class ComponentReader(
     }
 
     private fun formsOf(
-        component: Listed,
+        component: ListedComponent,
         language: Language
     ): List<ComponentForm> = pageIn(component.page, language).declarations
         .filter { it.name == component.function }
@@ -201,7 +163,7 @@ internal class ComponentReader(
      * the example's English title's key, the same in both languages.
      */
     private fun examplesOf(
-        component: Listed,
+        component: ListedComponent,
         language: Language
     ): List<Pair<String, LibraryExample>> {
         siteExamples[Language.English]?.get(component.key)?.examples?.let { english ->
@@ -223,12 +185,12 @@ internal class ComponentReader(
     ): LibraryPage = pages[language]?.get(key) ?: pages.getValue(Language.English).getValue(key)
 
     private fun functionOf(
-        component: Listed,
+        component: ListedComponent,
         language: Language
     ): LibraryDeclaration? = pageIn(component.page, language).declarations.firstOrNull { it.name == component.function }
 
     /** What the site calls [component]: its own page's title where it has one, and its name in words elsewhere. */
-    private fun nameOf(component: Listed): String {
+    private fun nameOf(component: ListedComponent): String {
         val title = pageTitles[component.key]?.takeIf { component.key == component.page }
         val name = title ?: component.name.replace(Regex("""(?<=[a-z])(?=[A-Z])"""), " ")
         return SPELLINGS.entries.fold(name) { written, (from, to) -> written.replace(from, to) }
@@ -238,16 +200,12 @@ internal class ComponentReader(
         /** The key of the page of the component [name]: `text-area` for `TextArea`. */
         fun keyOf(name: String): String = DemoPages.componentKey(name)
 
-        private fun JsonObject.string(name: String): String = getValue(name).jsonPrimitive.content
-
         /** How the site writes a few names, as its design does. */
         private val SPELLINGS = mapOf(
             "Auto Resize" to "Auto-resize",
             "Tri State" to "Tri-state",
             "Json View" to "JSON View"
         )
-
-        private const val KOTLIN = "kotlin"
 
         /** What an example calls of the demo's own resources, which the site does not have. */
         private val APP_RESOURCES = listOf("Res.", "stringResource(", "painterResource(")
@@ -256,11 +214,13 @@ internal class ComponentReader(
         private const val APP_PACKAGE = "com.pantrixui.cmp"
         private const val STYLE = "style"
         private const val COLORS = "colors"
-        private const val FORM_FIELD = "FormField"
         private const val TAG_KEY = "tagKey"
 
-        /** A key an example's code gives a component, `tagKey = "comment"`. */
-        private val TAG_KEY_GIVEN = Regex("""tagKey\s*=\s*"(\w+)"""")
+        /** The type of a form's field: `FormField<String>`, and `PantrixFormField<String>` in Swift. */
+        private val FORM_FIELD = Regex("""^(Pantrix)?FormField\b""")
+
+        /** A key an example's code gives a component, `tagKey = "comment"`, and `tagKey: "comment"` in Swift. */
+        private val TAG_KEY_GIVEN = Regex("""tagKey\s*[=:]\s*"(\w+)"""")
     }
 }
 

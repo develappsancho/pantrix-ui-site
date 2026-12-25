@@ -69,6 +69,9 @@ content tool (`tools/content`) turns them into JSON at build time; the app never
 written from the two libraries' guides: `./gradlew :core:content:writeGuidePages` after a library is published. A page
 of Pantrix UI Android's own is under `content/<language>/android/`.
 
+The components' pages, the changelogs and the search are read from each library's own documents: the `mcp` jars of the two
+Kotlin libraries, and the zip on the release of Pantrix UI iOS.
+
 A component's page shows the demo's examples, or the site's own where it has written some:
 `content/examples/<language>/<key>.md`, in the shape of the demo's pages, each example a title, what it says and its
 code. The build runs the code it shows, and draws the site's own examples as wide as their frame.

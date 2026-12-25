@@ -66,15 +66,15 @@ class SearchIndexerTest {
     fun an_extension_is_named_with_its_receiver() {
         assertEquals(
             "Modifier.clearFocusOnTap",
-            SearchIndexer.titleOf("clearFocusOnTap", "fun Modifier.clearFocusOnTap(): Modifier")
+            LibraryApi.titleOf("clearFocusOnTap", "fun Modifier.clearFocusOnTap(): Modifier")
         )
         assertEquals(
             "FormState.field",
-            SearchIndexer.titleOf("field", "fun <T> FormState.field(id: String): FormField<T>")
+            LibraryApi.titleOf("field", "fun <T> FormState.field(id: String): FormField<T>")
         )
         assertEquals(
             "PantrixButton",
-            SearchIndexer.titleOf("PantrixButton", "@Composable\nfun PantrixButton(text: String)")
+            LibraryApi.titleOf("PantrixButton", "@Composable\nfun PantrixButton(text: String)")
         )
     }
 
@@ -94,7 +94,7 @@ class SearchIndexerTest {
             """.trimIndent()
         val card = ComponentCard("text-area", "Text Area", "PantrixTextArea", emptyList(), "inputs")
         val index = SearchIndexer(
-            json,
+            LibraryApi.ofKotlin(json),
             sitePages = listOf(installation),
             indexes = mapOf(
                 Language.English to ComponentIndex(Language.English, listOf(ComponentGroup("inputs", listOf(card))))
@@ -139,7 +139,7 @@ class SearchIndexerTest {
             title: String
         ) = Page(path = path, language = Language.English, title = title, description = "", blocks = emptyList())
         val index = SearchIndexer(
-            """{ "components": [], "declarations": [] }""",
+            LibraryApi.ofKotlin("""{ "components": [], "declarations": [] }"""),
             sitePages = listOf(
                 installation,
                 guide("/docs/guides/sharing", "Sharing everywhere"),
@@ -158,5 +158,24 @@ class SearchIndexerTest {
         assertTrue(documents.any { it.title == "Installation on Android" && it.path == "/docs/installation" })
         assertTrue(documents.any { it.path == "/docs/detekt-settings" }, "a page of no library is everyone's")
         assertTrue(documents.none { it.title == "Installation" }, "the other library's page is not found")
+    }
+
+    /** The site has no guides of Pantrix UI iOS yet: its reader finds those the site shows them. */
+    @Test
+    fun the_search_of_the_library_for_swiftui_finds_the_documentation_its_reader_is_shown() {
+        fun guide(path: String) =
+            Page(path = path, language = Language.English, title = path, description = "", blocks = emptyList())
+        val index = SearchIndexer(
+            LibraryApi.ofKotlin("""{ "components": [], "declarations": [] }"""),
+            sitePages = listOf(guide("/docs/guides/sharing"), guide("/android/docs/guides/sharing"), installation),
+            indexes = mapOf(Language.English to ComponentIndex(Language.English, emptyList())),
+            components = mapOf(Language.English to emptyList()),
+            library = Library.Ios
+        ).index(Language.English)
+        assertEquals(
+            listOf("/docs/guides/sharing"),
+            index.entries.filter { it.kind == SearchKind.Guide }.map { it.title }
+        )
+        assertTrue(index.entries.any { it.title == "Installation" })
     }
 }

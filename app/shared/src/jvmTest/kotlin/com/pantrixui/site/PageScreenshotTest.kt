@@ -48,6 +48,14 @@ class PageScreenshotTest {
         capture("component_button_android", Route.Component("button"), library = Library.Android)
 
     @Test
+    fun component_of_swiftui() = capture("component_button_ios", Route.Component("button"), library = Library.Ios)
+
+    /** A page the site has not written for SwiftUI, for a reader who has chosen it. */
+    @Test
+    fun doc_with_none_of_swiftui() =
+        capture("introduction_ios", Route.Doc("introduction"), library = Library.Ios)
+
+    @Test
     fun guide_of_jetpack_compose() =
         capture("guide_testing_android", Route.Guide("testing"), library = Library.Android)
 

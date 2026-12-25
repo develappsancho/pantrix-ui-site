@@ -67,7 +67,9 @@ internal class StaticPages(
 
     /** The pages, the landing page first, then each library's own. */
     fun all(): List<StaticPage> =
-        landingPages() + Library.entries.flatMap { docs(it) + components(it) + changelog(it) }
+        landingPages() + Library.entries.flatMap { library ->
+            (if (library.hasDocs) docs(library) else emptyList()) + components(library) + changelog(library)
+        }
 
     private fun landingPages(): List<StaticPage> =
         LANDING_PAGES.map { route ->
@@ -189,7 +191,9 @@ internal class StaticPages(
                 release.sections.forEach { section ->
                     append("\n" + html.heading(Html.PART, Html.text(section.title)))
                     section.groups.forEach { group ->
-                        append("\n" + html.heading(Html.DETAIL, Html.text(group.module)))
+                        if (group.module.isNotEmpty()) {
+                            append("\n" + html.heading(Html.DETAIL, Html.text(group.module)))
+                        }
                         append(
                             "\n" + html.list(
                                 ordered = false,

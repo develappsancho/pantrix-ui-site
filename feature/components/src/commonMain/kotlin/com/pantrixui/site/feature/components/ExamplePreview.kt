@@ -36,6 +36,7 @@ import com.pantrixui.site.core.designsystem.PantrixPreset
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.content.dotted
+import com.pantrixui.site.core.designsystem.content.platform
 import com.pantrixui.site.core.designsystem.content.siteName
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Library
@@ -55,7 +56,8 @@ internal class LiveExample(
 /**
  * A live example in its frame: a choice of the platform whose conventions it is drawn in, the dark theme and a
  * right-to-left language over it, and the example under them on the page's canvas, in the site's own theme for the
- * platform chosen. An example of the library for Android alone is drawn in Android's conventions, with no choice.
+ * platform chosen. An example of a library for one platform alone is drawn in that platform's conventions, with no
+ * choice.
  *
  * @param example what is drawn.
  * @param library the library whose example it is.
@@ -69,9 +71,9 @@ internal fun ExampleFrame(
 ) {
     val language = LocalLanguage.current
     val host = PantrixTheme.platform
-    val androidAlone = library == Library.Android
+    val alone = library.platform
     var chosen by rememberSaveable { mutableStateOf(host.type) }
-    val platform = if (androidAlone) PlatformType.Android else chosen
+    val platform = alone ?: chosen
     var dark by rememberSaveable { mutableStateOf(false) }
     var rtl by rememberSaveable { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
@@ -90,9 +92,9 @@ internal fun ExampleFrame(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (androidAlone) {
+            if (alone != null) {
                 PantrixText(
-                    text = FrameSay.AsAndroidDraws.of(language),
+                    text = FrameSay.asDrawnOn(alone).of(language),
                     style = SiteTheme.type.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = PantrixTheme.colors.textSecondary,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
@@ -157,7 +159,12 @@ private fun Toggle(
 
 /** The frame's words, in each language. */
 private object FrameSay {
-    val AsAndroidDraws = Words("As Android draws it", "Android'in çizdiği gibi")
+    /** What the frame says of an example that is drawn on [platform] alone. */
+    fun asDrawnOn(platform: PlatformType): Words = when (platform) {
+        PlatformType.Ios -> Words("As iOS draws it", "iOS'un çizdiği gibi")
+        else -> Words("As Android draws it", "Android'in çizdiği gibi")
+    }
+
     val Dark = Words("Dark", "Koyu")
     val ArabicRtl = Words("Arabic, RTL", "Arapça, RTL")
 }

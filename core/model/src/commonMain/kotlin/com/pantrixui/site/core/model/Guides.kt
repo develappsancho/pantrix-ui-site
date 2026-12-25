@@ -462,8 +462,8 @@ object GuideCatalogue {
         Library.Android to entries.mapNotNull { it.ofAndroid() }
     )
 
-    /** The guides of [library]. */
-    fun of(library: Library): List<GuideEntry> = byLibrary.getValue(library)
+    /** The guides of [library], or those its reader is shown where the site has none of its own. */
+    fun of(library: Library): List<GuideEntry> = byLibrary.getValue(library.shownFor)
 
     /** What the site says of the guide [key] of [library], or null where it lists no such guide. */
     fun of(

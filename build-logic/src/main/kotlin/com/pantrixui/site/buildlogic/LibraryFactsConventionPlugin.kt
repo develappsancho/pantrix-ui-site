@@ -16,6 +16,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import java.io.File
 import java.util.zip.ZipFile
 
 /**
@@ -23,7 +24,8 @@ import java.util.zip.ZipFile
  * catalogue's version: how many components it has, as the jar lists them (the list the MCP server answers with), and
  * how many guides for apps it has in both languages, written as `BUILT_COMPONENT_COUNT` and `BUILT_GUIDE_COUNT` in the
  * module's common code. A release with more of either is counted again, and no page writes the number by hand. The
- * guides and the demo's pages of the library for Jetpack Compose are counted alike in its own jar.
+ * guides and the demo's pages of the libraries for Jetpack Compose and for SwiftUI are counted alike in their own
+ * documents.
  */
 class LibraryFactsConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
@@ -40,11 +42,18 @@ class LibraryFactsConventionPlugin : Plugin<Project> {
             isTransitive = false
         }
         dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
+        val iosDocuments = configurations.create("siteIosLibraryFacts") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(iosDocuments.name, libs.pantrix.ios.documents)
         val write = tasks.register<WriteLibraryFacts>("writeLibraryFacts") {
             group = "site"
             description = "Counts the library's components and guides in its com.pantrixui:mcp jar, into the code."
             library.from(documents)
             androidLibrary.from(androidDocuments)
+            iosLibrary.from(iosDocuments)
             packageName.set(siteNamespace)
             outputDirectory.set(layout.buildDirectory.dir("generated/libraryFacts"))
         }
@@ -72,6 +81,11 @@ abstract class WriteLibraryFacts : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidLibrary: ConfigurableFileCollection
 
+    /** The documents of the library for SwiftUI, the zip of its release. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val iosLibrary: ConfigurableFileCollection
+
     /** The package the constant is written in. */
     @get:Input
     abstract val packageName: Property<String>
@@ -96,15 +110,18 @@ abstract class WriteLibraryFacts : DefaultTask() {
             .map { it.removePrefix(folder) }.filter { '/' !in it }.toSet()
         val guides = (guides(ENGLISH_GUIDES) intersect guides(TURKISH_GUIDES)).size
         check(guides > 0) { "${jar.name} has no guides in both languages" }
-        val androidNames = ZipFile(androidLibrary.singleFile).use { zip ->
-            zip.entries().asSequence().map { it.name }.toList()
-        }
 
-        /** How many Markdown files the Android library's jar has in [folder], which it is to have some of. */
-        fun androidFiles(folder: String): Int = androidNames.count { it.startsWith(folder) && it.endsWith(".md") }
-            .also { check(it > 0) { "${androidLibrary.singleFile.name} has no $folder" } }
-        val androidGuides = androidFiles(ANDROID_GUIDES)
-        val androidPages = androidFiles(ANDROID_PAGES)
+        /** How many Markdown files the documents in [file] have in [folder], which they are to have some of. */
+        fun filesIn(
+            file: File,
+            folder: String
+        ): Int = ZipFile(file).use { zip ->
+            zip.entries().asSequence().count { it.name.startsWith(folder) && it.name.endsWith(".md") }
+        }.also { check(it > 0) { "${file.name} has no $folder" } }
+        val androidGuides = filesIn(androidLibrary.singleFile, ANDROID_GUIDES)
+        val androidPages = filesIn(androidLibrary.singleFile, ANDROID_PAGES)
+        val iosGuides = filesIn(iosLibrary.singleFile, IOS_GUIDES)
+        val iosPages = filesIn(iosLibrary.singleFile, IOS_PAGES)
         val root = outputDirectory.get().asFile
         root.deleteRecursively()
         val folder = root.resolve(packageName.get().replace('.', '/')).apply { mkdirs() }
@@ -133,6 +150,12 @@ abstract class WriteLibraryFacts : DefaultTask() {
             |/** How many pages its demo has, one for each of `$ANDROID_PAGES`, counted in the same jar. */
             |internal const val BUILT_ANDROID_PAGE_COUNT: Int = $androidPages
             |
+            |/** How many guides Pantrix UI iOS has, counted in the documents of its release. */
+            |internal const val BUILT_IOS_GUIDE_COUNT: Int = $iosGuides
+            |
+            |/** How many pages its demo has, counted in the same documents. */
+            |internal const val BUILT_IOS_PAGE_COUNT: Int = $iosPages
+            |
             """.trimMargin()
         )
     }
@@ -148,5 +171,9 @@ abstract class WriteLibraryFacts : DefaultTask() {
         /** The folders of the Android library's guides and of its demo's pages in its own jar. */
         const val ANDROID_GUIDES = "pantrix-ui-android/guides/"
         const val ANDROID_PAGES = "pantrix-ui-android/pages/"
+
+        /** The same folders in the zip of the iOS library's documents, which has no folder of its own over them. */
+        const val IOS_GUIDES = "guides/"
+        const val IOS_PAGES = "pages/"
     }
 }

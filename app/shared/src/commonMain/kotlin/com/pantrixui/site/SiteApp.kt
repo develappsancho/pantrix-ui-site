@@ -2,7 +2,6 @@ package com.pantrixui.site
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -46,8 +45,10 @@ import com.pantrixui.site.core.designsystem.chrome.SidebarCard
 import com.pantrixui.site.core.designsystem.chrome.SiteHeader
 import com.pantrixui.site.core.designsystem.chrome.SiteMenu
 import com.pantrixui.site.core.designsystem.chrome.SiteSidebar
+import com.pantrixui.site.core.designsystem.content.LibraryBand
 import com.pantrixui.site.core.designsystem.content.LocalPageSection
 import com.pantrixui.site.core.designsystem.content.PageSection
+import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.ComponentIndex
 import com.pantrixui.site.core.model.Language
@@ -60,6 +61,7 @@ import com.pantrixui.site.core.navigation.Navigator
 import com.pantrixui.site.core.navigation.NoNavigationHistory
 import com.pantrixui.site.core.navigation.rememberNavigator
 import com.pantrixui.site.core.routing.SiteRoutes
+import com.pantrixui.site.core.routing.shownAt
 import com.pantrixui.site.core.routing.startPage
 import com.pantrixui.site.feature.adaptive.AdaptiveRoute
 import com.pantrixui.site.feature.ai.AiRoute
@@ -116,9 +118,10 @@ fun SiteApp(
                         { route: Route -> SiteRoutes.addressOf(route, state.language, state.library) }
                     }
                     history.Bind(navigator, pathOf)
-                    // The start page of the library for Jetpack Compose is its own, however the reader comes to it.
+                    // The start page of a library for one platform is its own, however the reader comes to it.
                     LaunchedEffect(navigator.current) {
-                        if (navigator.current == Route.Android) onAction(SiteAction.ShowLibrary(Library.Android))
+                        (Library.entries - Library.Multiplatform).firstOrNull { it.startPage == navigator.current }
+                            ?.let { onAction(SiteAction.ShowLibrary(it)) }
                     }
                     val section = remember(navigator) { NavigatorSection(navigator) }
                     val chooseLanguage: (Language) -> Unit = { onAction(SiteAction.ChooseLanguage(it)) }
@@ -142,7 +145,8 @@ fun SiteApp(
 
 /**
  * Opens [library]'s own start page where the page on show is a start page: the landing page, which is Compose
- * Multiplatform's, or that of a library for one platform. Any other page stays, and shows the library's own text where it has one.
+ * Multiplatform's, or that of a library for one platform. Any other page stays, and shows the library's own text
+ * where it has one.
  */
 private fun Navigator<Route>.showStartOf(library: Library) {
     if (current.isStartPage) navigate(library.startPage)
@@ -190,11 +194,7 @@ private fun SiteShell(
     ) {
         SiteHeader(
             links = headerLinks(strings, route),
-            onNavigate = { key ->
-                navigator.navigate(
-                    if (key == "ios") Route.Ios else SitePart.of(key)?.route ?: state.library.startPage
-                )
-            },
+            onNavigate = { key -> navigator.navigate(SitePart.of(key)?.route ?: state.library.startPage) },
             library = state.library,
             onLibrary = LocalChooseLibrary.current,
             onSearch = onSearch,
@@ -253,9 +253,7 @@ private fun SiteShell(
                 // show through.
                 entryProvider = { key ->
                     NavEntry(key, metadata = if (key.isSitePart) SectionSwitch else emptyMap()) {
-                        Box(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
-                            SitePage(it, open, onSearch)
-                        }
+                        PageInItsLibrary(it, open) { SitePage(it, open, onSearch) }
                     }
                 }
             )
@@ -302,6 +300,27 @@ private fun SiteSearch(
  */
 private fun Modifier.searchShortcut(onSearch: () -> Unit): Modifier =
     shortcutRoot().onShortcut(PantrixShortcut(Key.K, command = true), onTrigger = onSearch)
+
+/**
+ * [page], the one at [route], on the site's ground, in the text of the library it is shown for: the reader's own, or
+ * Compose Multiplatform's where the site has nothing of theirs there yet, under a line that says so. The library is
+ * read here, inside the page's entry: the display keeps an entry's content as it was first given.
+ */
+@Composable
+private fun PageInItsLibrary(
+    route: Route,
+    open: (String) -> Unit,
+    page: @Composable () -> Unit
+) {
+    val library = LocalLibrary.current
+    val shown = library.shownAt(route)
+    Column(Modifier.fillMaxSize().background(PantrixTheme.colors.background)) {
+        if (shown != library) {
+            LibraryBand(library, SiteRoutes.addressOf(library.startPage, LocalLanguage.current), open)
+        }
+        CompositionLocalProvider(LocalLibrary provides shown, content = page)
+    }
+}
 
 /** The page [route] names. Each kind of page is a feature's; the pages of later stages are not built yet. */
 @Suppress("CyclomaticComplexMethod") // A branch for each kind of page, so that a route without its page does not build.

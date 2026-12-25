@@ -47,7 +47,7 @@ class HomePageTest {
         untilAt("/")
         press(hasTestTag("Site_homeProject_ios"))
         untilAt("/ios")
-        assertEquals(Library.Multiplatform, library())
+        until("SwiftUI chosen") { library() == Library.Ios }
     }
 
     /**

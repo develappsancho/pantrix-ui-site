@@ -35,8 +35,8 @@ object LibraryFacts {
     const val PACKAGES_REPOSITORY: String = "develappsancho/pantrix-ui-cmp-package"
 
     /**
-     * The version being made now, which the changelog's foot and the roadmap lead to: the one server-driven UI comes in,
-     * in all three libraries (the library's ROADMAP.md, part 11).
+     * The version being made now, which the changelog's foot and the roadmap lead to: the one server-driven UI comes
+     * in, in all three libraries (the library's ROADMAP.md, part 11).
      */
     const val PLANNED_VERSION: String = "1.1.0"
 
@@ -69,20 +69,25 @@ object LibraryFacts {
     const val IOS_TITLE: String = "SwiftUI"
 
     /**
-     * The latest release of Pantrix UI iOS, which has numbers of its own: raised by hand with each of its releases,
-     * with the facts under it. It is a tag of its repository, which an app takes as a Swift package, and the build
-     * takes nothing of it: what is counted here is what the release's own README and documents say.
+     * The latest release of Pantrix UI iOS, which has numbers of its own: raised with each of its releases, with
+     * `pantrixIos` in the catalogue. It is a tag of its repository, which an app takes as a Swift package; the build
+     * takes its documents, the zip attached to the release.
      */
     const val IOS_RELEASE: String = "1.0.0"
+
+    /** The first version of Pantrix UI iOS, the one each of its first release's components came in. */
+    const val IOS_VERSION: String = "1.0.0"
 
     /** The repository of Pantrix UI iOS, which anyone can read: the package itself, its guides and its issues. */
     const val IOS_REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-ios"
 
-    /** The lowest iOS it runs on, the oldest Xcode that builds it, its guides, and the pages of its demo. */
+    /** The lowest iOS it runs on, and the oldest Xcode that builds it. */
     const val IOS_MIN: Int = 18
     const val IOS_XCODE: String = "27.3"
-    const val IOS_GUIDES: Int = 25
-    const val IOS_PAGES: Int = 127
+
+    /** How many guides it has, and how many pages its demo has: counted by the build in its own documents. */
+    const val IOS_GUIDES: Int = BUILT_IOS_GUIDE_COUNT
+    const val IOS_PAGES: Int = BUILT_IOS_PAGE_COUNT
 
     /** The library's repository, where its sources and guides are read and its problems reported. */
     const val REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-cmp"

@@ -44,6 +44,8 @@ private fun ofLibrary(
     multiplatform: @Composable () -> Unit,
     android: @Composable () -> Unit
 ) = when (LocalLibrary.current) {
-    Library.Multiplatform -> multiplatform()
+    // A page of Compose Multiplatform's is drawn for its own library, whichever the reader has chosen.
+    Library.Multiplatform, Library.Ios -> multiplatform()
+
     Library.Android -> android()
 }

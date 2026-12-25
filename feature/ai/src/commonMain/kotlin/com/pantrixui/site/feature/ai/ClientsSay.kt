@@ -14,7 +14,7 @@ internal fun clientsOf(library: Library): List<Client> {
     val name = library.assistants
     return listOf(
         when (library) {
-            Library.Multiplatform -> ClaudeCodeWithThePlugin
+            Library.Multiplatform, Library.Ios -> ClaudeCodeWithThePlugin
             Library.Android -> claudeCodeByAddress(files)
         },
         Client(

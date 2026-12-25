@@ -229,13 +229,20 @@ private fun ChangelogFilter(
                 }
             }
         }
-        if (SiteTheme.layout == SiteLayout.Phone) {
-            Row(Modifier.edgeToEdge(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
-        } else {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) { chips() }
+        when {
+            // A changelog of no modules has nothing to choose between.
+            modules.isEmpty() -> Unit
+
+            SiteTheme.layout == SiteLayout.Phone -> {
+                Row(Modifier.edgeToEdge(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
+            }
+
+            else -> {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) { chips() }
+            }
         }
         FlowRow(
             Modifier.fillMaxWidth(),
@@ -473,42 +480,54 @@ private fun ChangeKind.colors(): Pair<Color, Color> {
     return role.container to role.onContainer
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupView(
     group: ChangeGroup,
     onLink: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically
-        ) {
-            PantrixText(
-                text = group.module,
-                style = SiteTheme.type.cardTitle.sized(17.sp),
-                color = PantrixTheme.colors.textPrimary,
-                modifier = Modifier.semantics { heading() }
-            )
-            if (group.artifacts.isNotEmpty()) {
-                PantrixText(
-                    text = group.artifacts.joinToString(" · "),
-                    style = SiteTheme.type.inlineCode.sized(12.sp),
-                    color = SiteTheme.colors.muted
-                )
-            }
-        }
+        if (group.module.isNotEmpty()) GroupHead(group)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            group.entries.forEach { entry -> EntryView(entry, onLink) }
+            // The labels keep a column where the module's lines have any: lines with none take the whole width.
+            val labelled = group.entries.any { it.label != null || it.breaking }
+            group.entries.forEach { entry -> EntryView(entry, labelled, onLink) }
         }
     }
 }
 
-/** A line of the changelog: its label in a column of its own, or over it on a phone, and what it says. */
+/** A module's name, with the artifacts it is published as. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GroupHead(group: ChangeGroup) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        PantrixText(
+            text = group.module,
+            style = SiteTheme.type.cardTitle.sized(17.sp),
+            color = PantrixTheme.colors.textPrimary,
+            modifier = Modifier.semantics { heading() }
+        )
+        if (group.artifacts.isNotEmpty()) {
+            PantrixText(
+                text = group.artifacts.joinToString(" · "),
+                style = SiteTheme.type.inlineCode.sized(12.sp),
+                color = SiteTheme.colors.muted
+            )
+        }
+    }
+}
+
+/**
+ * A line of the changelog: its label in a column of its own where its module's lines are [labelled], or over it on a
+ * phone, and what it says.
+ */
 @Composable
 private fun EntryView(
     entry: ChangeEntry,
+    labelled: Boolean,
     onLink: (String) -> Unit
 ) {
     val phone = SiteTheme.layout == SiteLayout.Phone
@@ -529,9 +548,9 @@ private fun EntryView(
             }
         }
     }
-    if (phone) {
+    if (phone || !labelled) {
         Column(lined, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            label(Modifier)
+            if (labelled) label(Modifier)
             EntryBlocks(entry.blocks, onLink)
         }
     } else {

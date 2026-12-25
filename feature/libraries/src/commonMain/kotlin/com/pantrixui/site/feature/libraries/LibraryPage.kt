@@ -15,15 +15,14 @@ import com.pantrixui.site.core.model.Words
  * @property key the library's key, `android`: what the page's tags start with.
  * @property title what the library is written on, by its own name in every language: `Jetpack Compose`.
  * @property release its latest release.
- * @property library the library whose pages the page's links open, or null for the one the reader has chosen, where
- *   the site has none of this library's yet.
+ * @property library the library itself, whose pages the page's links open.
  * @property say what its bands say, from the top.
  */
 internal class LibraryPage(
     val key: String,
     val title: String,
     val release: String,
-    val library: Library?,
+    val library: Library,
     say: Bands
 ) {
     val head: LandingHead = say.head

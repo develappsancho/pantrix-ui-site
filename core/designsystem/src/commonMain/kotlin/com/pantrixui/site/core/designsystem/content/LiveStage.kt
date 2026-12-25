@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.pantrixui.foundation.a11y.PantrixPlatform
 import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.model.Library
 
 /**
  * [content] in [type]'s conventions, whatever the site runs on: its touch targets, its controls' shapes and their
@@ -62,6 +63,14 @@ fun Modifier.dotted(
         y += gap
     }
 }
+
+/** The one platform [this] library is for, or null for the library for every one of them. */
+val Library.platform: PlatformType?
+    get() = when (this) {
+        Library.Multiplatform -> null
+        Library.Android -> PlatformType.Android
+        Library.Ios -> PlatformType.Ios
+    }
 
 /** What the site calls a platform, on a switch between them and over a column of a table. */
 val PlatformType.siteName: String

@@ -27,14 +27,16 @@ internal class ChangelogReader(
     private val language: Language,
     private val english: Changelog? = null
 ) {
-    /** The changelog [source] says. */
+    /** The changelog [source] says. A version still to come with nothing in it yet is none. */
     fun read(source: String): Changelog {
         val lines = source.trimEnd().lines()
         val title = lines.first { it.startsWith("# ") }.removePrefix("# ").trim()
         val head = lines.drop(lines.indexOfFirst { it.startsWith("# ") } + 1)
             .dropWhile { it.isBlank() || it.startsWith(OTHER_LANGUAGE.getValue(language)) }
         val description = MarkdownBlocks.spans(head.takeWhile { it.isNotBlank() }.joinToString(" ") { it.trim() })
-        val releases = cut(head, "## ").mapIndexed { index, (heading, body) ->
+        val releases = cut(head, "## ").filterNot { (heading, body) ->
+            heading.substringAfter('[').substringBefore(']') in UNRELEASED && body.all { it.isBlank() }
+        }.mapIndexed { index, (heading, body) ->
             release(heading, body, english?.releases?.getOrNull(index))
         }
         return Changelog(language, title, description, releases, source.trim())
@@ -60,9 +62,12 @@ internal class ChangelogReader(
             ChangeSection(
                 kind = kind,
                 title = kindTitle.trim(),
-                groups = cut(kindBody, "#### ").mapIndexed { groupIndex, (module, groupBody) ->
-                    group(module.trim(), groupBody, twinGroups?.getOrNull(groupIndex))
-                }
+                // Lines before the first module's heading are of none: Pantrix UI iOS's changelog has no modules.
+                groups = (listOf("" to kindBody.takeWhile { !it.startsWith("#### ") }) + cut(kindBody, "#### "))
+                    .filter { (module, lines) -> module.isNotEmpty() || lines.any { it.isNotBlank() } }
+                    .mapIndexed { groupIndex, (module, groupBody) ->
+                        group(module.trim(), groupBody, twinGroups?.getOrNull(groupIndex))
+                    }
             )
         }
         return Release(
@@ -131,13 +136,13 @@ internal class ChangelogReader(
         /** What a breaking change's line starts with, in each language and library, without its colon. */
         private val BREAKING = setOf("Breaking", "Kırıcı", "Kıran")
 
-        /** The kinds of change, by what each language calls them. */
+        /** The kinds of change, by what each language calls them, Pantrix UI iOS's Turkish as "Eklendi", "Added". */
         private val KINDS = mapOf(
-            ChangeKind.Added to setOf("added", "eklenenler"),
-            ChangeKind.Changed to setOf("changed", "değişenler"),
-            ChangeKind.Deprecated to setOf("deprecated", "kullanımdan kalkacaklar"),
-            ChangeKind.Removed to setOf("removed", "kaldırılanlar"),
-            ChangeKind.Fixed to setOf("fixed", "düzeltilenler"),
+            ChangeKind.Added to setOf("added", "eklenenler", "eklendi"),
+            ChangeKind.Changed to setOf("changed", "değişenler", "değişti"),
+            ChangeKind.Deprecated to setOf("deprecated", "kullanımdan kalkacaklar", "kullanımdan kalkıyor"),
+            ChangeKind.Removed to setOf("removed", "kaldırılanlar", "kaldırıldı"),
+            ChangeKind.Fixed to setOf("fixed", "düzeltilenler", "düzeltildi"),
             ChangeKind.Security to setOf("security", "güvenlik")
         )
 

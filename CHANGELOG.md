@@ -30,8 +30,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
 - **Pantrix UI iOS:** a page about the library for SwiftUI at `/ios`: how an app takes its Swift package and starts with
-  it, how it differs from Compose Multiplatform's, its demo and what it gives a coding assistant. The header's switch, the
-  home page, Installation and the roadmap lead to it.
+  it, how it differs from Compose Multiplatform's, its demo and what it gives a coding assistant. The home page,
+  Installation and the roadmap lead to it.
+- **SwiftUI in the switch:** each component's page with its Swift import, its examples, its API and its styles as iOS
+  has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API. A page
+  that is written for Compose Multiplatform alone so far says so.
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
   UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
   releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.
@@ -82,6 +85,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   turned for good.
 - **The adaptive page's simulator:** the shop's name stands clear of the window's corner, which hid its first letter.
 - **Guides:** the page no longer says a number of guides that had grown old.
+- **Changelog:** three lines the page left out: what an Android app needs for 0.4.0, the Kotlin and the Compose
+  Multiplatform of 0.3.0, and what 0.1.1 did for security.
 
 ### Security
 

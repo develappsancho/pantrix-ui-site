@@ -23,7 +23,7 @@ internal class ComponentHtml(
         val words = StaticWords.of(language)
         append(html.heading(Html.TITLE, Html.text(page.card.name)))
         append("\n<p>${html.spans(page.lead)}</p>")
-        append("\n<pre><code>import ${Html.text(page.packageName)}.${Html.text(page.card.function)}</code></pre>")
+        append("\n<pre><code>${Html.text(page.importLine)}</code></pre>")
         if (page.features.isNotEmpty()) append("\n" + features(page.features.map { it.label to it.text }))
         if (page.examples.isNotEmpty()) {
             append("\n" + html.heading(Html.SECTION, Html.text(words.examples), "examples"))

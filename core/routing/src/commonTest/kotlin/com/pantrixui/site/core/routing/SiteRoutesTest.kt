@@ -40,7 +40,9 @@ class SiteRoutesTest {
                 routes.forEach { route ->
                     val named = when {
                         route == Route.Android -> Library.Android
-                        SiteRoutes.hasLibraries(route) -> library
+                        route == Route.Ios -> Library.Ios
+                        SiteRoutes.hasPageOf(route, library) -> library
+                        SiteRoutes.hasLibraries(route) -> Library.Multiplatform
                         else -> null
                     }
                     assertEquals(
@@ -56,9 +58,34 @@ class SiteRoutesTest {
     fun each_library_has_a_start_page_of_its_own() {
         assertEquals(Route.Home, Library.Multiplatform.startPage)
         assertEquals(Route.Android, Library.Android.startPage)
+        assertEquals(Route.Ios, Library.Ios.startPage)
         // The page of Pantrix UI Android, opened by its address, chooses the library it is the start of.
         val address = SiteRoutes.addressOf(Library.Android.startPage, Language.Turkish, Library.Android)
         assertEquals(SiteLocation(Language.Turkish, Route.Android, Library.Android), SiteRoutes.locationOf(address))
+    }
+
+    @Test
+    fun the_library_for_swiftui_has_its_components_and_its_changelog_and_shows_the_rest_as_it_is() {
+        fun ios(
+            route: Route,
+            language: Language = Language.English
+        ) = SiteRoutes.addressOf(route, language, Library.Ios)
+        assertEquals("/tr/ios/components/button", ios(Route.Component("button"), Language.Turkish))
+        assertEquals("/ios/changelog", ios(Route.Changelog))
+        assertEquals("/docs/installation", ios(Route.Doc("installation")), "not written yet")
+        assertEquals("/docs/guides/sharing", ios(Route.Guide("sharing")))
+        assertEquals(
+            SiteLocation(Language.Turkish, Route.Component("button"), Library.Ios),
+            SiteRoutes.locationOf("/tr/ios/components/button")
+        )
+        assertEquals(SiteLocation(Language.Turkish, Route.Ios, Library.Ios), SiteRoutes.locationOf("/tr/ios"))
+        val none = SiteRoutes.locationOf("/ios/docs/installation")
+        assertEquals(Route.NotFound("/ios/docs/installation"), none.route, "an address of a page still to come")
+        assertEquals(Library.Multiplatform, Library.Ios.shownAt(Route.Doc("installation")))
+        assertEquals(Library.Multiplatform, Library.Ios.shownAt(Route.Foundations))
+        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Component("button")))
+        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Roadmap))
+        assertEquals(Library.Android, Library.Android.shownAt(Route.Foundations))
     }
 
     @Test
@@ -79,9 +106,6 @@ class SiteRoutesTest {
         // detekt's settings are files of the one library's repository.
         assertEquals("/docs/detekt-settings", android(Route.Doc("detekt-settings")))
         assertEquals("/", android(Route.Home))
-        // The start page of the library for SwiftUI is of none of the two the reader chooses between.
-        assertEquals("/ios", android(Route.Ios))
-        assertEquals(SiteLocation(Language.Turkish, Route.Ios), SiteRoutes.locationOf("/tr/ios"))
         assertEquals("/components/button", SiteRoutes.addressOf(Route.Component("button"), Language.English))
     }
 

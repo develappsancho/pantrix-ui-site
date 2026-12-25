@@ -97,12 +97,14 @@ private val YAML_ITEM = Regex("""^(\s*-\s+)([A-Za-z][\w-]*)(?=:)""")
  *
  * @property keywords its keywords.
  * @property declarations the keywords a declared name follows: what is declared is coloured as a name to look for.
+ * @property typeMarks the keywords a type follows, `some View`: no call, whatever comes after it.
  * @property callsAfterColon whether a name with a parenthesis after a colon is a call, an argument's in Swift
  *   (`style: PantrixButtonStyle(…)`), and not a type a declaration extends, as in Kotlin (`object Brand : Preset(…)`).
  */
 private class Grammar(
     val keywords: Set<String>,
     val declarations: Set<String>,
+    val typeMarks: Set<String>,
     val callsAfterColon: Boolean
 )
 
@@ -169,7 +171,8 @@ private class CodeLexer(
         val next = code.drop(end).trimStart(' ').firstOrNull()
         // A name after a single colon is a type in a declaration, `object Brand : DesignPreset {`: not a call.
         val before = tokens.lastOrNull { it.text.isNotBlank() }?.text?.trimEnd().orEmpty()
-        val isType = before.endsWith(":") && !before.endsWith("::") && !(grammar.callsAfterColon && next == '(')
+        val afterColon = before.endsWith(":") && !before.endsWith("::")
+        val isType = lastWord in grammar.typeMarks || (afterColon && !(grammar.callsAfterColon && next == '('))
         val kind = when {
             word in grammar.keywords -> TokenKind.Keyword
             lastWord in grammar.declarations -> TokenKind.Function
@@ -295,6 +298,7 @@ private val KOTLIN = Grammar(
         "while"
     ),
     declarations = setOf("fun", "object", "class", "interface"),
+    typeMarks = emptySet(),
     callsAfterColon = false
 )
 
@@ -369,5 +373,6 @@ private val SWIFT = Grammar(
         "while"
     ),
     declarations = setOf("func", "struct", "class", "enum", "protocol", "actor", "extension"),
+    typeMarks = setOf("some", "any"),
     callsAfterColon = true
 )

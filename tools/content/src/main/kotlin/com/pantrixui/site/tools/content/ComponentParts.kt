@@ -11,6 +11,7 @@ import com.pantrixui.site.core.model.ComponentTag
 import com.pantrixui.site.core.model.ComponentType
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Span
+import java.util.Locale
 
 /** What [markdown]'s first paragraph says, or nothing where it has none. */
 internal fun firstParagraphOf(markdown: String): List<Span> = MarkdownBlocks.blocks(markdown)
@@ -47,7 +48,8 @@ internal fun parameterOf(parameter: LibraryParameter): ComponentParameter = Comp
  */
 internal fun tagsOf(
     prefixes: List<String>,
-    said: String?
+    said: String?,
+    language: Language
 ): List<ComponentTag> = prefixes.map { prefix ->
     val written = said?.let { Regex("""([^:;,`]{1,48}?)\s*`${Regex.escape(prefix)}_<tagKey>`""").find(it) }
     val label = written?.groupValues?.get(1)
@@ -55,11 +57,12 @@ internal fun tagsOf(
         ?.substringAfterLast(" ve ")
         ?.trim()
         ?.removeSuffix(" is")
+        ?.removeSuffix(" are")
         ?.removePrefix("the ")
         ?.removePrefix("its ")
         ?.trim()
-        ?.takeIf { it.isNotEmpty() && it.length < MAX_LABEL }
-        ?.replaceFirstChar { it.uppercase() }
+        ?.takeIf { it.isNotEmpty() && it.length < MAX_LABEL && it.lowercase() !in PRONOUNS }
+        ?.replaceFirstChar { it.titlecase(Locale.forLanguageTag(language.code)) }
     ComponentTag(prefix, label)
 }
 
@@ -122,8 +125,13 @@ internal class LibraryTypes(private val pages: Map<Language, Map<String, Library
  * places.
  *
  * @param changelogs the changelog in each language.
+ * @param wholeRelease whether a line may describe a release as a whole, a list of the components it came with: such a
+ *   line is about none of them.
  */
-internal class ComponentChanges(private val changelogs: Map<Language, Changelog>) {
+internal class ComponentChanges(
+    private val changelogs: Map<Language, Changelog>,
+    private val wholeRelease: Boolean = false
+) {
     /** The lines about the component [name], drawn by [function], in [language]. */
     fun of(
         function: String,
@@ -177,6 +185,7 @@ internal class ComponentChanges(private val changelogs: Map<Language, Changelog>
         named: Regex
     ): Boolean {
         val spans = blocks.filterIsInstance<Block.Paragraph>().flatMap { it.text }
+        if (wholeRelease && spans.count { it is Span.Code && COMPONENT.matches(it.text) } > FEW) return false
         return spans.any { it is Span.Code && it.text == function } ||
             named.containsMatchIn(spans.plainText().lowercase())
     }
@@ -184,6 +193,10 @@ internal class ComponentChanges(private val changelogs: Map<Language, Changelog>
 
 /** What follows a new component's name on its added line: `, the 101st component`. */
 private val NEW_COMPONENT = Regex("""^, the \d+(st|nd|rd|th) component\b""")
+
+/** A component as a line names it, `PantrixButton`, and how many of them a line about one may name. */
+private val COMPONENT = Regex("""Pantrix[A-Z]\w*""")
+private const val FEW = 3
 
 private val LEAD = Regex("""^\*\*(.+?)\*\*""")
 private val TYPE_NAME = Regex("""\b[A-Z][A-Za-z0-9]*""")
@@ -206,6 +219,9 @@ private val ACCESSIBILITY = listOf(
 
 /** The types the API's table names but a list of the types it takes leaves out: everyone knows them. */
 private val NOT_SHOWN = setOf("Modifier", "String", "Boolean", "Int", "Float", "Unit", "Color", "Dp", "Shape")
+
+/** What stands before a tag that is no name for what it is of: "it is `Sheet_<tagKey>`", and a list's last "and". */
+private val PRONOUNS = setOf("it", "they", "and", "o", "bu", "onlar", "ve")
 
 /** The longest a tag's label may be: a longer text before a tag is a sentence, not what the tag is of. */
 private const val MAX_LABEL = 32

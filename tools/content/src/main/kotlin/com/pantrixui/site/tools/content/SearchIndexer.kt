@@ -18,26 +18,21 @@ import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
 import com.pantrixui.site.core.routing.SiteLocation
 import com.pantrixui.site.core.routing.SiteRoutes
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import com.pantrixui.site.core.routing.shownAt
 
 /**
  * What the site's search finds for a reader of [library], in each language: the components from their list, the
- * library's API from `pantrix-ui.json`'s declarations, each led to the page that shows it, the parts of the site's
+ * library's API from its declarations ([LibraryApi]), each led to the page that shows it, the parts of the site's
  * pages and of the components' pages, and the guides. A result's path names no library: it opens in the reader's.
  *
- * @param json the text of `pantrix-ui.json`.
+ * @param api the library's declarations.
  * @param sitePages the site's own pages, in every language and of every library.
  * @param indexes the components' lists, by language.
  * @param components the components' pages, by language.
  * @param library the library it finds the pages of: another's own are left out.
  */
 internal class SearchIndexer(
-    json: String,
+    api: LibraryApi,
     sitePages: List<Page>,
     private val indexes: Map<Language, ComponentIndex>,
     private val components: Map<Language, List<ComponentPage>>,
@@ -51,55 +46,33 @@ internal class SearchIndexer(
 
     /** A declaration of the library, as the search lists it. */
     private class Declaration(
-        val title: String,
-        val kind: Words,
-        val packageName: String,
+        val api: LibraryApi.Entry,
         val path: String,
         val anchor: String?
     )
 
-    private val declarations: List<Declaration>
-
-    init {
-        val library = Json.parseToJsonElement(json).jsonObject
-        val listed = library.getValue("components").jsonArray.map { it.jsonObject }
-        // A component's own function leads to its page; another declaration to the first page of a component the
-        // demo documents it on.
-        val byFunction = listed.associate { it.string("function") to ComponentReader.keyOf(it.string("name")) }
-        val byDemoPage = listed.groupBy {
-            it.string("page")
-        }.mapValues { (_, all) -> ComponentReader.keyOf(all.first().string("name")) }
-        declarations = library.getValue("declarations").jsonArray.map { it.jsonObject }.mapNotNull { declaration ->
-            val name = declaration.string("name")
-            val demoPages = declaration["pages"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
-            val component = byFunction[name] ?: demoPages.firstNotNullOfOrNull { byDemoPage[it] }
-            val (path, anchor) = when {
-                component != null -> "/components/$component" to API
-                else -> demoPages.firstNotNullOfOrNull { DemoPages.placeOf(it) } ?: return@mapNotNull null
-            }
-            Declaration(
-                title = titleOf(name, declaration["signature"]?.jsonPrimitive?.content.orEmpty()),
-                kind = kindOf(
-                    declaration.string("kind"),
-                    declaration["composable"]?.jsonPrimitive?.booleanOrNull == true
-                ),
-                packageName = declaration.string("package"),
-                path = path,
-                anchor = anchor
-            )
-        }.distinctBy { it.title to it.path }
-    }
+    // A component's own function leads to its page; another declaration to the first page of a component the demo
+    // documents it on.
+    private val declarations: List<Declaration> = api.entries.mapNotNull { entry ->
+        val component = api.byFunction[entry.name] ?: entry.demoPages.firstNotNullOfOrNull { api.byDemoPage[it] }
+        val (path, anchor) = when {
+            component != null -> "/components/$component" to API
+            else -> entry.demoPages.firstNotNullOfOrNull { DemoPages.placeOf(it) } ?: return@mapNotNull null
+        }
+        Declaration(entry, path, anchor)
+    }.distinctBy { it.api.title to it.path }
 
     /**
-     * Whether a reader of [library] is shown the page: one of its own, or one that is the same for every library. A
-     * guide of another library alone is none of theirs.
+     * Whether a reader of [library] is shown the page: one of its own, or of the library it is shown where the site
+     * has none of its own, or one that is the same for every library. A guide of another library alone is none of
+     * theirs.
      */
     private fun SiteLocation.isFor(library: Library): Boolean {
         val guide = (route as? Route.Guide)?.key
         return if (guide != null && GuideCatalogue.of(guide, library) == null) {
             false
         } else {
-            this.library == null || this.library == library
+            this.library == null || this.library == library.shownAt(route)
         }
     }
 
@@ -124,8 +97,8 @@ internal class SearchIndexer(
     private fun apiIn(language: Language): List<SearchEntry> = declarations.map {
         SearchEntry(
             kind = SearchKind.Api,
-            title = it.title,
-            sub = "${it.kind.of(language)} · ${it.packageName}",
+            title = it.api.title,
+            sub = "${it.api.kind.of(language)} · ${it.api.packageName}",
             path = it.path,
             anchor = it.anchor,
             mark = "{}"
@@ -196,7 +169,7 @@ internal class SearchIndexer(
                     Part(
                         STYLES,
                         STYLES_TITLE,
-                        if (library == Library.Android) {
+                        if (library != Library.Multiplatform) {
                             Words("$type: its values and its colours", "$type: değerleri ve renkleri")
                         } else {
                             Words("$type: each platform's preset", "$type: her platformun hazır ayarı")
@@ -275,32 +248,6 @@ internal class SearchIndexer(
             else -> null
         }?.takeIf { it.isNotBlank() }
 
-        /** A declaration's name as code calls it: `Modifier.clearFocusOnTap` for an extension, else its name. */
-        fun titleOf(
-            name: String,
-            signature: String
-        ): String {
-            val receiver = Regex(
-                """(?:fun|val|var)\s+(?:<[^>]*>\s+)?([A-Z][A-Za-z0-9_]*)(?:<[^>]*>)?\.${Regex.escape(name)}\b"""
-            )
-                .find(signature)?.groupValues?.get(1)
-            return if (receiver != null) "$receiver.$name" else name
-        }
-
-        private fun kindOf(
-            kind: String,
-            composable: Boolean
-        ): Words = when {
-            composable -> Words("Composable", "Composable")
-            kind == "function" -> Words("Function", "Fonksiyon")
-            kind == "class" -> Words("Class", "Sınıf")
-            kind == "enum" -> Words("Enum", "Enum")
-            kind == "interface" -> Words("Interface", "Arayüz")
-            kind == "object" -> Words("Object", "Nesne")
-            kind == "property" -> Words("Property", "Özellik")
-            else -> Words("Annotation", "İşaret")
-        }
-
         private fun List<Span>.plain(): String = joinToString("") { span ->
             when (span) {
                 is Span.Text -> span.text
@@ -308,8 +255,6 @@ internal class SearchIndexer(
                 is Span.Link -> span.text.plain()
             }
         }
-
-        private fun JsonObject.string(name: String): String = getValue(name).jsonPrimitive.content
 
         /** The site's own pages, which no Markdown writes: what each is called, and what it is. */
         private val SITE_PAGES: List<Pair<String, Pair<Words, Words>>> = listOf(

@@ -2,6 +2,7 @@ package com.pantrixui.site.feature.libraries
 
 import com.pantrixui.foundation.platform.PlatformType
 import com.pantrixui.site.core.i18n.LandingHeads
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Words
@@ -9,8 +10,8 @@ import com.pantrixui.site.feature.libraries.LibrarySay.same
 
 /**
  * What the start page of Pantrix UI iOS says, in each language, and the Swift it shows, which was compiled with the
- * release it names. The site has no page of this library's own yet: how an app starts with it stands on the page
- * itself, and its guides and its changelog are read in its repository.
+ * release it names. The site has no documentation of this library's own yet: how an app starts with it stands on the
+ * page itself, and its guides are read in its repository.
  */
 internal object IosSay : Bands {
     private const val COMPONENTS = LibraryFacts.COMPONENTS
@@ -249,8 +250,8 @@ internal object IosSay : Bands {
             "components",
             LibrarySay.Components,
             Words(
-                "The same names and parameters. Their pages show Kotlin for now.",
-                "Aynı adlar ve parametreler. Sayfaları şimdilik Kotlin gösterir."
+                "Each one with its Swift code.",
+                "Her biri Swift koduyla."
             ),
             Way.Page(Route.Components)
         ),
@@ -274,10 +275,10 @@ internal object IosSay : Bands {
 
     /** The page: declared last, once everything it says is there. */
     val Page = LibraryPage(
-        key = "ios",
-        title = LibraryFacts.IOS_TITLE,
+        key = Library.Ios.key,
+        title = Library.Ios.title,
         release = RELEASE,
-        library = null,
+        library = Library.Ios,
         say = this
     )
 }

@@ -97,6 +97,10 @@ data class ComponentPage(
     /** What its window and a search engine call it: `Button`, and `Button · Jetpack Compose` for that library's. */
     val windowTitle: String
         get() = library.windowTitle(card.name)
+
+    /** The line that brings it into a file: `import com.pantrixui.…PantrixButton`, `import PantrixComponents`. */
+    val importLine: String
+        get() = library.importOf(card.function, packageName)
 }
 
 /**

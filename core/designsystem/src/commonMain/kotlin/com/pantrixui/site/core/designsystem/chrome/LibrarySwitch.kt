@@ -38,7 +38,6 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.Library
-import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -54,19 +53,17 @@ val LocalLibrary: ProvidableCompositionLocal<Library> = staticCompositionLocalOf
 val LocalChooseLibrary: ProvidableCompositionLocal<(Library) -> Unit> = staticCompositionLocalOf { {} }
 
 /**
- * The header's switch of the libraries and the menu it opens: each library that is out, with what project it is for
- * and its latest release, the chosen one ticked, and SwiftUI's, which leads to its start page: the site has no other of
- * its pages to choose yet. On a desktop and a tablet it stands beside the brand; on a phone it is the brand's own words, the library's name under the site's.
+ * The header's switch of the libraries and the menu it opens: each library, with what project it is for and its latest
+ * release, the chosen one ticked. On a desktop and a tablet it stands beside the brand; on a phone it is the brand's
+ * own words, the library's name under the site's.
  *
  * @param library the library chosen.
  * @param onLibrary what choosing one does.
- * @param onIos what the library for SwiftUI does: open its start page.
  */
 @Composable
 internal fun LibrarySwitch(
     library: Library,
-    onLibrary: (Library) -> Unit,
-    onIos: () -> Unit
+    onLibrary: (Library) -> Unit
 ) {
     val strings = LocalSiteStrings.current
     val language = LocalLanguage.current
@@ -90,13 +87,6 @@ internal fun LibrarySwitch(
                 tagKey = "library_${choice.key}"
             )
         }
-        PantrixMenuItem(
-            text = LibraryFacts.IOS_TITLE,
-            onClick = onIos,
-            supportingText = strings.iosProject,
-            trailing = { PantrixIcon(PantrixIcons.ArrowForward, contentDescription = null, size = 16.dp) },
-            tagKey = "library_ios"
-        )
         PantrixText(
             text = strings.pagesFollowTheLibrary,
             color = SiteTheme.colors.muted,

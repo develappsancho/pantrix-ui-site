@@ -32,6 +32,15 @@ dependencyResolutionManagement {
             }
             content { includeGroup("com.pantrixui.android") }
         }
+        // Pantrix UI iOS's documents, which the components' pages of the library for SwiftUI are written from: the zip
+        // attached to its release on GitHub, which asks for no token. It is no module of a Maven repository, and is
+        // found by its name and its version alone.
+        ivy("https://github.com/develappsancho/pantrix-ui-ios/releases/download") {
+            name = "GitHubReleasesOfPantrixIos"
+            patternLayout { artifact("[revision]/[artifact]-[revision].zip") }
+            metadataSources { artifact() }
+            content { includeGroup("com.pantrixui.ios") }
+        }
         // Pantrix UI, and nothing else, from two places that the version in the catalogue chooses between: a release
         // from GitHub Packages, with the token in ~/.gradle/gradle.properties (GitHubPackagesUsername,
         // GitHubPackagesPassword); a -SNAPSHOT from the local Maven repository, published from the library's own.

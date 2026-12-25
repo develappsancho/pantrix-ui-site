@@ -144,4 +144,32 @@ class LibraryReadersTest {
         assertEquals("Tokenlar", foundation.entries.last().label)
         assertEquals("components", changelog.releases.last().sections.single().groups.single().key)
     }
+
+    @Test
+    fun a_changelog_with_no_modules_keeps_its_lines_under_their_kind() {
+        fun written(
+            title: String,
+            kind: String
+        ) = "# $title\n\nIt.\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-25\n\n### $kind\n\n- `PantrixTheme`.\n- More.\n"
+        val english = ChangelogReader(Language.English).read(written("Changelog", "Added"))
+        val turkish = ChangelogReader(Language.Turkish, english).read(written("Günlük", "Eklendi"))
+        listOf(english, turkish).forEach { changelog ->
+            // A version still to come with nothing in it is no version to show.
+            val section = changelog.releases.single().sections.single()
+            assertEquals(ChangeKind.Added, section.kind)
+            assertEquals(listOf("" to 2), section.groups.map { it.module to it.entries.size })
+        }
+    }
+
+    /** A line that stands before the first module is of the whole library: an app needs it as much as the rest. */
+    @Test
+    fun a_line_over_the_modules_is_kept_before_them() {
+        val changelog = ChangelogReader(Language.English).read(
+            "# Changelog\n\nIt.\n\n## [0.4.0] - 2026-12-22\n\n### Changed\n\n" +
+                "- **Breaking:** It needs Android 37.2.\n\n#### Foundation\n\n- A colour.\n"
+        )
+        val groups = changelog.releases.single().sections.single().groups
+        assertEquals(listOf("", "Foundation"), groups.map { it.module })
+        assertTrue(groups.first().entries.single().breaking)
+    }
 }

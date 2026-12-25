@@ -27,8 +27,11 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
 - **Pantrix UI iOS:** `/ios`'ta SwiftUI kütüphanesinin sayfası: bir uygulamanın Swift paketini nasıl aldığı ve onunla
-  nasıl başladığı, Compose Multiplatform'unkinden nerede ayrıldığı, demosu ve bir kodlama asistanına verdikleri. Üst
-  çubuğun seçicisi, ana sayfa, Kurulum ve yol haritası oraya götürür.
+  nasıl başladığı, Compose Multiplatform'unkinden nerede ayrıldığı, demosu ve bir kodlama asistanına verdikleri. Ana
+  sayfa, Kurulum ve yol haritası oraya götürür.
+- **Seçicide SwiftUI:** her bileşenin sayfası Swift import'u, örnekleri, API'si ve iOS'taki stilleriyle kendi adresinde
+  (`/ios/components/button`), kütüphanenin değişiklik günlüğü ve API'sinde arama. Şimdilik yalnızca Compose Multiplatform
+  için yazılmış bir sayfa bunu söyler.
 - **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix
   UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
   kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`
@@ -81,6 +84,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   sonsuza dek dönüyordu.
 - **Uyarlanabilir sayfanın simülatörü:** mağazanın adı pencerenin ilk harfini gizleyen köşesinden uzakta durur.
 - **Rehberler:** sayfa artık eskimiş bir rehber sayısı söylemiyor.
+- **Değişiklik günlüğü:** sayfanın göstermediği üç satır: bir Android uygulamasının 0.4.0 için gerekenleri, 0.3.0'ın
+  Kotlin'i ve Compose Multiplatform'u, ve 0.1.1'in güvenlik için yaptığı.
 
 ### Güvenlik
 

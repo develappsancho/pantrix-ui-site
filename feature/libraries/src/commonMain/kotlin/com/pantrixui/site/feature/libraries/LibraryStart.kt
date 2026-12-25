@@ -46,7 +46,6 @@ import com.pantrixui.site.core.base.BaseScreen
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.WithSiteLayout
-import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.FollowPageSection
@@ -113,14 +112,13 @@ internal fun LibraryStart(
     modifier: Modifier = Modifier
 ) {
     val language = LocalLanguage.current
-    val library = page.library ?: LocalLibrary.current
     val scroll = rememberScrollState()
     val anchors = remember { PageAnchors() }
     val scrollTo = rememberScrollToAnchor(anchors, scroll)
     FollowPageSection(anchors, scroll)
     val open: (Way) -> Unit = { way ->
         when (way) {
-            is Way.Page -> onAction(LibraryAction.OpenLink(SiteRoutes.addressOf(way.route, language, library)))
+            is Way.Page -> onAction(LibraryAction.OpenLink(SiteRoutes.addressOf(way.route, language, page.library)))
             is Way.Address -> onAction(LibraryAction.OpenLink(way.url.of(language)))
             is Way.Section -> scrollTo(way.anchor)
         }

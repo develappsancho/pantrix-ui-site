@@ -3,6 +3,7 @@ package com.pantrixui.site.core.designsystem.content
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pantrixui.foundation.theme.PantrixTheme
+import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.sized
@@ -21,7 +23,7 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Span
 import com.pantrixui.site.core.model.Words
 
-/** What a page written for Compose Multiplatform tells a reader who has chosen Jetpack Compose. */
+/** What a page of Compose Multiplatform's alone tells a reader who has chosen Jetpack Compose. */
 enum class LibraryNote {
     /** It is a copy of files of Compose Multiplatform's repository; the other library's has its own. */
     Files,
@@ -66,6 +68,51 @@ fun LibraryNotice(
             codeSize = 12.5.sp
         )
     }
+}
+
+/**
+ * The line over a page the site has not written for the library the reader has chosen, which shows Compose
+ * Multiplatform's: that it does, what of it holds for their app, and the way to their library's own page. It is the
+ * frame's, over every such page alike, and goes from each as the site writes it.
+ *
+ * @param library the library the reader has chosen.
+ * @param href the address of that library's start page.
+ * @param onLink what its link does, given where it leads.
+ */
+@Composable
+fun LibraryBand(
+    library: Library,
+    href: String,
+    onLink: (String) -> Unit
+) {
+    val language = LocalLanguage.current
+    val phone = SiteTheme.layout == SiteLayout.Phone
+    Column(Modifier.fillMaxWidth().background(PantrixTheme.colors.primary.container)) {
+        RichText(
+            spans = listOf(
+                Span.Text((if (phone) BandSay.Short else BandSay.Title).of(language) + " ", strong = true),
+                Span.Text(if (phone) "" else BandSay.Holds.of(language) + " "),
+                Span.Link(listOf(Span.Text("Pantrix UI ${library.shortName}")), href)
+            ),
+            onLink = onLink,
+            style = SiteTheme.type.body.sized(13.5.sp),
+            strongColor = PantrixTheme.colors.textPrimary,
+            modifier = Modifier.padding(horizontal = if (phone) 16.dp else 24.dp, vertical = 10.dp)
+        )
+        Hairline(color = SiteTheme.colors.accentLine)
+    }
+}
+
+/** The words of [LibraryBand], in each language. */
+private object BandSay {
+    val Title = Words("Written for Compose Multiplatform for now.", "Şimdilik Compose Multiplatform için yazılı.")
+
+    /** The same on a phone, where it stands on one line with the link after it. */
+    val Short = Words("Compose Multiplatform’s for now.", "Şimdilik Compose Multiplatform'un.")
+    val Holds = Words(
+        "The components, their names and their tokens are the same in yours; the code is Kotlin.",
+        "Bileşenler, adları ve tokenları sizinkinde de aynı; kod Kotlin."
+    )
 }
 
 private val TITLE = Words("This page is Compose Multiplatform’s.", "Bu sayfa Compose Multiplatform'undur.")

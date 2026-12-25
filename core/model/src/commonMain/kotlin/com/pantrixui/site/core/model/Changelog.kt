@@ -71,7 +71,8 @@ enum class ChangeKind {
 /**
  * The changes of one module.
  *
- * @property module the module, as the changelog names it in its language: "Foundation", "Bileşenler".
+ * @property module the module, as the changelog names it in its language: "Foundation", "Bileşenler"; empty for the
+ *   lines of a changelog that sorts them by no module.
  * @property key the module's name in no language, what a filter keeps: `foundation`, `components`, `tooling`.
  * @property artifacts the artifacts the module is published as: `com.pantrixui:foundation`.
  * @property entries its lines.

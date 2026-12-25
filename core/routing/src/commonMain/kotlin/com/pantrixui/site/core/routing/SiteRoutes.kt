@@ -15,7 +15,7 @@ object SiteRoutes {
     fun pathOf(route: Route): String = when (route) {
         Route.Home -> "/"
         Route.Android -> "/$ANDROID"
-        Route.Ios -> "/ios"
+        Route.Ios -> "/$IOS"
         is Route.Doc -> "/docs/${route.slug}"
         Route.Guides -> "/docs/guides"
         is Route.Guide -> "/docs/guides/${route.key}"
@@ -65,11 +65,26 @@ object SiteRoutes {
         else -> false
     }
 
+    /**
+     * Whether the site has a page of [library]'s own at [route]: of each page it has for the libraries
+     * ([hasLibraries]), but for the documentation and the guides of one that has none yet ([Library.hasDocs]).
+     */
+    fun hasPageOf(
+        route: Route,
+        library: Library
+    ): Boolean = hasLibraries(route) &&
+        (library.hasDocs || route == Route.Components || route is Route.Component || route == Route.Changelog)
+
     /** The path of [route] in [library], in no language: `/components/button`, `/android/components/button`. */
     fun pathOf(
         route: Route,
         library: Library
-    ): String = if (library == Library.Android && hasLibraries(route)) "/$ANDROID${pathOf(route)}" else pathOf(route)
+    ): String =
+        if (library != Library.Multiplatform && hasPageOf(route, library)) {
+            "/${library.key}${pathOf(route)}"
+        } else {
+            pathOf(route)
+        }
 
     /**
      * The address of [route] in [language], for [library] where the page is one of each: English and Compose
@@ -91,7 +106,8 @@ object SiteRoutes {
 
     /**
      * The library [href], a link of the site's own, names by itself: a link says which page and no more, and opens it
-     * in the reader's library, but for one that leads from a page of the one library to the other's, under `/android`.
+     * in the reader's library, but for one that leads from a page of one library to another's, under `/android` or
+     * `/ios`.
      */
     fun libraryNamedBy(href: String): Library? = locationOf(href).library?.takeIf { it != Library.Multiplatform }
 
@@ -115,18 +131,21 @@ object SiteRoutes {
         path: String,
         language: Language
     ): SiteLocation {
-        val ofAndroid = path.removePrefix("/$ANDROID/").takeIf { it != path }?.let { routeOf("/$it") }
         val route = routeOf(path)
-        return when {
-            ofAndroid != null && hasLibraries(ofAndroid) -> SiteLocation(language, ofAndroid, Library.Android)
-            route == Route.Android -> SiteLocation(language, route, Library.Android)
-            hasLibraries(route) -> SiteLocation(language, route, Library.Multiplatform)
-            else -> SiteLocation(language, route)
+        val ofAnother = (Library.entries - Library.Multiplatform).firstNotNullOfOrNull { library ->
+            val own = path.removePrefix("/${library.key}/").takeIf { it != path }?.let { routeOf("/$it") }
+            when {
+                own != null && hasPageOf(own, library) -> SiteLocation(language, own, library)
+                route == library.startPage -> SiteLocation(language, route, library)
+                else -> null
+            }
         }
+        return ofAnother ?: SiteLocation(language, route, Library.Multiplatform.takeIf { hasLibraries(route) })
     }
 
-    /** The first segment of the addresses of Pantrix UI Android: its start page's, and its own pages'. */
-    private const val ANDROID = "android"
+    /** The first segment of the addresses of Pantrix UI Android and of Pantrix UI iOS. */
+    private val ANDROID = Library.Android.key
+    private val IOS = Library.Ios.key
 
     /**
      * The documentation's pages that each library has a text of its own for: all but detekt's settings, which are files
@@ -145,7 +164,7 @@ object SiteRoutes {
 
     private val SINGLE: Map<String, Route> = mapOf(
         ANDROID to Route.Android,
-        "ios" to Route.Ios,
+        IOS to Route.Ios,
         "foundations" to Route.Foundations,
         "adaptive" to Route.Adaptive,
         "theme" to Route.Theme,
@@ -155,24 +174,38 @@ object SiteRoutes {
         "changelog" to Route.Changelog,
         "references" to Route.References
     )
-
-    /** The key of a path that is [prefix] and one key more, `docs/installation` under `docs`; null for any other. */
-    private fun List<String>.keyUnder(vararg prefix: String): String? =
-        takeIf { size == prefix.size + 1 && subList(0, prefix.size) == prefix.asList() }?.last()?.takeIf { it.isKey() }
-
-    /** A key the site writes: small letters, digits and hyphens, as `text-area` and `keyboard-dismissal` are. */
-    private fun String.isKey(): Boolean = isNotEmpty() && all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
 }
 
 /**
  * The start page of [this] library, which the site's name in the header leads to while it is the one chosen: the
- * landing page, which is Compose Multiplatform's, or that of Pantrix UI Android.
+ * landing page, which is Compose Multiplatform's, or that of a library for one platform.
  */
 val Library.startPage: Route
     get() = when (this) {
         Library.Multiplatform -> Route.Home
         Library.Android -> Route.Android
+        Library.Ios -> Route.Ios
     }
+
+/**
+ * The library whose text a reader of [this] one is shown at [route]: its own, on its pages and on a page that says
+ * nothing of any library's code, or Compose Multiplatform's where the site has nothing of its own to say there yet.
+ */
+fun Library.shownAt(route: Route): Library = when {
+    SiteRoutes.hasPageOf(route, this) || route in FOR_EVERY_LIBRARY || route is Route.NotFound -> this
+    else -> shownFor
+}
+
+/** The pages that say nothing of a library's code: the start pages, and those about the site and its apps. */
+private val FOR_EVERY_LIBRARY =
+    setOf(Route.Home, Route.Android, Route.Ios, Route.Roadmap, Route.Download, Route.References)
+
+/** The key of a path that is [prefix] and one key more, `docs/installation` under `docs`; null for any other. */
+private fun List<String>.keyUnder(vararg prefix: String): String? =
+    takeIf { size == prefix.size + 1 && subList(0, prefix.size) == prefix.asList() }?.last()?.takeIf { it.isKey() }
+
+/** A key the site writes: small letters, digits and hyphens, as `text-area` and `keyboard-dismissal` are. */
+private fun String.isKey(): Boolean = isNotEmpty() && all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
 
 /**
  * What an address asks for.

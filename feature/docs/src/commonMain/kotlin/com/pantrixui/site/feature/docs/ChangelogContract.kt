@@ -49,10 +49,13 @@ data class ChangeModule(
     val count: Int
 )
 
-/** The modules [this] changelog names, in the order it first names them, each with how many lines it has. */
+/**
+ * The modules [this] changelog names, in the order it first names them, each with how many lines it has: none for a
+ * changelog that sorts its lines by no module.
+ */
 fun Changelog.modules(): List<ChangeModule> {
     val groups: List<ChangeGroup> = releases.flatMap { release -> release.sections.flatMap { it.groups } }
-    return groups.groupBy { it.key }.map { (key, ofKey) ->
+    return groups.filter { it.module.isNotEmpty() }.groupBy { it.key }.map { (key, ofKey) ->
         ChangeModule(key, ofKey.first().module, ofKey.sumOf { it.entries.size })
     }
 }

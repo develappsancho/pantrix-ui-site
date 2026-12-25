@@ -23,8 +23,9 @@ import kotlin.math.ceil
 /**
  * Writes the site's content for the app under `--out`: each page of `--pages` (`<language>/<path>.md`), the guides
  * among them with how long each takes to read; and of each library, from its documents in `--docs`, the
- * `com.pantrixui:mcp` jar, and in `--android-docs`, the `com.pantrixui.android:mcp` jar, the changelog and the
- * components, their list and each one's page, and what the site's search finds, in both languages. A component the
+ * `com.pantrixui:mcp` jar, in `--android-docs`, the `com.pantrixui.android:mcp` jar, and in `--ios-docs`, the zip of
+ * Pantrix UI iOS's release, the changelog and the components, their list and each one's page, and what the site's
+ * search finds, in both languages. A component the
  * site writes examples of its own for, under `--pages`' `examples` ([SiteExamples]), shows those. The apps built
  * with Pantrix UI come from `--pages`' `references.json` ([ReferencesReader]), one file a language. A page names the
  * site's own address as `{{site}}`, written as `--site` gives it, and how many components the library has as
@@ -36,10 +37,11 @@ fun main(args: Array<String>) {
     val folder = File(options.getValue("--pages"))
     val documents = mapOf(
         Library.Multiplatform to LibraryDocuments(File(options.getValue("--docs"))),
-        Library.Android to LibraryDocuments(File(options.getValue("--android-docs")), Library.Android)
+        Library.Android to LibraryDocuments(File(options.getValue("--android-docs")), Library.Android),
+        Library.Ios to LibraryDocuments(File(options.getValue("--ios-docs")), Library.Ios)
     )
     val out = File(options.getValue("--out"))
-    val guides = Library.entries.map { SiteGuides.read(folder, it) }
+    val guides = Library.entries.filter { it.hasDocs }.map { SiteGuides.read(folder, it) }
     val writer = ContentWriter(out)
     val sitePages = SitePages.read(folder, options.getValue("--site"))
         .map { page -> guides.fold(page) { read, ofLibrary -> ofLibrary.withCatalogue(ofLibrary.withMinutes(read)) } }
@@ -47,14 +49,15 @@ fun main(args: Array<String>) {
     val written = writer.write(sitePages)
     guides.forEach { writer.writeMinutes(it.minutes, it.library) }
     val siteExamples = SiteExamples.read(File(folder, SiteExamples.FOLDER))
+    val every = ComponentList.read(documents.getValue(Library.Multiplatform).library)
     val components = documents.map { (library, ofLibrary) ->
         val changelogs = changelogsOf(ofLibrary)
         val upcoming = ofLibrary.version()
         writer.writeChangelogs(changelogs.values.map { it.copy(upcoming = upcoming) }, library)
-        val read = componentsOf(library, ofLibrary, changelogs, siteExamples)
+        val (read, api) = componentsOf(library, ofLibrary, every, changelogs, siteExamples)
         val indexes = Language.entries.associateWith(read::index)
         val pages = Language.entries.associateWith(read::pages)
-        val search = SearchIndexer(ofLibrary.library, sitePages, indexes, pages, library)
+        val search = SearchIndexer(api, sitePages, indexes, pages, library)
         Language.entries.forEach { language ->
             writer.writeComponents(indexes.getValue(language), pages.getValue(language), library)
             writer.writeSearch(search.index(language), library)
@@ -79,7 +82,7 @@ private fun checkEachLibraryHasItsPages(pages: List<Page>) {
     check(lost.isEmpty()) { "The site has no page at $lost" }
     val alone = written.filter { (_, location) -> SiteRoutes.hasLibraries(location.route) }
         .groupBy { (language, location) -> language to location.route }
-        .filterValues { it.size < Library.entries.size }.keys
+        .filterValues { it.size < Library.entries.count { library -> library.hasDocs } }.keys
     check(alone.isEmpty()) { "Pages written for one library alone: $alone" }
 }
 
@@ -91,25 +94,40 @@ private fun changelogsOf(documents: LibraryDocuments): Map<Language, Changelog> 
 }
 
 /**
- * The components of [library], read from its [documents]. The site says one count of components for every library, so
- * the build stops where a library has another.
+ * The components of [library], read from its [documents], and its declarations: Pantrix UI iOS's by the components of
+ * the library for [every] platform, which it has under the same names. The site says one count of components for
+ * every library, so the build stops where a library has another.
  */
 private fun componentsOf(
     library: Library,
     documents: LibraryDocuments,
+    every: ComponentList,
     changelogs: Map<Language, Changelog>,
     siteExamples: Map<Language, Map<String, LibraryPage>>
-): ComponentReader = ComponentReader(
-    json = documents.library,
-    pages = Language.entries.associateWith(documents::pages),
-    changelogs = changelogs,
-    siteExamples = SiteExamples.of(library, siteExamples),
-    library = library
-).also { components ->
+): Pair<ComponentReader, LibraryApi> {
+    val (listed, pages, api) = if (library == Library.Ios) {
+        val swift = SwiftLibrary(documents)
+        val own = swift.components(every)
+        Triple(own, swift.pages, LibraryApi.ofSwift(documents.library, own))
+    } else {
+        Triple(
+            ComponentList.read(documents.library),
+            Language.entries.associateWith(documents::pages),
+            LibraryApi.ofKotlin(documents.library)
+        )
+    }
+    val components = ComponentReader(
+        components = listed,
+        pages = pages,
+        changelogs = changelogs,
+        siteExamples = SiteExamples.of(library, siteExamples),
+        library = library
+    )
     check(components.functions.size == LibraryFacts.COMPONENTS) {
         "${library.title}'s library lists ${components.functions.size} components, and the site says " +
             "${LibraryFacts.COMPONENTS}"
     }
+    return components to api
 }
 
 /**

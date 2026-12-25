@@ -10,8 +10,8 @@ internal object ComponentMarkdown {
         appendLine()
         appendLine(page.lead.markdown())
         appendLine()
-        appendLine("```kotlin")
-        appendLine("import ${page.packageName}.${page.card.function}")
+        appendLine("```${page.library.code}")
+        appendLine(page.importLine)
         appendLine("```")
         if (page.features.isNotEmpty() || page.accessibility.isNotEmpty()) {
             appendLine()
@@ -28,7 +28,7 @@ internal object ComponentMarkdown {
                 appendLine(paragraph.markdown())
             }
             appendLine()
-            appendLine("```kotlin")
+            appendLine("```${page.library.code}")
             appendLine(example.code.lines.joinToString("\n") { line -> line.joinToString("") { it.text } })
             appendLine("```")
         }

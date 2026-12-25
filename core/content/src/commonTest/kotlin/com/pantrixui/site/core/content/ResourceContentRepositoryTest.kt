@@ -68,4 +68,20 @@ class ResourceContentRepositoryTest {
         assertTrue(found.any { it.path == "/docs/guides/sharing" })
         assertTrue(found.any { it.sub.endsWith("com.pantrixui.android.foundation.theme") })
     }
+
+    @Test
+    fun the_library_for_swiftui_has_every_component_in_swift_and_the_documentation_its_reader_is_shown() = runTest {
+        val every = repository.componentIndex(Language.Turkish)
+        val own = repository.componentIndex(Language.Turkish, Library.Ios)
+        assertEquals(every.components.map { it.key }, own.components.map { it.key }, "the same, in the same order")
+        val button = repository.component(Language.Turkish, "button", Library.Ios)
+        assertEquals("import PantrixComponents", button?.importLine)
+        assertTrue(button?.examples.orEmpty().all { it.code.language == "swift" })
+        val route = Route.Doc("installation")
+        assertSame(repository.page(Language.English, route), repository.page(Language.English, route, Library.Ios))
+        assertEquals("1.0.0", repository.changelog(Language.Turkish, Library.Ios).releases.last().version)
+        val found = repository.searchIndex(Language.English, Library.Ios).entries
+        assertTrue(found.any { it.sub == "View · PantrixComponents" && it.path == "/components/button" })
+        assertTrue(found.any { it.path == "/docs/guides/sharing" })
+    }
 }

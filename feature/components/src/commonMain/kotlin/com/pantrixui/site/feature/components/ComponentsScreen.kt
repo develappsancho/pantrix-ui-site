@@ -506,6 +506,15 @@ internal object ComponentsSay {
             )
         )
 
+        library == Library.Ios -> listOf(
+            Span.Text(
+                Words(
+                    "$count components in SwiftUI, each with its Swift code, its API and its examples live.",
+                    "SwiftUI'da $count bileşen; her biri Swift koduyla, API'siyle ve canlı örnekleriyle."
+                ).of(language)
+            )
+        )
+
         phone -> listOf(
             Span.Text(
                 Words(

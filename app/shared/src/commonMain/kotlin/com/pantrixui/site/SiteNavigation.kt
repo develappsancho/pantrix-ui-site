@@ -37,7 +37,7 @@ internal enum class SitePart(
     References("references", Route.References);
 
     companion object {
-        /** The part [key] names, or null for the brand's "home", the chosen library's start page, and for "ios". */
+        /** The part [key] names, or null for the brand's "home", the chosen library's start page. */
         fun of(key: String): SitePart? = entries.firstOrNull { it.key == key }
     }
 }

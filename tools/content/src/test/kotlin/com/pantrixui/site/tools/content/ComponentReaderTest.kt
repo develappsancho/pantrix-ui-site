@@ -118,7 +118,7 @@ class ComponentReaderTest {
         Language.Turkish to emptyMap()
     )
 
-    private val reader = ComponentReader(json = json, pages = demoPages)
+    private val reader = ComponentReader(components = ComponentList.read(json), pages = demoPages)
 
     @Test
     fun a_page_of_the_documents_has_its_features_its_examples_and_its_api() {
@@ -203,7 +203,7 @@ class ComponentReaderTest {
             )
         }
         val own = ComponentReader(
-            json = json,
+            components = ComponentList.read(json),
             pages = mapOf(Language.English to mapOf("text-area" to LibraryPage.read(english))),
             siteExamples = SiteExamples.read(folder)
         )
@@ -276,7 +276,7 @@ class ComponentReaderTest {
             - `PantrixTextArea`'s `minLines`, the least it shows.
             """.trimIndent()
         )
-        val added = ComponentReader(json, demoPages, mapOf(Language.English to changelog))
+        val added = ComponentReader(ComponentList.read(json), demoPages, mapOf(Language.English to changelog))
         assertEquals("0.2.0", added.pages(Language.English).single().since, "where its line adds it")
         assertNull(reader.pages(Language.English).single().since, "one of the first release")
     }

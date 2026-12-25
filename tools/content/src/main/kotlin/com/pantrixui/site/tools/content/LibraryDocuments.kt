@@ -10,22 +10,29 @@ import java.util.zip.ZipFile
 
 /**
  * A library's documents for coding assistants, as its `mcp` jar carries them: `com.pantrixui:mcp` under `pantrix-ui/`,
- * `com.pantrixui.android:mcp` under `pantrix-ui-android/`, in one form. The site reads the changelog and the
- * components' pages from them, in English and in Turkish, so that what it shows is what the library wrote at its last
- * build.
+ * `com.pantrixui.android:mcp` under `pantrix-ui-android/`, in one form; and the zip of Pantrix UI iOS's release, whose
+ * files are the same and stand at its root. The site reads the changelog and the components' pages from them, in
+ * English and in Turkish, so that what it shows is what the library wrote at its last build.
  *
- * @param jar the jar.
- * @param library the library whose jar it is.
+ * @param jar the jar, or the zip.
+ * @param library the library whose it is.
  */
 internal class LibraryDocuments(
     private val jar: File,
     library: Library = Library.Multiplatform
 ) {
-    /** The folder of the documents in the jar, and the name of the library as data in it. */
-    private val root = if (library == Library.Android) "$ROOT-${library.key}" else ROOT
+    /** The library as data by its file's name, which the folder of the documents in a jar is called by too. */
+    private val name = library.assistants
+
+    /** What the path of each document starts with: `pantrix-ui/`, and nothing in the zip of Pantrix UI iOS's. */
+    private val root = if (library == Library.Ios) "" else "$name/"
 
     /** The library as data, its version among it: the text of `pantrix-ui.json`. */
-    val library: String by lazy { text("$root.json") }
+    val library: String by lazy { text("$name.json") }
+
+    /** The same in [language]: Pantrix UI iOS has its data in Turkish too, `tr/pantrix-ui-ios.json`. */
+    fun library(language: Language): String =
+        if (language == Language.English) library else text("${language.code}/$name.json")
 
     /** The version the documents were written for, without `-SNAPSHOT`: the one the changelog's "Unreleased" is. */
     fun version(): String {
@@ -35,7 +42,7 @@ internal class LibraryDocuments(
 
     /** The demo's pages in [language], each taken apart, by its key. */
     fun pages(language: Language): Map<String, LibraryPage> = ZipFile(jar).use { zip ->
-        val folder = if (language == Language.English) "$root/pages/" else "$root/${language.code}/pages/"
+        val folder = if (language == Language.English) "${root}pages/" else "$root${language.code}/pages/"
         zip.entries().asSequence()
             .filter { it.name.startsWith(folder) && it.name.endsWith(".md") }
             .associate { entry ->
@@ -46,7 +53,7 @@ internal class LibraryDocuments(
 
     /** The library's guides for apps in [language], each by its key: `files` for `guides/files.md`. */
     fun guides(language: Language): Map<String, String> = ZipFile(jar).use { zip ->
-        val folder = if (language == Language.English) "$root/guides/" else "$root/${language.code}/guides/"
+        val folder = if (language == Language.English) "${root}guides/" else "$root${language.code}/guides/"
         zip.entries().asSequence()
             .filter { it.name.startsWith(folder) && it.name.endsWith(".md") && '/' !in it.name.removePrefix(folder) }
             .associate { entry ->
@@ -57,14 +64,11 @@ internal class LibraryDocuments(
 
     /** The text of the document at [path], `CHANGELOG.md`, which the jar has. */
     fun text(path: String): String = ZipFile(jar).use { zip ->
-        val entry = zip.getEntry("$root/$path") ?: error("${jar.name} has no $root/$path")
+        val entry = zip.getEntry("$root$path") ?: error("${jar.name} has no $root$path")
         zip.getInputStream(entry).readBytes().decodeToString()
     }
 
     companion object {
-        /** The folder of Pantrix UI's documents in its jar; another library's is this with its own key after it. */
-        private const val ROOT = "pantrix-ui"
-
         /** The changelog in English and in Turkish. */
         const val ENGLISH_CHANGELOG = "CHANGELOG.md"
         const val TURKISH_CHANGELOG = "tr/CHANGELOG.md"

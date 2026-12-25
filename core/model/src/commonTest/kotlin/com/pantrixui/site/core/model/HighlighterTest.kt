@@ -41,7 +41,7 @@ class HighlighterTest {
     }
 
     @Test
-    fun swift_has_words_of_its_own_and_a_call_after_a_colon_is_a_name_to_look_for() {
+    fun swift_has_words_of_its_own_and_tells_a_call_from_a_type() {
         val swift = Highlighter.lines(
             "@main\nstruct ShopApp: App {\n    var body: some Scene { PantrixTheme(style: Look(size: 4)) { } }\n}",
             "swift"
@@ -53,7 +53,6 @@ class HighlighterTest {
                 "ShopApp" to TokenKind.Function,
                 "var" to TokenKind.Keyword,
                 "some" to TokenKind.Keyword,
-                "Scene" to TokenKind.Function,
                 "PantrixTheme" to TokenKind.Function,
                 "Look" to TokenKind.Function,
                 "4" to TokenKind.Number

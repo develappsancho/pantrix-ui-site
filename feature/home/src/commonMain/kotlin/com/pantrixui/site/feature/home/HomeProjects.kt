@@ -32,13 +32,12 @@ import com.pantrixui.site.core.designsystem.content.RoundTag
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Library
-import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Words
 
 /**
- * "Which project is yours?": the design in a library for each kind of project, and the way into each. Choosing one of
- * the two the site has pages of chooses it for the whole site, as the header's switch does.
+ * "Which project is yours?": the design in a library for each kind of project, and the way into each. Choosing one
+ * chooses it for the whole site, as the header's switch does.
  */
 @Composable
 internal fun ProjectChoice(open: (Route) -> Unit) {
@@ -64,7 +63,10 @@ internal fun ProjectChoice(open: (Route) -> Unit) {
             }
         },
         { modifier ->
-            ProjectCard(IosProject, HomeSay.IosProject, HomeSay.SeeIos, modifier) { open(Route.Ios) }
+            ProjectCard(project(Library.Ios), HomeSay.IosProject, HomeSay.SeeIos, modifier) {
+                choose(Library.Ios)
+                open(Route.Ios)
+            }
         }
     )
     LandingBand(padding, gap = if (layout == SiteLayout.Phone) 20.dp else 28.dp) {
@@ -156,12 +158,9 @@ private fun project(library: Library): Project = Project(
     key = library.key,
     title = library.title,
     release = library.release,
-    taken = "${library.packageName}:components:${library.release}"
-)
-
-private val IosProject = Project(
-    key = "ios",
-    title = LibraryFacts.IOS_TITLE,
-    release = LibraryFacts.IOS_RELEASE,
-    taken = LibraryFacts.IOS_REPOSITORY.removePrefix("https://")
+    taken = if (library == Library.Ios) {
+        library.repository.removePrefix("https://")
+    } else {
+        "${library.packageName}:components:${library.release}"
+    }
 )

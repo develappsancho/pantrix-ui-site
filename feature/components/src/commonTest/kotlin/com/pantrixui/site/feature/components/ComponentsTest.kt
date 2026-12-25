@@ -134,6 +134,14 @@ class ComponentsTest {
     }
 
     @Test
+    fun a_length_is_in_points_for_the_library_for_swiftui_and_any_other_value_as_it_is() {
+        assertEquals("48pt", StyleValues.inPoints("48dp"))
+        assertEquals("14.5pt", StyleValues.inPoints("14.5sp"))
+        assertEquals("Medium", StyleValues.inPoints("Medium"))
+        assertEquals(StyleValues.NONE, StyleValues.inPoints(StyleValues.NONE))
+    }
+
+    @Test
     fun an_icon_s_size_is_its_step_of_the_theme_s_scale_or_the_size_it_is() {
         val fields = StyleValues.of(
             "IconButtonStyle(small=IconButtonSizeStyle(size=32.0.dp, iconSize=Large), " +

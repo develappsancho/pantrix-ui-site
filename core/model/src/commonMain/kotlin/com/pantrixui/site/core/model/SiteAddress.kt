@@ -23,10 +23,13 @@ object SiteAddress {
     val mcpAndroid: String
         get() = "$mcp/android"
 
-    /** Where it serves the MCP server of [library]. */
-    fun mcpOf(library: Library): String = when (library) {
-        Library.Multiplatform -> mcp
+    /**
+     * Where it serves the MCP server of [library]. Pantrix UI iOS's runs on a Mac and not here: its reader is shown the
+     * page of Compose Multiplatform's ([Library.shownFor]).
+     */
+    fun mcpOf(library: Library): String = when (library.shownFor) {
         Library.Android -> mcpAndroid
+        else -> mcp
     }
 }
 

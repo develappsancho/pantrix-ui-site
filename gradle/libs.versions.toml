@@ -12,6 +12,8 @@ composeMultiplatform = "1.13.0"
 pantrix = "1.0.0"
 # Pantrix UI Android, the library for Jetpack Compose alone: its MCP server, which the site's server answers with too.
 pantrixAndroid = "1.0.0"
+# The library for SwiftUI, whose documents are the zip attached to its release on GitHub.
+pantrixIos = "1.0.0"
 androidx-activity = "1.13.1"
 androidx-lifecycle = "2.11.0"
 navigation3 = "1.2.0"
@@ -34,6 +36,7 @@ pantrix-components = { module = "com.pantrixui:components", version.ref = "pantr
 pantrix-testing = { module = "com.pantrixui:testing", version.ref = "pantrix" }
 pantrix-mcp = { module = "com.pantrixui:mcp", version.ref = "pantrix" }
 pantrix-android-mcp = { module = "com.pantrixui.android:mcp", version.ref = "pantrixAndroid" }
+pantrix-ios-documents = { module = "com.pantrixui.ios:pantrix-ui-ios-documents", version.ref = "pantrixIos" }
 pantrix-detektRules = { module = "com.pantrixui:detekt-rules", version.ref = "pantrix" }
 
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }

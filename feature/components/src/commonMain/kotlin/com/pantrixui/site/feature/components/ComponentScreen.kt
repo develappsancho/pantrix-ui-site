@@ -249,8 +249,8 @@ private fun contentsOf(page: ComponentPage): List<Section> = buildList {
 }
 
 /**
- * The tags under a component's lead: its group, the platforms it is drawn on, or the library that is Android's alone
- * and its lowest API, a form's field, its version.
+ * The tags under a component's lead: its group, the platforms it is drawn on, or the library that is one platform's
+ * alone and the lowest version it runs on, a form's field, its version.
  */
 @Composable
 private fun tagsOf(page: ComponentPage): List<PageTag> {
@@ -259,10 +259,10 @@ private fun tagsOf(page: ComponentPage): List<PageTag> {
     return listOfNotNull(
         PageTag(ComponentGroups.title(page.card.group).of(language), PageTagTone.Accent),
         PageTag(
-            when {
-                page.library == Library.Android -> ANDROID_ALONE
-                phone -> ComponentSay.FourPlatforms.of(language)
-                else -> PLATFORMS
+            when (page.library) {
+                Library.Android -> ANDROID_ALONE
+                Library.Ios -> IOS_ALONE
+                Library.Multiplatform -> if (phone) ComponentSay.FourPlatforms.of(language) else PLATFORMS
             }
         ),
         PageTag(ComponentSay.BindsToForm.of(language)).takeIf { page.bindsToForm },
@@ -297,12 +297,9 @@ internal fun SectionHeading(
 private fun ImportLine(page: ComponentPage) {
     val line = remember(page) {
         Block.Code(
-            language = "kotlin",
+            language = page.library.code,
             lines = listOf(
-                listOf(
-                    Token("import", TokenKind.Keyword),
-                    Token(" ${page.packageName}.${page.card.function}")
-                )
+                listOf(Token("import", TokenKind.Keyword), Token(page.importLine.removePrefix("import")))
             )
         )
     }
@@ -420,6 +417,9 @@ private const val PLATFORMS = "Android · iOS · Desktop · Web"
 
 /** What the library for Android alone is written on, and the lowest API it runs on. */
 private const val ANDROID_ALONE = "Jetpack Compose · API ${LibraryFacts.ANDROID_MIN_API}"
+
+/** The same of the library for iOS alone. */
+private const val IOS_ALONE = "SwiftUI · iOS ${LibraryFacts.IOS_MIN}"
 
 /** A component page's own words, in each language. */
 internal object ComponentSay {

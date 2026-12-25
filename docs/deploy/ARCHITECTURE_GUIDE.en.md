@@ -10,7 +10,7 @@ The steps of putting the site up are in [DEPLOY_GUIDE.en.md](./DEPLOY_GUIDE.en.m
 
 The site is made of two parts, both built from this repository:
 
-*   **The site's files:** the web app Gradle builds (Compose with Kotlin/Wasm, and with Kotlin/JS for a browser that cannot run the Wasm build), each page's static HTML (612 pages and the 404 page), the share images, `sitemap.xml`, `robots.txt`, and each library's `llms.txt`. About 145 MB in all. They are files that do not change: whatever serves them only sends them, and has nothing to work out.
+*   **The site's files:** the web app Gradle builds (Compose with Kotlin/Wasm, and with Kotlin/JS for a browser that cannot run the Wasm build), each page's static HTML (834 pages and the 404 page), the share images, `sitemap.xml`, `robots.txt`, and each library's `llms.txt`. About 170 MB in all. They are files that do not change: whatever serves them only sends them, and has nothing to work out.
 *   **The site's server:** a small Spring Boot application that serves the library's MCP server over HTTP at `/mcp`, and the one of the library for Jetpack Compose at `/mcp/android`. Coding assistants (Claude Code, Cursor…) ask it for the library's documents. This is code that runs.
 
 The two run in two containers, in one Docker Compose stack. Every request from outside reaches nginx first: nginx sends the files itself, and passes `/mcp` to the server behind it.

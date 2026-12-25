@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pantrixui.components.data.tag.PantrixTag
+import com.pantrixui.components.data.tag.TagTone
 import com.pantrixui.components.elements.button.ButtonSizeStyle
 import com.pantrixui.components.elements.button.ButtonStyle
 import com.pantrixui.components.elements.button.ButtonVariant
@@ -96,7 +98,7 @@ internal fun Preview(sample: Sample) {
     }
 }
 
-/** The campaign's card: its picture with when it ends, what it offers and its button; a desktop's way out under it. */
+/** The campaign's card: its picture, when it ends, what it offers and its button; a desktop's way out under it. */
 @Composable
 private fun Campaign() {
     val language = LocalLanguage.current
@@ -112,24 +114,16 @@ private fun Campaign() {
                     .fillMaxWidth()
                     .height(if (desktop) 130.dp else 110.dp)
                     .background(Brush.linearGradient(CAMPAIGN_BLUES, start = Offset.Zero, end = Offset.Infinite))
-                    .padding(if (desktop) 14.dp else 12.dp),
-                contentAlignment = Alignment.BottomStart
-            ) {
-                PantrixText(
-                    text = SduiSay.EndsSunday.of(language),
-                    style = strong(if (desktop) 12.sp else 11.5.sp),
-                    color = CAMPAIGN_INK,
-                    modifier = Modifier.background(Color.White, CircleShape).padding(horizontal = 9.dp, vertical = 3.dp)
-                )
-            }
+            )
             Column(Modifier.padding(if (desktop) 14.dp else 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PantrixTag(text = SduiSay.EndsSunday.of(language), tone = TagTone.Warning)
                 PantrixText(
-                    text = SduiSay.CardTitle.desktop.of(language),
+                    text = SduiSay.CardTitle.of(language),
                     style = strong(if (desktop) 17.sp else 16.sp, FontWeight.Bold),
                     color = colors.textPrimary
                 )
                 PantrixText(
-                    text = SduiSay.CardText.desktop.of(language),
+                    text = SduiSay.CardText.of(language),
                     style = small(if (layout == SiteLayout.Tablet) 13.sp else 13.5.sp),
                     color = colors.textSecondary
                 )
@@ -224,6 +218,3 @@ private val TABLET_PHONE = 290.dp
 
 /** The campaign picture's blues, from light to deep, as the design paints it. */
 private val CAMPAIGN_BLUES = listOf(Color(0xFF2659D2), Color(0xFF264795), Color(0xFF1D3362))
-
-/** The words of the campaign's tag: its deepest blue. */
-private val CAMPAIGN_INK = Color(0xFF1D3362)

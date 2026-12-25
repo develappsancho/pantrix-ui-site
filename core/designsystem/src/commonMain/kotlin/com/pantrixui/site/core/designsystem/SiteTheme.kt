@@ -44,10 +44,12 @@ fun SiteTheme(
     // The window is classed before the theme is built: the theme's code type is the layout's.
     val window = rememberPantrixWindow()
     val layout = siteLayoutOf(window.widthClass)
-    val base = PantrixPreset.typography()
+    val features = ligaturesIn(language)
+    val preset = PantrixPreset.typography()
+    val base = remember(preset, features) { preset.asking(features) }
     val sans = base.body.fontFamily ?: FontFamily.Default
     val mono = base.code.fontFamily ?: FontFamily.Monospace
-    val type = remember(layout, sans, mono) { SiteType.of(layout, sans, mono) }
+    val type = remember(layout, sans, mono, features) { SiteType.of(layout, sans, mono, features) }
     PantrixTheme(
         preset = PantrixPreset,
         colors = rememberPantrixColors(PantrixPreset, darkTheme = dark),

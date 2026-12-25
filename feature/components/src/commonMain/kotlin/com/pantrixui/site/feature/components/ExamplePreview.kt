@@ -119,6 +119,7 @@ internal fun ExampleFrame(
         PantrixTheme(
             preset = PantrixPreset,
             colors = colors,
+            typography = PantrixTheme.typography,
             platform = PantrixPlatform.forType(platform, isTouch = host.isTouch),
             locale = if (rtl) PantrixLocale.Arabic else PantrixTheme.locale,
             followSystemBars = false

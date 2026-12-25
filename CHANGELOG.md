@@ -72,10 +72,13 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   loading under them, and the app takes the page once it is there.
 - **Changelog:** it says what 1.x promises: an app that compiles with one version of 1.x compiles with every later one.
 - **Roadmap:** the libraries for Jetpack Compose and for SwiftUI can be taken today, each in its own 1.0.0; and
-  server-driven UI is being made, for 1.1.0 of all three libraries.
+  server-driven UI is being made, for 1.1.0 of all three libraries. Its two samples are what a server sends by the
+  contract the library has written, and the part tells how a description is checked and what it may name.
 
 ### Fixed
 
+- **Turkish pages:** an "i" after an "f" keeps its dot, as in "grafik" and "Tipografi"; the two were drawn as one letter
+  that reads as an "ı".
 - **Guides:** six headings that wrote a name in small letters, as in "Opening the tags to android's automation".
 - **Installation:** an Android app on Jetpack Compose is given Pantrix UI Android 1.0.0, from its own repository, which
   asks for no token, with what its tests need; the tab that page takes the place of named a version, 0.1.0, that was

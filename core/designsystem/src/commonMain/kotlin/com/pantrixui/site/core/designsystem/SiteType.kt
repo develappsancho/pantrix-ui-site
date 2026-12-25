@@ -62,11 +62,12 @@ data class SiteType(
     val tag: TextStyle
 ) {
     companion object {
-        /** The styles of [layout], in the site's [sans] and [mono] families. */
+        /** The styles of [layout], in the site's [sans] and [mono] families, with [features] asked of the sans. */
         fun of(
             layout: SiteLayout,
             sans: FontFamily,
-            mono: FontFamily
+            mono: FontFamily,
+            features: String? = null
         ): SiteType {
             val phone = layout == SiteLayout.Phone
             // The design sets running text at 1.65 of its size, and its headings take the same line.
@@ -83,6 +84,7 @@ data class SiteType(
                 fontSize = size.sp,
                 lineHeight = (size * line).sp,
                 letterSpacing = spacing.em(size),
+                fontFeatureSettings = features,
                 lineHeightStyle = AsOnTheWeb
             )
 

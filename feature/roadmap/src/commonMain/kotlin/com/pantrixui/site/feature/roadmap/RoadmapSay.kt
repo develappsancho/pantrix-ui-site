@@ -173,9 +173,11 @@ internal object RoadmapSay {
                     BySize(
                         Words(
                             "Built with Pantrix itself in Compose Multiplatform: the web, and desktop, Android and " +
-                                "iOS apps from the same code. Its texts come from the assistants’ documents.",
+                                "iOS apps from the same code. It speaks for the library chosen, in its own " +
+                                "documents’ words.",
                             "Pantrix'in kendisiyle, Compose Multiplatform'da yapıldı: web ile masaüstü, Android ve " +
-                                "iOS uygulamaları aynı koddan. Metinleri asistanların belgelerinden gelir."
+                                "iOS uygulamaları aynı koddan. Seçilen kütüphane için, onun belgelerinin sözleriyle " +
+                                "konuşur."
                         ),
                         tablet = Words(
                             "In Compose Multiplatform with Pantrix: the web, desktop, Android and iOS from the same " +
@@ -355,22 +357,32 @@ internal object RoadmapSay {
             Words("Decided, and waiting to start.", "Kararlaştırıldı, başlamayı bekliyor."),
             listOf(
                 Item(
-                    Area.Docs,
-                    BySize(Words("Swift on this site", "Bu sitede Swift")),
+                    Area.Native,
+                    BySize(
+                        Words("The same screens in the native libraries", "Aynı ekranlar yerel kütüphanelerde"),
+                        phone = Words("In the native libraries", "Yerel kütüphanelerde")
+                    ),
                     BySize(
                         Words(
-                            "SwiftUI in the header’s switch: every component’s page, the guides and the " +
-                                "documentation with their Swift code.",
-                            "Üst çubuğun seçicisinde SwiftUI: her bileşenin sayfası, rehberler ve belgeler Swift " +
-                                "koduyla."
+                            "Server-driven UI in Jetpack Compose and in SwiftUI: one description, drawn by each " +
+                                "platform’s own Pantrix.",
+                            "Jetpack Compose'da ve SwiftUI'da sunucu güdümlü UI: tek bir tarifi her platformun kendi " +
+                                "Pantrix'i çizer."
                         ),
                         tablet = Words(
-                            "SwiftUI in the header’s switch: every page with its Swift code.",
-                            "Üst çubuğun seçicisinde SwiftUI: her sayfa Swift koduyla."
+                            "One description, drawn in Jetpack Compose and in SwiftUI too.",
+                            "Tek bir tarif, Jetpack Compose'da ve SwiftUI'da da çizilir."
+                        ),
+                        phone = Words(
+                            "One description, in Compose and SwiftUI.",
+                            "Tek bir tarif, Compose'da ve SwiftUI'da."
                         )
                     ),
-                    Words("This site", "Bu site"),
-                    link = Link.Page(Route.Ios)
+                    Words(
+                        "Each its own ${LibraryFacts.PLANNED_VERSION}",
+                        "Her biri kendi ${LibraryFacts.PLANNED_VERSION}'ı"
+                    ),
+                    link = Link.Section(SDUI)
                 )
             )
         ),

@@ -70,10 +70,13 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   yüklenmeyi sürdürür ve gelince sayfayı alır.
 - **Değişiklik günlüğü:** 1.x'in sözünü söyler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin hepsiyle derlenir.
 - **Yol haritası:** Jetpack Compose ve SwiftUI kütüphaneleri bugün alınabilir, her biri kendi 1.0.0'ıyla; sunucu güdümlü
-  UI yapılıyor, üç kütüphanenin 1.1.0'ı için.
+  UI yapılıyor, üç kütüphanenin 1.1.0'ı için. İki örneği, kütüphanenin yazdığı sözleşmeyle bir sunucunun gönderdiğidir;
+  bölüm bir tarifin nasıl denetlendiğini ve neleri anabildiğini anlatır.
 
 ### Düzeltilenler
 
+- **Türkçe sayfalar:** "f"den sonra gelen "i" noktasını korur, "grafik"te ve "Tipografi"de olduğu gibi; ikisi "ı" gibi
+  okunan tek bir harf olarak çiziliyordu.
 - **Rehberler:** bir adı küçük harfle yazan altı başlık, "sözler kotlin'de" gibi.
 - **Kurulum:** Jetpack Compose'la yazılan bir Android uygulamasına Pantrix UI Android 1.0.0'ı verir, jeton istemeyen
   kendi deposundan ve testlerinin istedikleriyle; o sayfanın yerini aldığı sekme hiç yayımlanmamış bir sürümü, 0.1.0'ı

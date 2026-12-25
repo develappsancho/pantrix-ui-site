@@ -77,33 +77,38 @@ class RoadmapTest {
 
     @Test
     fun every_sample_description_is_json_in_every_size_and_language_and_names_what_the_preview_shows() {
-        Sample.entries.forEach { sample ->
+        Language.entries.forEach { language ->
             SiteLayout.entries.forEach { layout ->
-                Language.entries.forEach { language ->
-                    val lines = SduiSay.lines(sample, layout, language)
-                    val text = lines.filter { it.kind != TokenKind.Comment }.joinToString("\n") { it.text }
-                    val screen = Json.parseToJsonElement(text).jsonObject
-                    val body = screen.getValue("body").jsonArray.map { it as JsonObject }
-                    val components = body.map { it.getValue("component").jsonPrimitive.content }
-                    val expected = when (sample) {
-                        Sample.Campaign -> if (layout ==
-                            SiteLayout.Desktop
-                        ) {
-                            listOf("Card", "Button")
-                        } else {
-                            listOf("Card")
-                        }
-
-                        Sample.Form -> if (layout == SiteLayout.Desktop) {
-                            listOf("TextField", "SwitchButton", "TextArea", "Button")
-                        } else {
-                            listOf("TextField", "SwitchButton", "Button")
-                        }
-                    }
-                    assertEquals(expected, components, "$sample $layout $language")
-                }
+                val wide = layout == SiteLayout.Desktop
+                val campaign = componentsOf(Sample.Campaign, layout, language)
+                val offer = listOf("Card", "Image", "Tag", "Text", "Text", "Button")
+                assertEquals(if (wide) listOf("Column") + offer + "Button" else offer, campaign, "$layout $language")
+                val fields = listOf("Column", "TextField", "SwitchButton")
+                val form = componentsOf(Sample.Form, layout, language)
+                assertEquals(fields + (if (wide) listOf("TextArea") else emptyList()) + "Button", form)
             }
         }
+    }
+
+    /** The components of [sample]'s description, in their order, each named by the one it stands in. */
+    private fun componentsOf(
+        sample: Sample,
+        layout: SiteLayout,
+        language: Language
+    ): List<String> {
+        val lines = SduiSamples(language).lines(sample, layout).filter { it.kind != TokenKind.Comment }
+        val read = Json.parseToJsonElement(lines.joinToString("\n") { it.text })
+        val surface = (read as? JsonObject)?.getValue("messages")?.jsonArray?.single()?.jsonObject
+            ?.getValue("createSurface")?.jsonObject
+        assertEquals(read is JsonObject, surface != null, "the envelope holds one message")
+        if (surface != null) assertEquals((read as JsonObject)["screen"], surface["surfaceId"])
+        val components = (surface?.getValue("components") ?: read).jsonArray.map { it.jsonObject }
+        val named = components.flatMap { component ->
+            component["children"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content } +
+                listOfNotNull(component["media"]?.jsonPrimitive?.content)
+        }
+        assertEquals(components.map { it.getValue("id").jsonPrimitive.content }.toSet(), named.toSet() + "root")
+        return components.map { it.getValue("component").jsonPrimitive.content }
     }
 
     @Test

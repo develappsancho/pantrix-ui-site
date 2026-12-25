@@ -222,7 +222,7 @@ private fun Description(
             SiteLayout.Phone -> 11.sp to CODE_LINE
         }
         CodeLines(
-            SduiSay.lines(sample, layout, language),
+            SduiSamples(language).lines(sample, layout),
             size,
             line,
             side,

@@ -48,6 +48,7 @@ internal val LANDING =
     listOf(
         Route.Home,
         Route.Android,
+        Route.Ios,
         Route.Foundations,
         Route.Theme,
         Route.Adaptive,

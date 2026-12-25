@@ -202,12 +202,12 @@ class SiteAppTest {
         }
 
     @Test
-    fun the_library_being_built_leads_to_the_roadmap() = siteAt(Route.Components) {
+    fun the_library_for_swiftui_leads_to_its_start_page_and_the_choice_stays() = siteAt(Route.Components) {
         press(hasPantrixTag("Button", "library"))
-        val swift = hasPantrixTag("MenuItem", "library_swiftui", scope = "Menu_library")
+        val swift = hasPantrixTag("MenuItem", "library_ios", scope = "Menu_library")
         untilShown("the menu of the libraries", swift)
         press(swift)
-        untilAt("/roadmap")
+        untilAt("/ios")
         assertEquals(Library.Multiplatform, library())
     }
 

@@ -79,7 +79,7 @@ include(":core:content")
 include(":core:testing")
 
 // One module for each kind of page.
-include(":feature:android")
+include(":feature:libraries")
 include(":feature:docs")
 include(":feature:components")
 include(":feature:home")

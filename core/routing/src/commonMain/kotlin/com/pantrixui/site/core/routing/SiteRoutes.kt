@@ -15,6 +15,7 @@ object SiteRoutes {
     fun pathOf(route: Route): String = when (route) {
         Route.Home -> "/"
         Route.Android -> "/$ANDROID"
+        Route.Ios -> "/ios"
         is Route.Doc -> "/docs/${route.slug}"
         Route.Guides -> "/docs/guides"
         is Route.Guide -> "/docs/guides/${route.key}"
@@ -144,6 +145,7 @@ object SiteRoutes {
 
     private val SINGLE: Map<String, Route> = mapOf(
         ANDROID to Route.Android,
+        "ios" to Route.Ios,
         "foundations" to Route.Foundations,
         "adaptive" to Route.Adaptive,
         "theme" to Route.Theme,

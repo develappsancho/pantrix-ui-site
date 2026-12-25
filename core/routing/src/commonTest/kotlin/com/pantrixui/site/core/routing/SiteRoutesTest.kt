@@ -11,6 +11,7 @@ class SiteRoutesTest {
     private val routes = listOf(
         Route.Home,
         Route.Android,
+        Route.Ios,
         Route.Doc("installation"),
         Route.Guides,
         Route.Guide("keyboard-dismissal"),
@@ -78,6 +79,9 @@ class SiteRoutesTest {
         // detekt's settings are files of the one library's repository.
         assertEquals("/docs/detekt-settings", android(Route.Doc("detekt-settings")))
         assertEquals("/", android(Route.Home))
+        // The start page of the library for SwiftUI is of none of the two the reader chooses between.
+        assertEquals("/ios", android(Route.Ios))
+        assertEquals(SiteLocation(Language.Turkish, Route.Ios), SiteRoutes.locationOf("/tr/ios"))
         assertEquals("/components/button", SiteRoutes.addressOf(Route.Component("button"), Language.English))
     }
 

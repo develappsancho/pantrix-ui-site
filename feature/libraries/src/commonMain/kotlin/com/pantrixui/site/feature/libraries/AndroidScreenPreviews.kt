@@ -1,4 +1,4 @@
-package com.pantrixui.site.feature.android
+package com.pantrixui.site.feature.libraries
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,5 +35,5 @@ private fun AndroidScreenPhoneDarkPreview() {
 /** The start page of Pantrix UI Android, nothing copied yet. */
 @Composable
 private fun AndroidScreenSample(dark: Boolean) {
-    SitePreview(dark) { AndroidScreen(state = AndroidUiState(), onAction = {}) }
+    SitePreview(dark) { AndroidScreen(state = LibraryUiState(), onAction = {}) }
 }

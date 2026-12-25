@@ -14,7 +14,8 @@ object Highlighter {
         code: String,
         language: String
     ): List<List<Token>> = when (language.lowercase()) {
-        "kotlin", "kt", "kts" -> KotlinLexer(code).tokens().splitIntoLines()
+        "kotlin", "kt", "kts" -> CodeLexer(code, KOTLIN).tokens().splitIntoLines()
+        "swift" -> CodeLexer(code, SWIFT).tokens().splitIntoLines()
         "yaml", "yml" -> code.lines().map { yamlLine(it).merged() }
         else -> code.lines().map { listOf(Token(it)) }
     }
@@ -91,8 +92,25 @@ object Highlighter {
 /** The start of a list's item and the key it opens with: `- tapOn` in `- tapOn: "Send"`. */
 private val YAML_ITEM = Regex("""^(\s*-\s+)([A-Za-z][\w-]*)(?=:)""")
 
-/** Reads Kotlin, and the Kotlin of Gradle's scripts, well enough to colour it. */
-private class KotlinLexer(private val code: String) {
+/**
+ * What tells a language's words apart.
+ *
+ * @property keywords its keywords.
+ * @property declarations the keywords a declared name follows: what is declared is coloured as a name to look for.
+ * @property callsAfterColon whether a name with a parenthesis after a colon is a call, an argument's in Swift
+ *   (`style: PantrixButtonStyle(…)`), and not a type a declaration extends, as in Kotlin (`object Brand : Preset(…)`).
+ */
+private class Grammar(
+    val keywords: Set<String>,
+    val declarations: Set<String>,
+    val callsAfterColon: Boolean
+)
+
+/** Reads Kotlin, the Kotlin of Gradle's scripts, and Swift, by its [grammar], well enough to colour it. */
+private class CodeLexer(
+    private val code: String,
+    private val grammar: Grammar
+) {
     private var position = 0
     private val tokens = mutableListOf<Token>()
     private var lastWord: String? = null
@@ -151,10 +169,10 @@ private class KotlinLexer(private val code: String) {
         val next = code.drop(end).trimStart(' ').firstOrNull()
         // A name after a single colon is a type in a declaration, `object Brand : DesignPreset {`: not a call.
         val before = tokens.lastOrNull { it.text.isNotBlank() }?.text?.trimEnd().orEmpty()
-        val isType = before.endsWith(":") && !before.endsWith("::")
+        val isType = before.endsWith(":") && !before.endsWith("::") && !(grammar.callsAfterColon && next == '(')
         val kind = when {
-            word in KEYWORDS -> TokenKind.Keyword
-            lastWord in DECLARATIONS -> TokenKind.Function
+            word in grammar.keywords -> TokenKind.Keyword
+            lastWord in grammar.declarations -> TokenKind.Function
             word.first().isUpperCase() && (next == '(' || next == '{') && !isType -> TokenKind.Function
             else -> TokenKind.Plain
         }
@@ -202,78 +220,154 @@ private class KotlinLexer(private val code: String) {
         const val BLOCK_OPEN = "/*"
         const val BLOCK_CLOSE = "*/"
         const val RAW_QUOTES = "\"\"\""
-
-        val KEYWORDS = setOf(
-            "abstract",
-            "actual",
-            "annotation",
-            "as",
-            "break",
-            "by",
-            "catch",
-            "class",
-            "companion",
-            "const",
-            "constructor",
-            "continue",
-            "crossinline",
-            "data",
-            "do",
-            "else",
-            "enum",
-            "expect",
-            "external",
-            "false",
-            "final",
-            "finally",
-            "for",
-            "fun",
-            "if",
-            "import",
-            "in",
-            "infix",
-            "init",
-            "inline",
-            "inner",
-            "interface",
-            "internal",
-            "is",
-            "lateinit",
-            "noinline",
-            "null",
-            "object",
-            "open",
-            "operator",
-            "out",
-            "override",
-            "package",
-            "private",
-            "protected",
-            "public",
-            "reified",
-            "return",
-            "sealed",
-            "super",
-            "suspend",
-            "tailrec",
-            "this",
-            "throw",
-            "true",
-            "try",
-            "typealias",
-            "val",
-            "value",
-            "var",
-            "vararg",
-            "when",
-            "where",
-            "while"
-        )
-
-        /** The keywords a declared name follows: what is declared is coloured as a name to look for. */
-        val DECLARATIONS = setOf("fun", "object", "class", "interface")
     }
 }
 
 /** Whether a number goes on through [this]: its digits, its point, its separators and its suffix. */
 private fun Char.isInNumber(): Boolean = isLetterOrDigit() || this == '.' || this == '_'
+
+/** Kotlin's words. */
+private val KOTLIN = Grammar(
+    keywords = setOf(
+        "abstract",
+        "actual",
+        "annotation",
+        "as",
+        "break",
+        "by",
+        "catch",
+        "class",
+        "companion",
+        "const",
+        "constructor",
+        "continue",
+        "crossinline",
+        "data",
+        "do",
+        "else",
+        "enum",
+        "expect",
+        "external",
+        "false",
+        "final",
+        "finally",
+        "for",
+        "fun",
+        "if",
+        "import",
+        "in",
+        "infix",
+        "init",
+        "inline",
+        "inner",
+        "interface",
+        "internal",
+        "is",
+        "lateinit",
+        "noinline",
+        "null",
+        "object",
+        "open",
+        "operator",
+        "out",
+        "override",
+        "package",
+        "private",
+        "protected",
+        "public",
+        "reified",
+        "return",
+        "sealed",
+        "super",
+        "suspend",
+        "tailrec",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typealias",
+        "val",
+        "value",
+        "var",
+        "vararg",
+        "when",
+        "where",
+        "while"
+    ),
+    declarations = setOf("fun", "object", "class", "interface"),
+    callsAfterColon = false
+)
+
+/** Swift's words. */
+private val SWIFT = Grammar(
+    keywords = setOf(
+        "actor",
+        "any",
+        "as",
+        "associatedtype",
+        "async",
+        "await",
+        "break",
+        "case",
+        "catch",
+        "class",
+        "continue",
+        "default",
+        "defer",
+        "deinit",
+        "do",
+        "else",
+        "enum",
+        "extension",
+        "fallthrough",
+        "false",
+        "fileprivate",
+        "final",
+        "for",
+        "func",
+        "guard",
+        "if",
+        "import",
+        "in",
+        "indirect",
+        "init",
+        "inout",
+        "internal",
+        "is",
+        "isolated",
+        "lazy",
+        "let",
+        "mutating",
+        "nil",
+        "nonisolated",
+        "open",
+        "operator",
+        "override",
+        "private",
+        "protocol",
+        "public",
+        "repeat",
+        "rethrows",
+        "return",
+        "self",
+        "Self",
+        "some",
+        "static",
+        "struct",
+        "subscript",
+        "super",
+        "switch",
+        "throw",
+        "throws",
+        "true",
+        "try",
+        "typealias",
+        "unowned",
+        "var",
+        "weak",
+        "where",
+        "while"
+    ),
+    declarations = setOf("func", "struct", "class", "enum", "protocol", "actor", "extension"),
+    callsAfterColon = true
+)

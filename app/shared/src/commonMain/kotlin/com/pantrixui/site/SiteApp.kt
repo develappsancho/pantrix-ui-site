@@ -64,7 +64,6 @@ import com.pantrixui.site.core.routing.startPage
 import com.pantrixui.site.feature.adaptive.AdaptiveRoute
 import com.pantrixui.site.feature.ai.AiRoute
 import com.pantrixui.site.feature.ai.AskRoute
-import com.pantrixui.site.feature.android.AndroidRoute
 import com.pantrixui.site.feature.components.ComponentRoute
 import com.pantrixui.site.feature.components.ComponentsRoute
 import com.pantrixui.site.feature.docs.ChangelogRoute
@@ -74,6 +73,8 @@ import com.pantrixui.site.feature.docs.NotFoundScreen
 import com.pantrixui.site.feature.download.DownloadRoute
 import com.pantrixui.site.feature.foundations.FoundationsRoute
 import com.pantrixui.site.feature.home.HomeRoute
+import com.pantrixui.site.feature.libraries.AndroidRoute
+import com.pantrixui.site.feature.libraries.IosRoute
 import com.pantrixui.site.feature.references.ReferencesRoute
 import com.pantrixui.site.feature.roadmap.RoadmapRoute
 import com.pantrixui.site.feature.search.SearchRoute
@@ -141,12 +142,10 @@ fun SiteApp(
 
 /**
  * Opens [library]'s own start page where the page on show is a start page: the landing page, which is Compose
- * Multiplatform's, or that of Jetpack Compose. Any other page stays, and shows the library's own text where it has one.
+ * Multiplatform's, or that of a library for one platform. Any other page stays, and shows the library's own text where it has one.
  */
 private fun Navigator<Route>.showStartOf(library: Library) {
-    if (current == Route.Home || current == Route.Android) {
-        navigate(library.startPage)
-    }
+    if (current.isStartPage) navigate(library.startPage)
 }
 
 /** The header, the sidebar beside a desktop's page, the page, and the menu of a narrow window. */
@@ -191,7 +190,11 @@ private fun SiteShell(
     ) {
         SiteHeader(
             links = headerLinks(strings, route),
-            onNavigate = { key -> navigator.navigate(SitePart.of(key)?.route ?: state.library.startPage) },
+            onNavigate = { key ->
+                navigator.navigate(
+                    if (key == "ios") Route.Ios else SitePart.of(key)?.route ?: state.library.startPage
+                )
+            },
             library = state.library,
             onLibrary = LocalChooseLibrary.current,
             onSearch = onSearch,
@@ -339,6 +342,10 @@ private fun SitePage(
 
         Route.Android -> {
             AndroidRoute(onNavigate)
+        }
+
+        Route.Ios -> {
+            IosRoute(onNavigate)
         }
 
         Route.Foundations -> {

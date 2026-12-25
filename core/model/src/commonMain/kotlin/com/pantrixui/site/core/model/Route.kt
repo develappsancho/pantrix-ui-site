@@ -16,6 +16,10 @@ sealed interface Route {
     @Serializable
     data object Android : Route
 
+    /** The start page of Pantrix UI iOS, the library for SwiftUI. */
+    @Serializable
+    data object Ios : Route
+
     /** A page of the documentation the site writes itself: Installation, Introduction, Platforms. */
     @Serializable
     data class Doc(val slug: String) : Route

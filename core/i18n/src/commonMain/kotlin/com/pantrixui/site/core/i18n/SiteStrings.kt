@@ -7,6 +7,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.pantrixui.site.core.model.GuidePlatform
 import com.pantrixui.site.core.model.Language
+import com.pantrixui.site.core.model.LibraryFacts
 
 /**
  * The words of the site's own frame, in one language: its header, menus, sidebar and the parts every page shares.
@@ -34,7 +35,7 @@ import com.pantrixui.site.core.model.Language
  * @property language the language menu's name.
  * @property eachPageInBothLanguages the note under the language menu.
  * @property pagesFollowTheLibrary the note under the menu of the libraries.
- * @property libraryBeingBuilt what that menu says of the library that is not out yet.
+ * @property iosProject what that menu says the library for SwiftUI is for, with its release.
  * @property libraryButton what a screen reader calls the switch of the libraries, given the name of the one chosen:
  *   "Library: Jetpack Compose".
  * @property openTheMenu the button that opens the menu on a narrow window.
@@ -133,7 +134,7 @@ class SiteStrings(
     val language: String,
     val eachPageInBothLanguages: String,
     val pagesFollowTheLibrary: String,
-    val libraryBeingBuilt: String,
+    val iosProject: String,
     val openTheMenu: String,
     val closeTheMenu: String,
     val gettingStarted: String,
@@ -273,7 +274,7 @@ class SiteStrings(
             language = "Language",
             eachPageInBothLanguages = "Every page in both languages, each at its own address.",
             pagesFollowTheLibrary = "The pages and their code follow your choice, and a link opens in it.",
-            libraryBeingBuilt = "Being built: see the roadmap",
+            iosProject = "An app for iOS alone · ${LibraryFacts.IOS_RELEASE}",
             openTheMenu = "Open the menu",
             closeTheMenu = "Close the menu",
             gettingStarted = "Getting started",
@@ -384,7 +385,7 @@ class SiteStrings(
             language = "Dil",
             eachPageInBothLanguages = "Her sayfa iki dilde, her biri kendi adresinde.",
             pagesFollowTheLibrary = "Sayfalar ve kodları seçiminize uyar; bir bağlantı da onunla açılır.",
-            libraryBeingBuilt = "Yapılıyor: yol haritasında",
+            iosProject = "Yalnızca iOS için bir uygulama · ${LibraryFacts.IOS_RELEASE}",
             openTheMenu = "Menüyü aç",
             closeTheMenu = "Menüyü kapat",
             gettingStarted = "Başlarken",

@@ -45,8 +45,9 @@ class HomePageTest {
         until("Compose Multiplatform chosen") { library() == Library.Multiplatform }
         back()
         untilAt("/")
-        press(hasTestTag("Site_homeProject_swiftui"))
-        untilAt("/roadmap")
+        press(hasTestTag("Site_homeProject_ios"))
+        untilAt("/ios")
+        assertEquals(Library.Multiplatform, library())
     }
 
     /**

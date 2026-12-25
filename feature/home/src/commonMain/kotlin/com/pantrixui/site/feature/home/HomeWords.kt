@@ -45,8 +45,8 @@ internal object HomeSay {
     // The choice of a project.
     val WhichProject = Words("Which project is yours?", "Projeniz hangisi?")
     val WhichProjectLead = Words(
-        "The same design in a library for each. The site shows the code of the one you choose.",
-        "Aynı tasarım, her biri için bir kütüphanede. Site seçtiğinizin kodunu gösterir."
+        "The same design in a library for each: the same components, tokens and names.",
+        "Aynı tasarım, her biri için bir kütüphanede: aynı bileşenler, tokenlar ve adlar."
     )
     val MultiplatformProject = Words(
         "One app for Android, iOS, the desktop and the web.",
@@ -56,13 +56,12 @@ internal object HomeSay {
         "An app for Android alone, from Android 7.0 on.",
         "Yalnızca Android için bir uygulama, Android 7.0'dan başlayarak."
     )
-    val SwiftProject = Words(
-        "An app for iOS alone. Its components are written; its demo and documents are left.",
-        "Yalnızca iOS için bir uygulama. Bileşenleri yazıldı; demosu ve belgeleri kaldı."
+    val IosProject = Words(
+        "An app for iOS alone, in Swift, from iOS ${LibraryFacts.IOS_MIN} on.",
+        "Yalnızca iOS için, Swift ile bir uygulama, iOS ${LibraryFacts.IOS_MIN}'den başlayarak."
     )
     val SeeAndroid = Words("See Pantrix UI Android", "Pantrix UI Android'i gör")
-    val FollowSwift = Words("Follow it on the roadmap", "Yol haritasında izle")
-    val BeingBuilt = Words("Being built", "Yapılıyor")
+    val SeeIos = Words("See Pantrix UI iOS", "Pantrix UI iOS'u gör")
 
     // The showcase.
     val WriteReview = Words("Write a review", "Yorum yaz")

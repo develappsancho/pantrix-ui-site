@@ -29,6 +29,9 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   which opens at that page, and a page written for Compose Multiplatform alone says so.
 - **Pantrix UI Android:** a page about the library for Jetpack Compose at `/android`: how it differs from Compose
   Multiplatform's, what changes when a screen moves between the two, its demo app and its MCP server.
+- **Pantrix UI iOS:** a page about the library for SwiftUI at `/ios`: how an app takes its Swift package and starts with
+  it, how it differs from Compose Multiplatform's, its demo and what it gives a coding assistant. The header's switch, the
+  home page, Installation and the roadmap lead to it.
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
   UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
   releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.
@@ -56,8 +59,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 - **A page that is late to open on the web:** after fifteen seconds its words are shown to be read while the app goes on
   loading under them, and the app takes the page once it is there.
 - **Changelog:** it says what 1.x promises: an app that compiles with one version of 1.x compiles with every later one.
-- **Roadmap:** the library for Jetpack Compose can be taken today, in its own 1.0.0; the library for SwiftUI is being
-  built; and server-driven UI is planned for 1.x.
+- **Roadmap:** the libraries for Jetpack Compose and for SwiftUI can be taken today, each in its own 1.0.0; and
+  server-driven UI is being made, for 1.1.0 of all three libraries.
 
 ### Fixed
 

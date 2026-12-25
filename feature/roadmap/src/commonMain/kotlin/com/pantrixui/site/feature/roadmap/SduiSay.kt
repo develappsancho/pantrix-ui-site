@@ -11,12 +11,12 @@ import com.pantrixui.site.core.model.Words
 internal object SduiSay {
     val Pill = BySize(
         Words(
-            "Next · ${LibraryFacts.PLANNED_VERSION}, planned · Server-driven UI",
-            "Sırada · ${LibraryFacts.PLANNED_VERSION}, planlandı · Sunucu güdümlü UI"
+            "Building · ${LibraryFacts.PLANNED_VERSION} · Server-driven UI",
+            "Yapılıyor · ${LibraryFacts.PLANNED_VERSION} · Sunucu güdümlü UI"
         ),
         phone = Words(
-            "Next · ${LibraryFacts.PLANNED_VERSION}, planned",
-            "Sırada · ${LibraryFacts.PLANNED_VERSION}, planlandı"
+            "Building · ${LibraryFacts.PLANNED_VERSION}",
+            "Yapılıyor · ${LibraryFacts.PLANNED_VERSION}"
         )
     )
     val Title = BySize(
@@ -62,7 +62,7 @@ internal object SduiSay {
 
     val FromServer = Words("From the server", "Sunucudan")
     val Sketch = BySize(
-        Words("A sketch: the format is not designed yet", "Bir taslak: biçim henüz tasarlanmadı"),
+        Words("A sketch, not the final format", "Bir taslak, son biçimi değil"),
         tablet = Words("A sketch", "Bir taslak")
     )
     val CheckedThenDrawn = Words("checked, then drawn", "denetlenir, sonra çizilir")
@@ -238,9 +238,9 @@ internal object SduiSay {
         ),
         BySize(Words("It runs no code", "Kod çalıştırmaz")) to BySize(
             Words(
-                "A description carries text, numbers, colours and lists. A button's press is a named action the app " +
+                "A description carries text, numbers and lists. A button's press is a named action the app " +
                     "decides on: a navigation, a request, a change of state.",
-                "Bir tarif metin, sayı, renk ve liste taşır. Bir düğmeye basmak, uygulamanın karar verdiği adlı bir " +
+                "Bir tarif metin, sayı ve liste taşır. Bir düğmeye basmak, uygulamanın karar verdiği adlı bir " +
                     "eylemdir: bir gezinme, bir istek, bir durum değişikliği."
             ),
             tablet = Words(
@@ -274,12 +274,19 @@ internal object SduiSay {
     val Steps = listOf(
         Words("Measure the cryptography on all six targets", "Şifrelemeyi altı hedefin hepsinde ölçmek"),
         Words("A design proposal, and the answers to its questions", "Bir tasarım önerisi ve sorularının yanıtları"),
-        Words("The modules, each with its tests", "Modüller, her biri testleriyle"),
-        Words("A page in the demo", "Demoda bir sayfa"),
-        Words("What assistants and tools need", "Asistanların ve araçların gerekenleri"),
-        Words("The guide", "Rehber"),
-        Words("Publishing, the API dumps and the README", "Yayın, API dökümleri ve README")
+        Words("The contract: the envelope, the catalogue, shared samples", "Sözleşme: zarf, katalog, ortak örnekler"),
+        Words("The reader, which checks a description", "Tarifi denetleyen okuyucu"),
+        Words("The renderer: layout, text, lists, forms", "Çizici: yerleşim, metin, listeler, formlar"),
+        Words("The rest of it: dates, data, charts", "Çizicinin kalanı: tarihler, veri, grafikler"),
+        Words("The server's writer, and a sample", "Sunucunun yazıcısı ve bir örnek"),
+        Words("The demo, the guide, and what assistants need", "Demo, rehber ve asistanların gerekenleri"),
+        Words("Compose Multiplatform 1.1.0", "Compose Multiplatform 1.1.0"),
+        Words("Jetpack Compose 1.1.0", "Jetpack Compose 1.1.0"),
+        Words("SwiftUI 1.1.0", "SwiftUI 1.1.0")
     )
+
+    /** How many of the [Steps] are done, counted from the first. */
+    const val STEPS_DONE = 3
     val AssistantsTitle = Words("For assistants, being considered", "Asistanlar için, düşünülenler")
     val AssistantsStart = Words("A JSON Schema of the description, made from ", "Tarifin JSON Şeması, ")
     val AssistantsEnd = Words(

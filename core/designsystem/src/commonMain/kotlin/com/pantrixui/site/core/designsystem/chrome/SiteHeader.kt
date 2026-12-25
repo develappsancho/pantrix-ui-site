@@ -86,7 +86,8 @@ data class HeaderLink(
  * moves as the reader goes from one part of the site to another.
  *
  * @param links the parts of the site, in order.
- * @param onNavigate what choosing a part does, given its key; the brand is the key "home".
+ * @param onNavigate what choosing a part does, given its key; the brand is the key "home", and the library for SwiftUI
+ *   "ios".
  * @param library the library the reader has chosen.
  * @param onLibrary what choosing one does.
  * @param onSearch what the search box does: open the search.
@@ -145,7 +146,7 @@ fun SiteHeader(
                 horizontalArrangement = Arrangement.spacedBy(if (layout == SiteLayout.Phone) 0.dp else 12.dp)
             ) {
                 Brand(onClick = { onNavigate("home") })
-                LibrarySwitch(library, onLibrary, onRoadmap = { onNavigate("roadmap") })
+                LibrarySwitch(library, onLibrary, onIos = { onNavigate("ios") })
             }
             if (layout == SiteLayout.Desktop) {
                 // The links stand side by side: the room inside each keeps their words apart.

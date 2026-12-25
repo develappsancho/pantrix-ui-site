@@ -1,4 +1,4 @@
-package com.pantrixui.site.feature.android
+package com.pantrixui.site.feature.libraries
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,8 +83,9 @@ import com.pantrixui.site.core.model.Library
 /** The line that installs the library, dark in both themes, and its copy button. */
 @Composable
 internal fun InstallLine(
+    page: LibraryPage,
     copied: Boolean,
-    onAction: (AndroidAction) -> Unit,
+    onAction: (LibraryAction) -> Unit,
     modifier: Modifier
 ) {
     val code = SiteTheme.colors.code
@@ -99,10 +101,17 @@ internal fun InstallLine(
     ) {
         PantrixText(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = code.annotation)) { append("implementation") }
+                val (call, rest) = page.hero.install.split('(', limit = 2)
+                withStyle(SpanStyle(color = code.annotation)) { append(call) }
                 append("(")
-                withStyle(SpanStyle(color = code.literal)) { append("\"${AndroidSay.COORDINATES}\"") }
-                append(")")
+                // What stands between quotes is the code's literal.
+                rest.split('"').forEachIndexed { index, part ->
+                    if (index % 2 == 0) {
+                        append(part)
+                    } else {
+                        withStyle(SpanStyle(color = code.literal)) { append("\"$part\"") }
+                    }
+                }
             },
             style = SiteTheme.type.code.copy(fontSize = if (SiteTheme.layout == SiteLayout.Tablet) 13.sp else 12.sp),
             color = code.text,
@@ -112,25 +121,29 @@ internal fun InstallLine(
         )
         PantrixIconButton(
             imageVector = if (copied) PantrixIcons.Check else PantrixIcons.Copy,
-            contentDescription = (if (copied) AndroidSay.Copied else AndroidSay.CopyInstall).of(LocalLanguage.current),
-            onClick = { onAction(AndroidAction.CopyInstall) },
+            contentDescription = (if (copied) LibrarySay.Copied else LibrarySay.CopyInstall).of(LocalLanguage.current),
+            onClick = { onAction(LibraryAction.CopyInstall) },
             size = ButtonSize.Medium,
             shape = RoundedCornerShape(9.dp),
             colors = ButtonColors(container = code.selectedTab, content = code.onSelectedTab),
             style = IconButtonStyle(
                 medium = IconButtonSizeStyle(size = 36.dp, iconSize = IconSizeSpec.Fixed(14.dp))
             ),
-            tagKey = "androidCopyInstall"
+            tagKey = "${page.key}CopyInstall"
         )
     }
 }
 
 /**
- * The live stage: a phone with a review being written, drawn by Pantrix's own components as Android draws them, its
- * code beside it where there is room, and what Android's conventions are.
+ * The live stage: a phone with a review being written, drawn by Pantrix's own components as the page's platform draws
+ * them, its code beside it where there is room, and what the platform's conventions are. The components are those of
+ * the library the site is built on, Compose Multiplatform's, in that platform's sizes and shapes.
  */
 @Composable
-internal fun Stage(modifier: Modifier) {
+internal fun Stage(
+    page: LibraryPage,
+    modifier: Modifier
+) {
     val language = LocalLanguage.current
     val phone = SiteTheme.layout == SiteLayout.Phone
     val colors = PantrixTheme.colors
@@ -151,20 +164,20 @@ internal fun Stage(modifier: Modifier) {
         ) {
             // Its dark edge is of the ground's own shade in the dark theme: a line around it keeps the phone's shape.
             PhoneFrame(Modifier.live().border(1.dp, colors.borderStrong, PHONE_SHAPE)) {
-                OnPlatform(PlatformType.Android) { ReviewForm() }
+                OnPlatform(page.stage.platform) { ReviewForm(page) }
             }
             if (!phone) {
-                CodeCard(AndroidSay.REVIEW_FILE, Modifier.weight(1f, fill = false).widthIn(max = 360.dp)) {
-                    SmallCode(AndroidSay.ReviewCode, textSize = 12.sp, line = CODE_LINE, corner = 0.dp)
+                CodeCard(page.stage.file, Modifier.weight(1f, fill = false).widthIn(max = 360.dp)) {
+                    SmallCode(page.stage.code, textSize = 12.sp, line = CODE_LINE, corner = 0.dp)
                 }
             }
         }
         PantrixText(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = colors.textPrimary, fontWeight = FontWeight.Bold)) {
-                    append("${PlatformType.Android.siteName}: ")
+                    append("${page.stage.platform.siteName}: ")
                 }
-                append(AndroidSay.Conventions.of(language))
+                append(page.stage.conventions.of(language))
             },
             style = SiteTheme.type.bodySmall.sized(13.sp),
             color = colors.textSecondary
@@ -174,67 +187,68 @@ internal fun Stage(modifier: Modifier) {
 
 /** A review being written on the phone's screen: its title, its comment, whether it carries a name, its buttons. */
 @Composable
-private fun ReviewForm() {
+private fun ReviewForm(page: LibraryPage) {
     val language = LocalLanguage.current
     // The words are the page's language's: another language starts the form again in its words.
-    val title = remember(language) { TextFieldState(AndroidSay.TitleValue.of(language)) }
-    val comment = remember(language) { TextFieldState(AndroidSay.CommentValue.of(language)) }
+    val title = remember(language) { TextFieldState(LibrarySay.TitleValue.of(language)) }
+    val comment = remember(language) { TextFieldState(LibrarySay.CommentValue.of(language)) }
     var named by rememberSaveable { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The phone's camera, over its screen.
+        // The phone's camera, over its screen: a dot, or the island an iPhone has round it.
         Box(Modifier.fillMaxWidth().height(22.dp), contentAlignment = Alignment.BottomCenter) {
-            Box(Modifier.size(9.dp).background(SiteTheme.colors.sketch.frame, CircleShape))
+            val camera = if (page.stage.platform == PlatformType.Ios) ISLAND else DpSize(9.dp, 9.dp)
+            Box(Modifier.size(camera).background(SiteTheme.colors.sketch.frame, CircleShape))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             PantrixText(
-                text = AndroidSay.WriteReview.of(language),
+                text = LibrarySay.WriteReview.of(language),
                 style = landingHeading(16.sp, line = 1.4f, spacing = -0.02f),
                 color = PantrixTheme.colors.textPrimary,
                 modifier = Modifier.weight(1f)
             )
             PantrixTag(
-                text = AndroidSay.Verified.of(language),
+                text = LibrarySay.Verified.of(language),
                 tone = TagTone.Success,
                 style = TagStyle(shape = ShapeRole.Full),
-                tagKey = "androidVerified"
+                tagKey = "${page.key}Verified"
             )
         }
         PantrixTextField(
             state = title,
-            label = AndroidSay.Title.of(language),
+            label = LibrarySay.Title.of(language),
             modifier = Modifier.fillMaxWidth(),
-            tagKey = "androidTitle"
+            tagKey = "${page.key}Title"
         )
         PantrixTextArea(
             state = comment,
-            label = AndroidSay.Comment.of(language),
+            label = LibrarySay.Comment.of(language),
             modifier = Modifier.fillMaxWidth(),
             minLines = 3,
             maxLines = 3,
             resizable = false,
-            tagKey = "androidComment"
+            tagKey = "${page.key}Comment"
         )
         PantrixSwitchButton(
             checked = named,
             onCheckedChange = { named = it },
             modifier = Modifier.fillMaxWidth(),
-            label = AndroidSay.PostWithName.of(language),
+            label = LibrarySay.PostWithName.of(language),
             controlPosition = ControlPosition.End,
-            tagKey = "androidNamed"
+            tagKey = "${page.key}Named"
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PantrixButton(
-                text = AndroidSay.Cancel.of(language),
+                text = LibrarySay.Cancel.of(language),
                 onClick = { comment.clearText() },
                 variant = ButtonVariant.Outline,
                 modifier = Modifier.weight(1f),
-                tagKey = "androidCancel"
+                tagKey = "${page.key}Cancel"
             )
             PantrixButton(
-                text = AndroidSay.Send.of(language),
+                text = LibrarySay.Send.of(language),
                 onClick = {},
                 modifier = Modifier.weight(SEND_SHARE),
-                tagKey = "androidSend"
+                tagKey = "${page.key}Send"
             )
         }
         // The bar at the screen's foot, by which the system's gestures are made.
@@ -244,38 +258,38 @@ private fun ReviewForm() {
     }
 }
 
-/** What the two libraries differ in, Jetpack Compose's column marked: a phone's rows have their name over the two. */
+/** What the two libraries differ in, the page's own column marked: a phone's rows have their name over the two. */
 @Composable
-internal fun Compare() {
+internal fun Compare(page: LibraryPage) {
     val language = LocalLanguage.current
     val phone = SiteTheme.layout == SiteLayout.Phone
     val colors = PantrixTheme.colors
     LandingBand(sectionPadding(), gap = 28.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle(AndroidSay.CompareTitle)
-            SectionLead(AndroidSay.CompareLead)
+            SectionTitle(LibrarySay.CompareTitle)
+            SectionLead(LibrarySay.CompareLead)
         }
         Column(Modifier.fillMaxWidth().landingCard(colors.surface, colors.border, corner = 16.dp)) {
             if (phone) {
                 Row(Modifier.fillMaxWidth().background(colors.primary.container)) {
-                    Cell(Library.Android.title, Modifier.weight(1f), colors.primary.onContainer, HEAD)
-                    Cell(AndroidSay.Multiplatform.of(language), Modifier.weight(1f), colors.textPrimary, HEAD)
+                    Cell(page.title, Modifier.weight(1f), colors.primary.onContainer, HEAD)
+                    Cell(LibrarySay.Multiplatform.of(language), Modifier.weight(1f), colors.textPrimary, HEAD)
                 }
-                AndroidSay.Rows.forEachIndexed { index, row ->
+                page.rows.forEachIndexed { index, row ->
                     if (index > 0) Hairline()
                     PhoneRow(row)
                 }
             } else {
                 WideRow(
                     name = "",
-                    android = Library.Android.title,
+                    own = page.title,
                     multiplatform = Library.Multiplatform.title,
                     head = true
                 )
-                AndroidSay.Rows.forEach { row ->
+                page.rows.forEach { row ->
                     WideRow(
                         name = row.name.of(language),
-                        android = row.android.of(language),
+                        own = row.own.of(language),
                         multiplatform = row.multiplatform.of(language),
                         code = row.code
                     )
@@ -289,7 +303,7 @@ internal fun Compare() {
 @Composable
 private fun WideRow(
     name: String,
-    android: String,
+    own: String,
     multiplatform: String,
     head: Boolean = false,
     code: Boolean = false
@@ -298,10 +312,10 @@ private fun WideRow(
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         listOf(
             Triple(name, NAME_SHARE, colors.textPrimary),
-            Triple(android, ANDROID_SHARE, if (head) colors.primary.onContainer else colors.textPrimary),
+            Triple(own, OWN_SHARE, if (head) colors.primary.onContainer else colors.textPrimary),
             Triple(
                 multiplatform,
-                1f - NAME_SHARE - ANDROID_SHARE,
+                1f - NAME_SHARE - OWN_SHARE,
                 if (head || code) colors.textPrimary else colors.textSecondary
             )
         ).forEachIndexed { index, (text, share, color) ->
@@ -336,7 +350,7 @@ private fun PhoneRow(row: Difference) {
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
         )
         Row(Modifier.padding(bottom = 10.dp)) {
-            Cell(row.android.of(language), Modifier.weight(1f), colors.textPrimary, FontWeight.Bold, row.code)
+            Cell(row.own.of(language), Modifier.weight(1f), colors.textPrimary, FontWeight.Bold, row.code)
             Cell(
                 row.multiplatform.of(language),
                 Modifier.weight(1f),
@@ -381,14 +395,14 @@ private fun Cell(
 /** The same screen in the two libraries, the lines that change on the grounds of what goes and what comes. */
 @Composable
 internal fun ScreenDiff(
-    title: String,
+    page: LibraryPage,
     modifier: Modifier
 ) {
     val code = SiteTheme.colors.code
-    CodeCard(title, modifier) {
+    CodeCard(page.moving.diffTitle.of(LocalLanguage.current), modifier) {
         PantrixDiffView(
-            before = AndroidSay.Before,
-            after = AndroidSay.After,
+            before = LibrarySay.Before,
+            after = page.moving.after,
             layout = DiffLayout.Unified,
             context = null,
             softWrap = false,
@@ -410,7 +424,7 @@ internal fun ScreenDiff(
                 addedContent = code.text,
                 addedWord = ADDED_WORD
             ),
-            tagKey = "androidScreen"
+            tagKey = "${page.key}Screen"
         )
     }
 }
@@ -452,15 +466,18 @@ internal fun withCodeIn(text: String): AnnotatedString {
     }
 }
 
-/** How the table's width is shared between a row's name and Jetpack Compose's column; the rest is the other's. */
+/** How the table's width is shared between a row's name and the page's own column; the rest is the other's. */
 private const val NAME_SHARE = 0.2f
-private const val ANDROID_SHARE = 0.42f
+private const val OWN_SHARE = 0.42f
 
 /** The weight of the table's head and of its rows' names. */
 private val HEAD = FontWeight.ExtraBold
 
 /** A name of the code's size, in the size of the words around it. */
 private const val CODE_SIZE = 0.88f
+
+/** An iPhone's island, on the phone the form is drawn on. */
+private val ISLAND = DpSize(62.dp, 16.dp)
 
 /** The corners of the phone the form is drawn on. */
 private val PHONE_SHAPE = RoundedCornerShape(36.dp)

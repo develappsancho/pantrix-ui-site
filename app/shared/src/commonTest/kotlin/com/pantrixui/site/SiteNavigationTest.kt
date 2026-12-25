@@ -42,7 +42,7 @@ class SiteNavigationTest {
 
     @Test
     fun the_pages_the_header_opens_switch_as_tabs_and_the_pages_opened_from_them_come_in_over_them() {
-        val parts = listOf(Route.Home) + SitePart.entries.map { it.route }
+        val parts = listOf(Route.Home, Route.Android, Route.Ios) + SitePart.entries.map { it.route }
         parts.forEach { route -> assertTrue(route.isSitePart, "$route") }
         val opened = listOf(
             Route.Doc("installation"),

@@ -212,6 +212,7 @@ internal class StaticPages(
     private fun kickerOf(route: Route): String = when (route) {
         Route.Home -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · ${Library.Multiplatform.title}"
         Route.Android -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · ${Library.Android.title}"
+        Route.Ios -> "${strings.componentCount(LibraryFacts.COMPONENTS)} · ${LibraryFacts.IOS_TITLE}"
         Route.Foundations -> strings.foundations
         Route.Theme -> strings.theme
         Route.Adaptive -> strings.adaptive
@@ -231,6 +232,7 @@ internal class StaticPages(
         val LANDING_PAGES = listOf(
             Route.Home,
             Route.Android,
+            Route.Ios,
             Route.Foundations,
             Route.Theme,
             Route.Adaptive,

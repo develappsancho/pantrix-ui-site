@@ -38,6 +38,7 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.i18n.LocalSiteStrings
 import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Words
 
 /**
@@ -54,18 +55,18 @@ val LocalChooseLibrary: ProvidableCompositionLocal<(Library) -> Unit> = staticCo
 
 /**
  * The header's switch of the libraries and the menu it opens: each library that is out, with what project it is for
- * and its latest release, the chosen one ticked, and the one being built, which leads to the roadmap. On a desktop and
- * a tablet it stands beside the brand; on a phone it is the brand's own words, the library's name under the site's.
+ * and its latest release, the chosen one ticked, and SwiftUI's, which leads to its start page: the site has no other of
+ * its pages to choose yet. On a desktop and a tablet it stands beside the brand; on a phone it is the brand's own words, the library's name under the site's.
  *
  * @param library the library chosen.
  * @param onLibrary what choosing one does.
- * @param onRoadmap what the library being built does: open the roadmap.
+ * @param onIos what the library for SwiftUI does: open its start page.
  */
 @Composable
 internal fun LibrarySwitch(
     library: Library,
     onLibrary: (Library) -> Unit,
-    onRoadmap: () -> Unit
+    onIos: () -> Unit
 ) {
     val strings = LocalSiteStrings.current
     val language = LocalLanguage.current
@@ -90,11 +91,11 @@ internal fun LibrarySwitch(
             )
         }
         PantrixMenuItem(
-            text = "SwiftUI",
-            onClick = onRoadmap,
-            supportingText = strings.libraryBeingBuilt,
+            text = LibraryFacts.IOS_TITLE,
+            onClick = onIos,
+            supportingText = strings.iosProject,
             trailing = { PantrixIcon(PantrixIcons.ArrowForward, contentDescription = null, size = 16.dp) },
-            tagKey = "library_swiftui"
+            tagKey = "library_ios"
         )
         PantrixText(
             text = strings.pagesFollowTheLibrary,

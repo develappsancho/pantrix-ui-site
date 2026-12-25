@@ -11,12 +11,12 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.feature.adaptive.adaptiveModule
 import com.pantrixui.site.feature.ai.aiModule
-import com.pantrixui.site.feature.android.androidModule
 import com.pantrixui.site.feature.components.componentsModule
 import com.pantrixui.site.feature.docs.docsModule
 import com.pantrixui.site.feature.download.downloadModule
 import com.pantrixui.site.feature.foundations.foundationsModule
 import com.pantrixui.site.feature.home.homeModule
+import com.pantrixui.site.feature.libraries.librariesModule
 import com.pantrixui.site.feature.references.referencesModule
 import com.pantrixui.site.feature.roadmap.roadmapModule
 import com.pantrixui.site.feature.search.searchModule
@@ -48,7 +48,7 @@ val siteModules: List<Module> = listOf(
     docsModule,
     componentsModule,
     homeModule,
-    androidModule,
+    librariesModule,
     foundationsModule,
     themeModule,
     adaptiveModule,

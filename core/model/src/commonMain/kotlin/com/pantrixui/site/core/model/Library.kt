@@ -4,8 +4,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * One of the libraries that draw Pantrix's design: the one a reader's project takes, which the site's header switches
- * between. A page that has a text for each shows the chosen one's: its packages, its code and its API. SwiftUI's is
- * being built, and joins the two once it is out.
+ * between. A page that has a text for each shows the chosen one's: its packages, its code and its API. The library for
+ * SwiftUI is out too, and has a start page alone, [Route.Ios]: it joins the two once the site has its pages.
  *
  * @property key the library's key, the same in every language: what a tag and the reader's own choice are kept by.
  * @property title what the library is written on, by its own name in every language: `Jetpack Compose`.

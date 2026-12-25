@@ -34,8 +34,11 @@ object LibraryFacts {
     /** The repository the library is distributed from: its packages, its releases and Claude Code's plugin for it. */
     const val PACKAGES_REPOSITORY: String = "develappsancho/pantrix-ui-cmp-package"
 
-    /** The version the roadmap plans next, which the changelog's foot leads to: a minor one of 1.x, not yet chosen. */
-    const val PLANNED_VERSION: String = "1.x"
+    /**
+     * The version being made now, which the changelog's foot and the roadmap lead to: the one server-driven UI comes in,
+     * in all three libraries (the library's ROADMAP.md, part 11).
+     */
+    const val PLANNED_VERSION: String = "1.1.0"
 
     /**
      * The latest release of Pantrix UI Android, the library for Jetpack Compose, which has numbers of its own: raised
@@ -61,6 +64,25 @@ object LibraryFacts {
     /** The Bill of Materials of Google's Compose it is built with, and the lowest Android it runs on. */
     const val ANDROID_COMPOSE_BOM: String = "2026.12.00"
     const val ANDROID_MIN_API: Int = 24
+
+    /** What Pantrix UI iOS, the library for an app for iOS alone, is written on. */
+    const val IOS_TITLE: String = "SwiftUI"
+
+    /**
+     * The latest release of Pantrix UI iOS, which has numbers of its own: raised by hand with each of its releases,
+     * with the facts under it. It is a tag of its repository, which an app takes as a Swift package, and the build
+     * takes nothing of it: what is counted here is what the release's own README and documents say.
+     */
+    const val IOS_RELEASE: String = "1.0.0"
+
+    /** The repository of Pantrix UI iOS, which anyone can read: the package itself, its guides and its issues. */
+    const val IOS_REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-ios"
+
+    /** The lowest iOS it runs on, the oldest Xcode that builds it, its guides, and the pages of its demo. */
+    const val IOS_MIN: Int = 18
+    const val IOS_XCODE: String = "27.3"
+    const val IOS_GUIDES: Int = 25
+    const val IOS_PAGES: Int = 127
 
     /** The library's repository, where its sources and guides are read and its problems reported. */
     const val REPOSITORY: String = "https://github.com/develappsancho/pantrix-ui-cmp"

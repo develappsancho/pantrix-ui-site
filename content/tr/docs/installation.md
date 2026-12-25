@@ -7,7 +7,7 @@ section: Başlarken
 ## Ne gerekir {#requirements}
 
 :::callout
-**Yalnızca Android için, Jetpack Compose'la yazılan bir uygulama Pantrix UI Android'i alır:** aynı bileşenler kendi paketlerinde, Android 7.0'dan başlayarak, jetonsuz. [Onun kurulumu](/android/docs/installation).
+**Yalnızca tek bir platform için yazılan bir uygulama kendi kütüphanesini alır,** aynı bileşenler, jetonsuz: Jetpack Compose için, Android 7.0'dan başlayarak [Pantrix UI Android](/android/docs/installation), SwiftUI için, iOS 18'den başlayarak [Pantrix UI iOS](/ios).
 :::
 
 :::facts

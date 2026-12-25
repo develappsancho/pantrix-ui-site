@@ -32,12 +32,13 @@ import com.pantrixui.site.core.designsystem.content.RoundTag
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.Words
 
 /**
- * "Which project is yours?": the design in a library for each kind of project, and the way into each. Choosing one
- * that is out chooses it for the whole site, as the header's switch does.
+ * "Which project is yours?": the design in a library for each kind of project, and the way into each. Choosing one of
+ * the two the site has pages of chooses it for the whole site, as the header's switch does.
  */
 @Composable
 internal fun ProjectChoice(open: (Route) -> Unit) {
@@ -51,19 +52,19 @@ internal fun ProjectChoice(open: (Route) -> Unit) {
     }
     val cards: List<@Composable (Modifier) -> Unit> = listOf(
         { modifier ->
-            ProjectCard(Library.Multiplatform, HomeSay.MultiplatformProject, HomeSay.GetStarted, modifier) {
+            ProjectCard(project(Library.Multiplatform), HomeSay.MultiplatformProject, HomeSay.GetStarted, modifier) {
                 choose(Library.Multiplatform)
                 open(Route.Doc("installation"))
             }
         },
         { modifier ->
-            ProjectCard(Library.Android, HomeSay.AndroidProject, HomeSay.SeeAndroid, modifier) {
+            ProjectCard(project(Library.Android), HomeSay.AndroidProject, HomeSay.SeeAndroid, modifier) {
                 choose(Library.Android)
                 open(Route.Android)
             }
         },
         { modifier ->
-            ProjectCard(null, HomeSay.SwiftProject, HomeSay.FollowSwift, modifier) { open(Route.Roadmap) }
+            ProjectCard(IosProject, HomeSay.IosProject, HomeSay.SeeIos, modifier) { open(Route.Ios) }
         }
     )
     LandingBand(padding, gap = if (layout == SiteLayout.Phone) 20.dp else 28.dp) {
@@ -84,12 +85,12 @@ internal fun ProjectChoice(open: (Route) -> Unit) {
 }
 
 /**
- * A kind of project: what its library is written on, its release or that it is being built, what it is for, its line
- * in Gradle where it is out, and the way into it.
+ * A kind of project: what its library is written on, its release, what it is for, the name an app takes it by, and the
+ * way into it.
  */
 @Composable
 private fun ProjectCard(
-    library: Library?,
+    project: Project,
     text: Words,
     action: Words,
     modifier: Modifier,
@@ -105,16 +106,12 @@ private fun ProjectCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PantrixText(
-                text = library?.title ?: SWIFT,
+                text = project.title,
                 style = display(19.sp, line = 1.25f, spacing = -0.02f),
                 color = colors.textPrimary,
                 modifier = Modifier.weight(1f).semantics { heading() }
             )
-            if (library != null) {
-                RoundTag(library.release, colors.success.container, colors.success.onContainer)
-            } else {
-                RoundTag(HomeSay.BeingBuilt.of(language), colors.warning.container, colors.warning.onContainer)
-            }
+            RoundTag(project.release, colors.success.container, colors.success.onContainer)
         }
         PantrixText(
             text = text.of(language),
@@ -123,24 +120,48 @@ private fun ProjectCard(
             // Side by side the cards are as tall as the tallest, their ways in on one line.
             modifier = if (desktop) Modifier.weight(1f) else Modifier
         )
-        if (library != null) {
-            PantrixText(
-                text = "${library.packageName}:components:${library.release}",
-                style = SiteTheme.type.code.copy(fontSize = 12.5.sp),
-                color = code.literal,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(code.background)
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-            )
-        }
-        ArrowLink(action.of(language), "homeProject_${library?.key ?: "swiftui"}", onClick)
+        PantrixText(
+            text = project.taken,
+            style = SiteTheme.type.code.copy(fontSize = 12.5.sp),
+            color = code.literal,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(code.background)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        )
+        ArrowLink(action.of(language), "homeProject_${project.key}", onClick)
     }
 }
 
-/** What the library being built is written on. */
-private const val SWIFT = "SwiftUI"
+/**
+ * A library as its card names it.
+ *
+ * @property key its key, which its way's tag ends in.
+ * @property title what it is written on.
+ * @property release its latest release.
+ * @property taken what an app takes it by: its name in Gradle, or the address of its Swift package.
+ */
+private class Project(
+    val key: String,
+    val title: String,
+    val release: String,
+    val taken: String
+)
+
+private fun project(library: Library): Project = Project(
+    key = library.key,
+    title = library.title,
+    release = library.release,
+    taken = "${library.packageName}:components:${library.release}"
+)
+
+private val IosProject = Project(
+    key = "ios",
+    title = LibraryFacts.IOS_TITLE,
+    release = LibraryFacts.IOS_RELEASE,
+    taken = LibraryFacts.IOS_REPOSITORY.removePrefix("https://")
+)

@@ -41,6 +41,9 @@ class PageScreenshotTest {
     fun android() = capture("android", Route.Android, turkishToo = true)
 
     @Test
+    fun ios() = capture("ios", Route.Ios, turkishToo = true)
+
+    @Test
     fun component_of_jetpack_compose() =
         capture("component_button_android", Route.Component("button"), library = Library.Android)
 

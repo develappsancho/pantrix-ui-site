@@ -17,7 +17,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.feature.android)
+            implementation(projects.feature.libraries)
             implementation(projects.feature.docs)
             implementation(projects.feature.components)
             implementation(projects.feature.home)

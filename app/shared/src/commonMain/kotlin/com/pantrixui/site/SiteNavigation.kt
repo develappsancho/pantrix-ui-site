@@ -37,7 +37,7 @@ internal enum class SitePart(
     References("references", Route.References);
 
     companion object {
-        /** The part [key] names, or null for the brand's "home", the chosen library's start page. */
+        /** The part [key] names, or null for the brand's "home", the chosen library's start page, and for "ios". */
         fun of(key: String): SitePart? = entries.firstOrNull { it.key == key }
     }
 }
@@ -45,7 +45,7 @@ internal enum class SitePart(
 /** The part of the site [this] page is in, which the header marks; the landing page is in none. */
 internal val Route.part: SitePart?
     get() = when (this) {
-        Route.Home, Route.Android -> null
+        Route.Home, Route.Android, Route.Ios -> null
         is Route.Doc, Route.Guides, is Route.Guide, Route.Changelog, is Route.NotFound -> SitePart.Docs
         Route.Components, is Route.Component -> SitePart.Components
         Route.Foundations -> SitePart.Foundations
@@ -62,7 +62,11 @@ internal val Route.part: SitePart?
  * place, as tabs, where a page opened from one of them comes in over it.
  */
 internal val Route.isSitePart: Boolean
-    get() = this == Route.Home || this == Route.Android || SitePart.entries.any { it.route == this }
+    get() = isStartPage || SitePart.entries.any { it.route == this }
+
+/** Whether [this] page is the start page of a library: the landing page, or that of a library for one platform. */
+internal val Route.isStartPage: Boolean
+    get() = this == Route.Home || this == Route.Android || this == Route.Ios
 
 /**
  * [this] stack as the site opens with it for a reader of [library]: the landing page names no library, so where the

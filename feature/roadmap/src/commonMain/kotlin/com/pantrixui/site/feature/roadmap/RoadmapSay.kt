@@ -63,6 +63,22 @@ internal object RoadmapSay {
                     link = Link.Page(Route.Android)
                 ),
                 Item(
+                    Area.Native,
+                    BySize(Words("Pantrix for SwiftUI", "SwiftUI için Pantrix")),
+                    BySize(
+                        Words(
+                            "For a native iOS project: the same library, in Swift and SwiftUI.",
+                            "Yerel bir iOS projesi için: aynı kütüphane, Swift ve SwiftUI'da."
+                        ),
+                        phone = Words(
+                            "For a native iOS project, in Swift and SwiftUI.",
+                            "Yerel bir iOS projesi için, Swift ve SwiftUI'da."
+                        )
+                    ),
+                    OWN_FIRST,
+                    link = Link.Page(Route.Ios)
+                ),
+                Item(
                     Area.Library,
                     BySize(
                         Words("The first stable version", "İlk kararlı sürüm"),
@@ -303,37 +319,9 @@ internal object RoadmapSay {
         Column(
             Stage.Building,
             Words("Building", "Yapılıyor"),
-            Words("Being made now, and not published yet.", "Şu an yapılıyor, henüz yayımlanmadı."),
-            listOf(
-                Item(
-                    Area.Native,
-                    BySize(Words("Pantrix for SwiftUI", "SwiftUI için Pantrix")),
-                    BySize(
-                        Words(
-                            "For a native iOS project: the same library, written in Swift as SwiftUI views.",
-                            "Yerel bir iOS projesi için: aynı kütüphane, Swift'te SwiftUI görünümleri olarak."
-                        ),
-                        tablet = Words(
-                            "For a native iOS project: the same library, in Swift and SwiftUI.",
-                            "Yerel bir iOS projesi için: aynı kütüphane, Swift ve SwiftUI'da."
-                        ),
-                        phone = Words(
-                            "For a native iOS project, in Swift and SwiftUI.",
-                            "Yerel bir iOS projesi için, Swift ve SwiftUI'da."
-                        )
-                    ),
-                    OWN_FIRST,
-                    link = Link.Section(NATIVE),
-                    progress = Progress(IOS_PROGRESS, Words("4 of 8 steps", "8 adımdan 4'ü"))
-                )
-            )
-        ),
-        Column(
-            Stage.Next,
-            Words("Next", "Sırada"),
             Words(
-                "Planned for ${LibraryFacts.PLANNED_VERSION}, waiting to start.",
-                "${LibraryFacts.PLANNED_VERSION} için planlandı, başlamayı bekliyor."
+                "Being made now, and not published yet.",
+                "Şu an yapılıyor, henüz yayımlanmadı."
             ),
             listOf(
                 Item(
@@ -349,9 +337,40 @@ internal object RoadmapSay {
                             "Bir sunucunun tarif ettiği ekranlar, Pantrix'le denetlenip çizilir."
                         )
                     ),
-                    Words("${LibraryFacts.PLANNED_VERSION} · planned", "${LibraryFacts.PLANNED_VERSION} · planlandı"),
+                    Words(LibraryFacts.PLANNED_VERSION, LibraryFacts.PLANNED_VERSION),
                     link = Link.Section(SDUI),
-                    progress = Progress(0, Words("0 of 7 steps", "7 adımdan 0'ı"))
+                    progress = Progress(
+                        SduiSay.STEPS_DONE * PERCENT / SduiSay.Steps.size,
+                        Words(
+                            "${SduiSay.STEPS_DONE} of ${SduiSay.Steps.size} steps",
+                            "${SduiSay.Steps.size} adımdan ${SduiSay.STEPS_DONE}'ü"
+                        )
+                    )
+                )
+            )
+        ),
+        Column(
+            Stage.Next,
+            Words("Next", "Sırada"),
+            Words("Decided, and waiting to start.", "Kararlaştırıldı, başlamayı bekliyor."),
+            listOf(
+                Item(
+                    Area.Docs,
+                    BySize(Words("Swift on this site", "Bu sitede Swift")),
+                    BySize(
+                        Words(
+                            "SwiftUI in the header’s switch: every component’s page, the guides and the " +
+                                "documentation with their Swift code.",
+                            "Üst çubuğun seçicisinde SwiftUI: her bileşenin sayfası, rehberler ve belgeler Swift " +
+                                "koduyla."
+                        ),
+                        tablet = Words(
+                            "SwiftUI in the header’s switch: every page with its Swift code.",
+                            "Üst çubuğun seçicisinde SwiftUI: her sayfa Swift koduyla."
+                        )
+                    ),
+                    Words("This site", "Bu site"),
+                    link = Link.Page(Route.Ios)
                 )
             )
         ),
@@ -545,24 +564,25 @@ internal object RoadmapSay {
             )
         ),
         Version(
-            Stage.Building,
+            Stage.Shipped,
             Words("SwiftUI · its own 1.0.0", "SwiftUI · kendi 1.0.0'ı"),
             Words("The library for native iOS", "Yerel iOS için kütüphane"),
             Words(
-                "The same library for an iOS-only app, written in Swift as SwiftUI views, in a project of its own: " +
-                    "its foundation and its components are written, and its demo, its documents and its release " +
-                    "are left.",
-                "Yalnızca iOS'ta çalışan bir uygulama için aynı kütüphane, Swift'te SwiftUI görünümleri olarak, " +
-                    "kendi projesinde: temeli ve bileşenleri yazıldı, geriye demosu, belgeleri ve yayını kaldı."
+                "The same library for an iOS-only app, in Swift and SwiftUI on Apple’s frameworks alone: its " +
+                    "${LibraryFacts.COMPONENTS} components, tokens and tags, from iOS ${LibraryFacts.IOS_MIN}, as a " +
+                    "Swift package that asks for no token.",
+                "Yalnızca iOS'ta çalışan bir uygulama için aynı kütüphane, Swift ve SwiftUI'da, yalnızca Apple'ın " +
+                    "çatıları üstünde: ${LibraryFacts.COMPONENTS} bileşeni, token'ları ve etiketleriyle, iOS " +
+                    "${LibraryFacts.IOS_MIN}'den başlayarak, jeton istemeyen bir Swift paketi olarak."
             )
         ),
         Version(
-            Stage.Next,
-            Words("${LibraryFacts.PLANNED_VERSION} · planned", "${LibraryFacts.PLANNED_VERSION} · planlandı"),
+            Stage.Building,
+            Words("${LibraryFacts.PLANNED_VERSION} · being made", "${LibraryFacts.PLANNED_VERSION} · yapılıyor"),
             Words("Server-driven UI", "Sunucu güdümlü UI"),
             Words(
-                "Screens a server describes, checked and drawn with Pantrix’s components.",
-                "Bir sunucunun tarif ettiği ekranlar, Pantrix'in bileşenleriyle denetlenip çizilir."
+                "Screens a server describes, checked and drawn with Pantrix’s components, in all three libraries.",
+                "Bir sunucunun tarif ettiği ekranlar, Pantrix'in bileşenleriyle denetlenip çizilir; üç kütüphanede de."
             )
         ),
         Version(
@@ -672,11 +692,8 @@ private val OWN_FIRST = Words("Its own 1.0.0", "Kendi 1.0.0'ı")
 /** An item being weighed: out of the plan until the owner asks for it (the library's ROADMAP.md, part 14). */
 private val WEIGHED = Words("Considered", "Tartılıyor")
 
-/**
- * How far the library for SwiftUI has come, out of a hundred: four of its plan's eight steps (the library's own
- * docs/SWIFTUI_LIBRARY.md), its design, its skeleton, its foundation and its components.
- */
-private const val IOS_PROGRESS = 50
+/** A whole, in the shares a [Progress] counts in. */
+private const val PERCENT = 100
 
 /** The part of the page about server-driven UI. */
 internal const val SDUI = "sdui"

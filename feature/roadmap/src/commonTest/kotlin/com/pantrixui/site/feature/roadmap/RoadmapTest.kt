@@ -63,9 +63,10 @@ class RoadmapTest {
     @Test
     fun every_stage_has_one_column_and_server_driven_ui_counts_the_plan_s_steps() {
         assertEquals(Stage.entries.toList(), RoadmapSay.Columns.map { it.stage })
-        val sdui = RoadmapSay.Columns.single { it.stage == Stage.Next }.items.single()
-        assertEquals("0 of ${SduiSay.Steps.size} steps", sdui.progress?.label?.english)
-        assertEquals("${LibraryFacts.PLANNED_VERSION} · planned", sdui.version.english, "the version the plan names")
+        RoadmapSay.Columns.forEach { assertTrue(it.items.isNotEmpty(), "${it.stage} has something in it") }
+        val sdui = RoadmapSay.Columns.single { it.stage == Stage.Building }.items.single()
+        assertEquals("${SduiSay.STEPS_DONE} of ${SduiSay.Steps.size} steps", sdui.progress?.label?.english)
+        assertEquals(LibraryFacts.PLANNED_VERSION, sdui.version.english, "the version the plan names")
         assertEquals(Link.Section(SDUI), sdui.link)
         val considered = RoadmapSay.Columns.single { it.stage == Stage.Later }.items.filter {
             it.version.english ==

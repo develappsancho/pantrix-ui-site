@@ -26,6 +26,9 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   ve site o sayfayla açılır; yalnızca Compose Multiplatform için yazılmış bir sayfa bunu söyler.
 - **Pantrix UI Android:** `/android`'de Jetpack Compose kütüphanesinin sayfası: Compose Multiplatform'unkinden nerede
   ayrıldığı, bir ekran ikisi arasında taşınırken neyin değiştiği, demo uygulaması ve MCP sunucusu.
+- **Pantrix UI iOS:** `/ios`'ta SwiftUI kütüphanesinin sayfası: bir uygulamanın Swift paketini nasıl aldığı ve onunla
+  nasıl başladığı, Compose Multiplatform'unkinden nerede ayrıldığı, demosu ve bir kodlama asistanına verdikleri. Üst
+  çubuğun seçicisi, ana sayfa, Kurulum ve yol haritası oraya götürür.
 - **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix
   UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
   kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`
@@ -55,8 +58,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 - **Web'de geç açılan bir sayfa:** on beş saniye sonra sözleri okunsun diye gösterilir, uygulama onların altında
   yüklenmeyi sürdürür ve gelince sayfayı alır.
 - **Değişiklik günlüğü:** 1.x'in sözünü söyler: 1.x'in bir sürümüyle derlenen uygulama sonrakilerin hepsiyle derlenir.
-- **Yol haritası:** Jetpack Compose kütüphanesi bugün alınabilir, kendi 1.0.0'ıyla; SwiftUI kütüphanesi yapılıyor;
-  sunucu güdümlü UI 1.x için planlandı.
+- **Yol haritası:** Jetpack Compose ve SwiftUI kütüphaneleri bugün alınabilir, her biri kendi 1.0.0'ıyla; sunucu güdümlü
+  UI yapılıyor, üç kütüphanenin 1.1.0'ı için.
 
 ### Düzeltilenler
 

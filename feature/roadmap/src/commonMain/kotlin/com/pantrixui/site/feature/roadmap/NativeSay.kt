@@ -11,12 +11,12 @@ internal object NativeSay {
     val Title = Words("Take the Pantrix your project is written in", "Projenin yazıldığı Pantrix'i al")
     val Lead = BySize(
         Words(
-            "A Compose Multiplatform project takes Pantrix UI, and a native Android project Pantrix for Jetpack " +
-                "Compose. A native iOS project will take Pantrix for SwiftUI. The three are the same library: the " +
+            "A Compose Multiplatform project takes Pantrix UI, a native Android project Pantrix for Jetpack " +
+                "Compose, and a native iOS project Pantrix for SwiftUI. The three are the same library: the " +
                 "same components under the same names, the same tokens and presets, the same tags. What differs is " +
                 "the language and the toolkit.",
             "Bir Compose Multiplatform projesi Pantrix UI'ı, yerel bir Android projesi Jetpack Compose için " +
-                "Pantrix'i alır. Yerel bir iOS projesi SwiftUI için Pantrix'i alacak. Üçü aynı kütüphanedir: aynı " +
+                "Pantrix'i, yerel bir iOS projesi SwiftUI için Pantrix'i alır. Üçü aynı kütüphanedir: aynı " +
                 "adlarla aynı bileşenler, aynı tokenlar ve hazır ayarlar, aynı etiketler. Değişen, dil ve araç " +
                 "takımıdır."
         ),
@@ -36,14 +36,14 @@ internal object NativeSay {
         )
     )
 
-    /** The three libraries: today's first. */
+    /** The three libraries: the one for every platform first. */
     val Libraries = listOf(
         Library(
             project = Words("A Compose Multiplatform project", "Bir Compose Multiplatform projesi"),
             name = Words("Pantrix UI", "Pantrix UI"),
             body = Words(
-                "Today’s library: one Kotlin codebase for every platform.",
-                "Bugünkü kütüphane: her platform için tek bir Kotlin kod tabanı."
+                "One Kotlin codebase for every platform.",
+                "Her platform için tek bir Kotlin kod tabanı."
             ),
             release = LibraryFacts.RELEASE,
             targets = listOf(
@@ -75,12 +75,15 @@ internal object NativeSay {
                 "The same library written again in Swift, as SwiftUI views.",
                 "Swift'te, SwiftUI görünümleri olarak yeniden yazılan aynı kütüphane."
             ),
-            release = null,
+            release = LibraryFacts.IOS_RELEASE,
             targets = listOf(Words("iOS", "iOS")),
             file = "Checkout.swift · Swift",
             code = { label -> swift(label) }
         )
     )
+
+    /** What each library's sample is: code that is written today. */
+    val Today = Words("Today", "Bugün")
 
     /** The Swift sample's label: shorter on a phone. */
     val NoteLabel = BySize(Words("Note to the courier", "Kuryeye not"), phone = Words("Note", "Not"))
@@ -109,8 +112,8 @@ internal object NativeSay {
             "her platformun kendisi: TalkBack, VoiceOver, klavye, dokunma hedefleri"
         ),
         Words("Documents", "Belgeler") to Words(
-            "one site and one MCP server, every page with each library’s code",
-            "tek site ve tek MCP sunucusu, her sayfa her kütüphanenin koduyla"
+            "guides of its own, an MCP server and a skill for each, written from its sources",
+            "her birinin kendi rehberleri, MCP sunucusu ve becerisi, kendi kaynaklarından yazılır"
         )
     )
     val DiffRows = listOf(
@@ -157,13 +160,13 @@ internal object NativeSay {
 
     /** The Swift sample, its label [label]. */
     private fun swift(label: String) = listOf(
-        CodeLine("PantrixTheme(preset: .pantrix) {", TokenKind.Function),
+        CodeLine("PantrixTheme(preset: PantrixPreset()) {", TokenKind.Function),
         CodeLine("    PantrixTextArea(", TokenKind.Function),
-        CodeLine("        \"$label\",", TokenKind.StringLiteral),
         CodeLine("        text: \$note,"),
-        CodeLine("        maxLength: $NOTE_LENGTH", TokenKind.Number),
+        CodeLine("        label: \"$label\",", TokenKind.StringLiteral),
+        CodeLine("        maxLength: $NOTE_LENGTH,", TokenKind.Number),
+        CodeLine("        tagKey: \"courierNote\"", TokenKind.StringLiteral),
         CodeLine("    )"),
-        CodeLine("    .tagKey(\"courierNote\")", TokenKind.StringLiteral),
         CodeLine("}")
     )
 }
@@ -174,7 +177,7 @@ internal object NativeSay {
  * @property project the project it is for.
  * @property name what it is called.
  * @property body what it is.
- * @property release the version it can be taken in today, or null while it is being built.
+ * @property release the version it can be taken in today.
  * @property targets the platforms it runs on.
  * @property file where its sample stands.
  * @property code its sample, given the label a Swift field is called by.
@@ -183,21 +186,11 @@ internal class Library(
     val project: Words,
     val name: Words,
     val body: Words,
-    val release: String?,
+    val release: String,
     val targets: List<Words>,
     val file: String,
     val code: (String) -> List<CodeLine>
 ) {
-    /** Whether it can be taken today. */
-    val isOut: Boolean = release != null
-
     /** What its card says it is. */
-    val status: Words = if (release != null) {
-        Words("Available · $release", "Kullanılabilir · $release")
-    } else {
-        Words("Being built", "Yapılıyor")
-    }
-
-    /** What its sample is: today's code or a sketch. */
-    val note: Words = if (isOut) Words("Today", "Bugün") else Words("A sketch", "Bir taslak")
+    val status: Words = Words("Available · $release", "Kullanılabilir · $release")
 }

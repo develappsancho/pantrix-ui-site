@@ -125,7 +125,7 @@ private fun LibraryCard(
         modifier
             .clip(shape)
             .background(PantrixTheme.colors.surface)
-            .border(1.dp, libraryEdge(library), shape)
+            .border(1.dp, SiteTheme.colors.accentLine, shape)
     ) {
         LibraryWords(
             library,
@@ -151,7 +151,7 @@ private fun LibraryRow(library: Library) {
             .height(IntrinsicSize.Min)
             .clip(shape)
             .background(PantrixTheme.colors.surface)
-            .border(1.dp, libraryEdge(library), shape)
+            .border(1.dp, SiteTheme.colors.accentLine, shape)
     ) {
         LibraryWords(
             library,
@@ -171,16 +171,11 @@ private fun LibraryWords(
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
     val colors = PantrixTheme.colors
-    val (statusGround, statusInk) = if (library.isOut) {
-        colors.success.container to colors.success.onContainer
-    } else {
-        SiteTheme.colors.violet to SiteTheme.colors.onViolet
-    }
     val status = @Composable {
         Pill(
             library.status.of(language),
-            statusGround,
-            statusInk,
+            colors.success.container,
+            colors.success.onContainer,
             size = if (layout ==
                 SiteLayout.Phone
             ) {
@@ -236,7 +231,7 @@ private fun LibraryWords(
     }
 }
 
-/** A library's sample on its dark ground, under the file it is from and what it is: today's code or a sketch. */
+/** A library's sample on its dark ground, under the file it is from. */
 @Composable
 private fun LibraryCode(
     library: Library,
@@ -258,11 +253,7 @@ private fun LibraryCode(
         ) {
             val type = strong(if (phone) 11.5.sp else 12.sp, FontWeight.Bold)
             PantrixText(text = library.file, style = type, color = code.comment, modifier = Modifier.weight(1f))
-            PantrixText(
-                text = library.note.of(language),
-                style = type,
-                color = if (library.isOut) TODAY_INK else SKETCH_INK
-            )
+            PantrixText(text = NativeSay.Today.of(language), style = type, color = TODAY_INK)
         }
         CodeLines(
             library.code(NativeSay.NoteLabel.of(layout).of(language)),
@@ -563,11 +554,6 @@ private fun VersionWords(version: Version) {
     PantrixText(text = version.title.of(language), style = strong(15.sp, FontWeight.Bold), color = colors.textPrimary)
     PantrixText(text = version.body.of(language), style = small(13.5.sp), color = colors.textSecondary)
 }
-
-/** The edge of a library's card: the brand's for one that is out, the quiet one for one to come. */
-@Composable
-private fun libraryEdge(library: Library): Color =
-    if (library.isOut) SiteTheme.colors.accentLine else PantrixTheme.colors.border
 
 private const val BIG_HEADING_LINE = 1.1f
 private const val DESKTOP_CODE_LINE = 1.75f

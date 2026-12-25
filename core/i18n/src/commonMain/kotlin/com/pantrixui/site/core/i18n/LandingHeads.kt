@@ -48,6 +48,19 @@ object LandingHeads {
         )
     )
 
+    /** The start page of the library for SwiftUI, `/ios`. */
+    val Ios = LandingHead(
+        title = Words("SwiftUI design system", "SwiftUI tasarım sistemi"),
+        description = Words(
+            "Pantrix UI iOS, the design system for an app written in Swift and SwiftUI: ${LibraryFacts.COMPONENTS} " +
+                "components on Apple's frameworks alone, from iOS ${LibraryFacts.IOS_MIN} on, as a Swift package " +
+                "that asks for no token.",
+            "Pantrix UI iOS, Swift ve SwiftUI ile yazılan bir uygulamanın tasarım sistemi: yalnızca Apple'ın " +
+                "çatıları üstünde ${LibraryFacts.COMPONENTS} bileşen, iOS ${LibraryFacts.IOS_MIN}'den başlayarak, " +
+                "jeton istemeyen bir Swift paketi olarak."
+        )
+    )
+
     /** The components by group, `/components`. */
     val Components = LandingHead(
         title = Words("Components", "Bileşenler"),
@@ -167,6 +180,7 @@ object LandingHeads {
     fun of(route: Route): LandingHead? = when (route) {
         Route.Home -> Home
         Route.Android -> Android
+        Route.Ios -> Ios
         Route.Components -> Components
         Route.Foundations -> Foundations
         Route.Theme -> Theme

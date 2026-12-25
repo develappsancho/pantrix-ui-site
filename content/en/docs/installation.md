@@ -7,7 +7,7 @@ section: Getting started
 ## What it needs {#requirements}
 
 :::callout
-**An app for Android alone, on Jetpack Compose, takes Pantrix UI Android:** the same components in a package of their own, from Android 7.0, with no token. [Its installation](/android/docs/installation).
+**An app for one platform alone takes a library of its own,** the same components with no token: [Pantrix UI Android](/android/docs/installation) for Jetpack Compose, from Android 7.0, and [Pantrix UI iOS](/ios) for SwiftUI, from iOS 18.
 :::
 
 :::facts

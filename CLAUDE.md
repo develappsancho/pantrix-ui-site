@@ -53,6 +53,8 @@ are the owner's on top of them.
   documentation, the components, the guides and the changelog have a page for each library; the search, Foundations,
   Adaptive UI, the theme builder and the pages for assistants are one page that speaks for the one chosen
   (`Words.orOfAndroid`, `Block.Code.inLibrary`). What is Compose Multiplatform's alone says so (`LibraryNotice`).
+  Pantrix UI iOS, for SwiftUI, has its start page alone (`/ios`, 2026-12-25), which the switch opens and does not
+  choose: `docs/OPEN_ITEMS` says what it waits for.
 
 ## Project map
 
@@ -72,7 +74,7 @@ are the owner's on top of them.
 | `feature/docs` | A page of the documentation (`DocViewModel`, `DocScreen`, `DocRoute`), a guide (`GuideArticle`), the guides (`GuidesScreen`), the changelog (`ChangelogScreen`) and the page for an address with no page; `sketch/`: each guide's live sketch, Pantrix's own components running on the page (`GuideSketches` maps them to the guides' keys; those that differ in an Android app in `AndroidSketches`) |
 | `feature/components` | The components' grid (`ComponentsScreen`) and a component's page (`ComponentScreen`): its examples live and as code (`ExamplePreview`, from the live examples the build writes), how it works, its API, its styles and colours on each platform (`StyleValues`), accessibility, tags and changes |
 | `feature/home` | The landing page: hero, live showcase, the choice of a project (`HomeProjects`), sections, its end (`HomeWords` holds its words) |
-| `feature/android` | The start page of Pantrix UI Android (`/android`): a form drawn as Android draws it, the two libraries compared, the same screen in both, the demo and the MCP server |
+| `feature/libraries` | The start pages of the libraries for one platform, one layout (`LibraryStart`) in the words of each: Pantrix UI Android's (`/android`, `AndroidSay`) and Pantrix UI iOS's (`/ios`, `IosSay`): a form drawn as the platform draws it, the two libraries compared, the same screen in both, the demo and what an assistant is given; `/ios` has the steps of starting too, since the site has no Installation of SwiftUI's |
 | `feature/foundations` | Foundations: colours, type, spacing, shapes, icon sizes, elevation, shadows, motion and density, each read live from the theme |
 | `feature/theme` | The theme builder: controls, a live preview and the `DesignPreset` it writes as Kotlin, copied or downloaded (`ThemeBuilder`, `PresetCode`) |
 | `feature/adaptive` | Adaptive UI: the window simulator, which draws the library's real scaffolds in a `PantrixWindowFrame` (`Simulator`, `SimApps`) |
@@ -130,10 +132,10 @@ are the owner's on top of them.
   `/mcp`, the build machine's paths in the Wasm); `deploy/deploy.sh stop` stops it. The owner's other containers run
   in the same Docker: touch only the stack `pantrix-ui-site`.
 - The pages' screenshots, when a page's look changes: `./gradlew :app:shared:verifyRoborazziJvm` (about six minutes).
-  `PageScreenshotTest` draws one page of each kind (17; a component's page, a guide, the changelog, the theme
-  builder, Introduction, the AI page and detekt's settings with Jetpack Compose chosen; and the home page, `/android`
-  and Installation in Turkish too) at 1440×900, 834×1194 and 390×844, and the home page at 951×669 too (a foldable
-  open on its side), light and dark, on the desktop's Skia: 170 images in `app/shared/screenshots/jvm/`. A change that
+  `PageScreenshotTest` draws one page of each kind (18; a component's page, a guide, the changelog, the theme
+  builder, Introduction, the AI page and detekt's settings with Jetpack Compose chosen; and the home page, `/android`,
+  `/ios` and Installation in Turkish too) at 1440×900, 834×1194 and 390×844, and the home page at 951×669 too (a foldable
+  open on its side), light and dark, on the desktop's Skia: 182 images in `app/shared/screenshots/jvm/`. A change that
   is meant is recorded again with `recordRoborazziJvm`, and the dark images are looked at too. A plain `jvmTest` leaves
   them out (`site.screenshots`). The system's theme and the screen's clock are fixed in the test, so a picture changes
   with neither the machine nor the day.
@@ -148,6 +150,9 @@ are the owner's on top of them.
   the demo's size, and `ANDROID_COMPOSE_BOM`), the content's own lines (`introduction.md`, `installation.md`,
   `ai-assistants.md` and `compatibility.md` in `content/*/android/docs/`), and the rough sizes of its files in
   `FilesSay`. An app takes it from a Maven repository with no token.
+- When Pantrix UI iOS's version changes: `LibraryFacts.IOS_RELEASE` with the lines under it (the lowest iOS, Xcode, its
+  guides and its demo's pages), counted by hand in the release's README and documents: the build takes nothing of it. The
+  Swift on `/ios` (`IosSay`) and on the roadmap (`NativeSay`) is compiled with the released package before it is changed.
 - When a library's guides change: take its new version (a release, or a `-SNAPSHOT` published to `mavenLocal`), run
   `./gradlew :core:content:writeGuidePages` and look at the diff of `content/*/docs/guides/` and
   `content/*/android/docs/guides/` before handing it over. A new guide needs its line in `GuideCatalogue`, one in

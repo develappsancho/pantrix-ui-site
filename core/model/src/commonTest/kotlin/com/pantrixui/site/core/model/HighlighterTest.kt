@@ -41,6 +41,28 @@ class HighlighterTest {
     }
 
     @Test
+    fun swift_has_words_of_its_own_and_a_call_after_a_colon_is_a_name_to_look_for() {
+        val swift = Highlighter.lines(
+            "@main\nstruct ShopApp: App {\n    var body: some Scene { PantrixTheme(style: Look(size: 4)) { } }\n}",
+            "swift"
+        )
+        assertEquals(
+            listOf(
+                "@main" to TokenKind.Annotation,
+                "struct" to TokenKind.Keyword,
+                "ShopApp" to TokenKind.Function,
+                "var" to TokenKind.Keyword,
+                "some" to TokenKind.Keyword,
+                "Scene" to TokenKind.Function,
+                "PantrixTheme" to TokenKind.Function,
+                "Look" to TokenKind.Function,
+                "4" to TokenKind.Number
+            ),
+            swift.flatten().filter { it.kind != TokenKind.Plain }.map { it.text to it.kind }
+        )
+    }
+
+    @Test
     fun a_comment_over_two_lines_is_cut_into_its_lines() {
         assertEquals(
             listOf(listOf(Token("/* one", TokenKind.Comment)), listOf(Token("two */", TokenKind.Comment))),

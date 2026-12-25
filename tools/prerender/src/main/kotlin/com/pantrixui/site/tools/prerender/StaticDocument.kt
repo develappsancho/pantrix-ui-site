@@ -130,6 +130,7 @@ internal class StaticDocument(
             strings.download to Route.Download,
             strings.references to Route.References,
             Library.Android.title to Route.Android,
+            LibraryFacts.IOS_TITLE to Route.Ios,
             strings.changelog to Route.Changelog
         ).joinToString(" ") { (words, route) -> html.link(SiteRoutes.pathOf(route), Html.text(words)) }
         val switch = other?.let {

@@ -15,7 +15,7 @@ section: Başlarken
 :::
 
 :::callout
-**Yalnızca Android için, Jetpack Compose'la yazılan bir uygulama asistanına kendi kütüphanesinin sunucusunu verir;** böylece ona bu kütüphanenin paketleri söylenmez. [Onun sayfası](/android/docs/ai-assistants).
+**Yalnızca tek bir platform için yazılan bir uygulama asistanına kendi kütüphanesinin sunucusunu verir;** böylece ona bu kütüphanenin paketleri söylenmez: [Jetpack Compose'un sayfası](/android/docs/ai-assistants) ve [SwiftUI'ın sayfası](/ios/docs/ai-assistants).
 :::
 
 ## Kurmak {#setup}

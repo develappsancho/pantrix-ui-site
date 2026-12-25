@@ -11,7 +11,7 @@ Adım adım yayın [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md)'dedir; bu belge, o adım
 Site iki parçadan oluşur, ikisi de bu depodan derlenir:
 
 *   **Sitenin dosyaları:** Gradle'ın derlediği web uygulaması (Kotlin/Wasm ile Compose; Wasm sürümünü çalıştıramayan bir tarayıcı için Kotlin/JS ile de), her sayfanın statik HTML'i (902 sayfa ve 404 sayfası), paylaşım görselleri, `sitemap.xml`, `robots.txt` ve her kütüphanenin `llms.txt`'si. Toplam yaklaşık 180 MB. Bunlar değişmeyen dosyalardır: onları sunan şeyin yalnızca göndermesi gerekir, hesaplayacağı bir şey yoktur.
-*   **Sitenin sunucusu:** Spring Boot üzerinde, kütüphanenin MCP sunucusunu `/mcp` adresinde, Jetpack Compose kütüphanesininkini `/mcp/android` adresinde HTTP ile sunan küçük bir uygulama. Kodlama asistanları (Claude Code, Cursor…) kütüphanenin belgelerini buradan sorar. Bu, çalışan koddur.
+*   **Sitenin sunucusu:** Spring Boot üzerinde, kütüphanenin MCP sunucusunu `/mcp` adresinde, Jetpack Compose kütüphanesininkini `/mcp/android`, SwiftUI kütüphanesininkini `/mcp/ios` adresinde HTTP ile sunan küçük bir uygulama. Kodlama asistanları (Claude Code, Cursor…) kütüphanenin belgelerini buradan sorar. Bu, çalışan koddur.
 
 İkisi iki ayrı konteynerde, tek bir Docker Compose yığınında çalışır. Dışarıdan gelen her istek önce nginx'e uğrar: dosyaları nginx kendisi verir, `/mcp`'yi arkadaki sunucuya geçirir.
 
@@ -45,7 +45,7 @@ flowchart LR
 | `web` (nginx) | Sitenin dosyalarını sunar, `/mcp`'yi sunucuya geçirir, `www`'yi ana ada yönlendirir | Konteyner | Yalnızca Traefik'e (lokalde `localhost:4004`'e) |
 | `server` (Spring Boot) | MCP mesajlarını yanıtlar | Konteyner | Hayır: yalnızca nginx ulaşır |
 
-> **Tek kapı ilkesi.** Yığına tek bir kapıdan girilir: nginx. Sunucunun portu hiçbir yere yayımlanmaz; ona ancak nginx'in izin verdiği tek yol, altındaki `/mcp/android` ile `/mcp`, ulaşır.
+> **Tek kapı ilkesi.** Yığına tek bir kapıdan girilir: nginx. Sunucunun portu hiçbir yere yayımlanmaz; ona ancak nginx'in izin verdiği tek yol, altındaki `/mcp/android` ve `/mcp/ios` ile `/mcp`, ulaşır.
 
 ## 2. Bir İsteğin Yolu
 
@@ -170,7 +170,7 @@ Ayarların hepsi tek bir dosyadadır: [`deploy/web/default.conf.template`](../..
 | Markdown | `location ~* \.md$`, `default_type text/markdown` | nginx `.md` için bir tür bilmez ve dosyayı kaydedilecek bir dosya olarak gönderir; kodlama asistanlarının belgeleri (beceri, API başvuruları) tarayıcıda okunan metin olarak, UTF-8'le gider |
 | Sıkıştırma | `gzip_static on` | Dosyaların `.gz` kopyaları imaj yapılırken bir kez hazırlanır; nginx her istekte yeniden sıkıştırmaz, hazırını gönderir |
 | Önbellek | `map $uri $site_cache` ve `Cache-Control` | Bölüm 8: adı içeriğinin karması olan dosya bir yıl, diğerleri her seferinde sorulur |
-| `/mcp`'yi geçirmek | `location ~ ^/mcp(/android)?$`, `proxy_pass` | Sunucu dışarıya kapalı kalır; nginx yalnızca bu iki adresi ona iletir |
+| `/mcp`'yi geçirmek | `location ~ ^/mcp(/android|/ios)?$`, `proxy_pass` | Sunucu dışarıya kapalı kalır; nginx yalnızca bu üç adresi ona iletir |
 | İkinci ad | `server_name www.${SITE_HOST}`, `return 301` | `www.pantrixui.com` kalıcı olarak `pantrixui.com`'a gider: sitenin tek bir adı olur (bölüm 6.2) |
 | Boyut sınırı | `client_max_body_size 64k` | 64 KB'tan büyük bir mesaj sunucuya ulaşmadan reddedilir (413) |
 | İstek sınırı | `limit_req_zone`, `limit_req` | Bir adres `/mcp`'ye saniyede en çok 10 kez sorar, bir kerede 20 isteklik bir taşma geçer; ötesini nginx 429'la kendisi yanıtlar ve istek sunucuya hiç ulaşmaz |
@@ -390,7 +390,7 @@ Bir ziyaretçi, ilk açılışta uygulama için 23 MB yerine yaklaşık 7 MB ind
 
 *   **Tek kapı:** Dışarıya yalnızca `web` açıktır; `server`'ın portu hiçbir yere yayımlanmaz.
 *   **Yetkisiz kullanıcı:** Sunucu, root değil, hiçbir yetkisi olmayan bir kullanıcıyla (`65534`, nobody) çalışır.
-*   **Sınırlar:** Mesaj 64 KB'ı aşamaz (nginx), yanıt 30 saniyeyi aşamaz (sunucu). Bir adres `/mcp`'ye saniyede 10 kez, bir kerede 20'lik bir taşmayla sorabilir; ötesine nginx 429 döner. Sunucunun belleği 512 MB'la sınırlıdır, Java'nın yığını bunun dörtte üçüdür; bellek biterse sunucu durur ve Docker onu yeniden başlatır.
+*   **Sınırlar:** Mesaj 64 KB'ı aşamaz (nginx), yanıt 30 saniyeyi aşamaz (sunucu). Bir adres `/mcp`'ye saniyede 10 kez, bir kerede 20'lik bir taşmayla sorabilir; ötesine nginx 429 döner. Sunucunun belleği 640 MB'la sınırlıdır, Java'nın yığını bunun beşte üçüdür (384 MB): üç kütüphanenin belgeleri oradadır; bellek biterse sunucu durur ve Docker onu yeniden başlatır.
 *   **Kaynak denetimi:** Başka bir sitenin sayfasından, tarayıcıyla gelen bir MCP isteği reddedilir (403). Asistanların kendi süreçleri bir kaynak (Origin) göndermez ve yanıtlanır.
 *   **İmajlarda sır yok:** İmajlarda yalnızca derlenmiş çıktı vardır. GitHub Packages'ın anahtarı derleyen makinede kalır; imajlar bu yüzden herkese açık olabilir.
 *   **Başlıklar:** `X-Content-Type-Options: nosniff` (tarayıcı bir dosyanın türünü tahmin etmez), `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` (site başka bir sitenin çerçevesine konamaz), `server_tokens off` (nginx'in sürümü söylenmez).

@@ -12,7 +12,8 @@ class SiteAddressTest {
         assertTrue(origin.startsWith("https://") || origin.startsWith("http://"), origin)
         assertFalse(origin.endsWith("/"), origin)
         assertEquals("$origin/mcp", SiteAddress.mcp)
-        assertEquals("$origin/mcp/android", SiteAddress.mcpAndroid)
+        assertEquals("$origin/mcp/android", SiteAddress.mcpOf(Library.Android))
+        assertEquals("$origin/mcp/ios", SiteAddress.mcpOf(Library.Ios))
         assertEquals(origin.substringAfter("://"), SiteAddress.host)
     }
 

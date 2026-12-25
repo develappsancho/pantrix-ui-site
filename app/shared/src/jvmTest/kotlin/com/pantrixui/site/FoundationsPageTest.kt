@@ -8,9 +8,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -62,6 +64,12 @@ class FoundationsPageTest {
                 .fetchSemanticsNodes().single().size.height
         }
         assertTrue(heights[0] < heights[1] && heights[1] < heights[2], "$heights")
+    }
+
+    @Test
+    fun it_speaks_swift_to_a_reader_of_the_library_for_swiftui() = siteAt(Route.Foundations, library = Library.Ios) {
+        until("iOS's own type") { words().any { "Dynamic Type" in it } }
+        assertEquals(emptyList(), kotlins())
     }
 
     @Test

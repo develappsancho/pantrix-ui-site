@@ -14,9 +14,11 @@ import kotlin.test.assertTrue
  */
 class McpAskRepositoryTest {
     private val mcp = PantrixMcp.http()
-    private val repository = McpAskRepository(address = "/mcp") { _, body, headers ->
-        mcp.answer("POST", headers + ("Content-Type" to JSON), body).takeIf { it.status == OK }?.body
-    }
+    private val repository = McpAskRepository(
+        McpClient(address = "/mcp") { _, body, headers ->
+            mcp.answer("POST", headers + ("Content-Type" to JSON), body).takeIf { it.status == OK }?.body
+        }
+    )
 
     @Test
     fun a_component_is_found_by_its_words_in_either_language_and_said_in_the_one_asked_for() = runTest {

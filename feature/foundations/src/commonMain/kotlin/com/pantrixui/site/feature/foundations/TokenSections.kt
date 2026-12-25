@@ -47,9 +47,15 @@ import com.pantrixui.foundation.token.shape.PantrixShapes
 import com.pantrixui.site.core.designsystem.PantrixPreset
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.FoundationSection
+import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.entryName
+import com.pantrixui.site.core.model.measuredIn
+import com.pantrixui.site.core.model.unit
 import kotlin.math.roundToInt
 
 /** The type: each of the theme's roles saying something in itself, with its size, its line and its weight. */
@@ -73,8 +79,10 @@ internal fun TypeSection(modifier: Modifier) {
         if (layout != SiteLayout.Phone) {
             val lead = if (layout == SiteLayout.Desktop) {
                 FoundationsSay.TypeLead.orOfAndroid(FoundationsSay.TypeLeadOnAndroid)
+                    .orOfIos(FoundationsSay.TypeLeadOnIos)
             } else {
                 FoundationsSay.TypeLeadShort.orOfAndroid(FoundationsSay.TypeLeadShortOnAndroid)
+                    .orOfIos(FoundationsSay.TypeLeadShortOnAndroid)
             }
             Lead(lead.of(language))
         }
@@ -96,9 +104,12 @@ private fun TypeRow(
 ) {
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
-    val said = FoundationsSay.samples[name]
-    val sample =
-        (if (name == "display") said?.orOfAndroid(FoundationsSay.DisplayOnAndroid) else said)?.of(language).orEmpty()
+    val said = FoundationsSay.samples.getValue(name)
+    val sample = when (name) {
+        "display" -> said.orOfAndroid(FoundationsSay.DisplayOnAndroid).orOfIos(FoundationsSay.DisplayOnIos)
+        "code" -> said.orOfIos(FoundationsSay.CodeInSwift)
+        else -> said
+    }.of(language)
     val spec = "$name · ${style.fontSize.value.roundToInt()}/${style.lineHeight.value.roundToInt()}" +
         if (layout == SiteLayout.Tablet) "" else weightName(style.fontWeight)?.let { " $it" }.orEmpty()
     val specStyle = mono(if (layout == SiteLayout.Desktop) 12.sp else 11.5.sp)
@@ -176,7 +187,7 @@ internal fun SpacingSection(modifier: Modifier) {
             SiteLayout.Desktop -> {
                 Lead(
                     FoundationsSay.SpacingLeadStart.of(language),
-                    "PantrixTheme.spacing",
+                    if (LocalLibrary.current == Library.Ios) "theme.spacing" else "PantrixTheme.spacing",
                     FoundationsSay.SpacingLeadEnd.of(language)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -195,14 +206,14 @@ internal fun SpacingSection(modifier: Modifier) {
                                 color = PantrixTheme.colors.textPrimary
                             )
                             PantrixText(
-                                text = "${size.value.roundToInt()}dp",
+                                text = "${size.value.roundToInt()}${LocalLibrary.current.unit}",
                                 style = strong(12.sp, FontWeight.Medium),
                                 color = SiteTheme.colors.muted
                             )
                         }
                     }
                 }
-                Note(FoundationsSay.SpacingTablet.of(language))
+                Note(FoundationsSay.SpacingTablet.measuredIn(LocalLibrary.current).of(language))
             }
 
             SiteLayout.Phone -> {
@@ -211,7 +222,7 @@ internal fun SpacingSection(modifier: Modifier) {
                         SpacingRow(name, size, nameWidth = 48.dp, valueWidth = 40.dp)
                     }
                 }
-                Note(FoundationsSay.SpacingPhone.of(language))
+                Note(FoundationsSay.SpacingPhone.measuredIn(LocalLibrary.current).of(language))
             }
         }
     }
@@ -232,7 +243,7 @@ private fun SpacingRow(
             modifier = Modifier.width(nameWidth)
         )
         PantrixText(
-            text = "${size.value.roundToInt()}dp",
+            text = "${size.value.roundToInt()}${LocalLibrary.current.unit}",
             style = strong(13.sp, FontWeight.Medium),
             color = SiteTheme.colors.muted,
             modifier = Modifier.width(valueWidth)
@@ -275,17 +286,22 @@ internal fun ShapeSection(modifier: Modifier) {
     )
     Section(FoundationSection.Shape.title.of(language), modifier) {
         if (layout == SiteLayout.Desktop) {
-            Lead(FoundationsSay.ShapeLeadStart.of(language), "ShapeRole", FoundationsSay.ShapeLeadEnd.of(language))
+            Lead(
+                FoundationsSay.ShapeLeadStart.of(language),
+                roleName("ShapeRole"),
+                FoundationsSay.ShapeLeadEnd.of(language)
+            )
         }
         val columns = if (layout == SiteLayout.Phone) PHONE_SHAPES else roles.size + 1
         val pill = if (layout == SiteLayout.Desktop) FoundationsSay.APill else FoundationsSay.APillShort
+        val library = LocalLibrary.current
         val tiles = roles.map { (name, shape, pantrix) ->
             val measure = when (layout) {
-                SiteLayout.Desktop -> "${radius(shape)}dp · Pantrix ${radius(pantrix)}dp"
-                else -> "${radius(shape)} · ${radius(pantrix)}dp"
+                SiteLayout.Desktop -> "${radius(shape)}${library.unit} · Pantrix ${radius(pantrix)}${library.unit}"
+                else -> "${radius(shape)} · ${radius(pantrix)}${library.unit}"
             }
-            Triple(name, measure, shape)
-        } + Triple("Full", pill.of(language), PantrixTheme.shapes.full)
+            Triple(library.entryName(name), measure, shape)
+        } + Triple(library.entryName("Full"), pill.of(language), PantrixTheme.shapes.full)
         Grid(tiles, columns, gap = if (layout == SiteLayout.Desktop) 14.dp else 12.dp) { (name, measure, shape), tile ->
             ShapeTile(name, measure, shape, tile)
         }
@@ -362,14 +378,14 @@ internal fun IconSizeSection(modifier: Modifier) {
         if (layout == SiteLayout.Desktop) {
             Lead(
                 FoundationsSay.IconSizeLeadStart.of(language),
-                "IconSizeRole",
+                roleName("IconSizeRole"),
                 FoundationsSay.IconSizeLeadEnd.of(language)
             )
         }
         Steps(steps, onGround = false) { (name, size), tile ->
             StepCard(
                 name = name,
-                measure = "${size.value.roundToInt()}dp",
+                measure = "${size.value.roundToInt()}${LocalLibrary.current.unit}",
                 modifier = tile.border(1.dp, PantrixTheme.colors.border, STEP_SHAPE)
             ) {
                 PantrixIcon(
@@ -401,7 +417,7 @@ internal fun ElevationSection(modifier: Modifier) {
             val edge = if (flat) ", ${FoundationsSay.ABorder.of(language)}" else ""
             StepCard(
                 name = name,
-                measure = "${height.value.roundToInt()}dp$edge",
+                measure = "${height.value.roundToInt()}${LocalLibrary.current.unit}$edge",
                 modifier = tile.then(
                     if (flat) {
                         Modifier.border(1.dp, PantrixTheme.colors.border, STEP_SHAPE)
@@ -430,8 +446,10 @@ internal fun ShadowSection(modifier: Modifier) {
         if (SiteTheme.layout == SiteLayout.Desktop) {
             Lead(
                 FoundationsSay.ShadowLeadStart.of(language),
-                "ShadowRole",
-                FoundationsSay.ShadowLeadEnd.orOfAndroid(FoundationsSay.ShadowLeadEndOnAndroid).of(language)
+                roleName("ShadowRole"),
+                FoundationsSay.ShadowLeadEnd.orOfAndroid(FoundationsSay.ShadowLeadEndOnAndroid)
+                    .orOfIos(FoundationsSay.ShadowLeadEndOnAndroid)
+                    .of(language)
             )
         }
         Steps(steps, onGround = true) { (name, shadow), tile ->
@@ -439,7 +457,7 @@ internal fun ShadowSection(modifier: Modifier) {
             StepCard(
                 name = name,
                 measure = "y ${widest.offsetY.value.roundToInt()} · ${FoundationsSay.Blur.of(language)} " +
-                    "${widest.blur.value.roundToInt()}dp",
+                    "${widest.blur.value.roundToInt()}${LocalLibrary.current.unit}",
                 modifier = tile.pantrixShadow(shadow, STEP_SHAPE)
             )
         }
@@ -611,8 +629,10 @@ internal fun DensitySection(modifier: Modifier) {
     Section(FoundationSection.Density.title.of(language), modifier) {
         val lead = if (layout == SiteLayout.Desktop) {
             FoundationsSay.DensityLead.orOfAndroid(FoundationsSay.DensityLeadOnAndroid)
+                .orOfIos(FoundationsSay.DensityLeadOnIos)
         } else {
             FoundationsSay.DensityLeadShort.orOfAndroid(FoundationsSay.DensityLeadShortOnAndroid)
+                .orOfIos(FoundationsSay.DensityLeadShortOnIos)
         }
         Lead(lead.of(language))
         DensityButtons()
@@ -640,7 +660,7 @@ private fun DensityButtons() {
         PantrixText(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = PantrixTheme.colors.textPrimary, fontWeight = FontWeight.ExtraBold)) {
-                    append(FoundationsSay.name(density))
+                    append(LocalLibrary.current.entryName(density.name))
                 }
                 append(" · ${PantrixTheme.strings.decimal(density.scale, fractionDigits = 2)}")
             },
@@ -672,6 +692,10 @@ private fun DensityButtons() {
         }
     }
 }
+
+/** A role's type as the library's code names it: `ShapeRole`, with the prefix every type has in Swift. */
+@Composable
+private fun roleName(name: String): String = if (LocalLibrary.current == Library.Ios) "Pantrix$name" else name
 
 /** A frame around rows: a line around them and the room's corners. */
 @Composable

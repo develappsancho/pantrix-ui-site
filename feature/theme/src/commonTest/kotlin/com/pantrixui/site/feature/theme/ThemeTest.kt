@@ -16,6 +16,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -102,7 +103,7 @@ class ThemeTest {
         assertEquals(PantrixDensity.Comfortable, reset.density)
         assertEquals(PlatformType.Ios, reset.platform, "the preview's platform and theme stay")
         assertTrue(reset.dark)
-        model.onAction(ThemeAction.CopyKotlin)
+        model.onAction(ThemeAction.CopyCode)
         val copy = model.effects.first()
         assertIs<ThemeEffect.Copy>(copy)
         assertTrue(copy.text.startsWith("object PantrixPreset : DesignPreset {"))
@@ -135,5 +136,28 @@ class ThemeTest {
         assertEquals(Library.Android, model.state.value.library)
         model.onAction(ThemeAction.ShowLibrary(Library.Multiplatform))
         assertEquals(PlatformType.Ios, model.state.value.shownPlatform, "and the platform picked before comes back")
+    }
+
+    /** What the builder writes for Pantrix UI iOS was compiled with its release, in each typeface. */
+    @Test
+    fun the_preset_is_written_in_swift_for_the_library_for_swiftui() = runTest(dispatcher) {
+        val model = ThemeViewModel(Library.Ios)
+        model.onAction(ThemeAction.Name("Harbor \"blue\""))
+        model.onAction(ThemeAction.PickDensity(PantrixDensity.Compact))
+        with(model.state.value) {
+            val swift = presetText(this)
+            assertTrue(swift.startsWith("import PantrixFoundation\nimport SwiftUI\n\nstruct HarborbluePreset"), swift)
+            assertTrue("let name = \"Harbor \\\"blue\\\"\"" in swift, "a quote in the name stays inside it")
+            assertTrue("color: argb(0xFF2264FF), onColor: argb(0xFFFFFFFF)," in swift, swift)
+            assertFalse("DesignPreset {" in swift.substringAfter("PantrixDesignPreset"), "no Kotlin among it")
+            assertEquals(1, swift.lines().count { it.startsWith("struct ") })
+            assertEquals("HarborbluePreset.swift", fileName)
+            assertEquals("PantrixTheme(preset: HarborbluePreset(), density: .compact)", call)
+            assertEquals(listOf(PlatformType.Ios), platforms)
+        }
+        model.onAction(ThemeAction.PickFace(Face.Own))
+        assertTrue("PantrixTypography(typeface: Self.brand)" in presetText(model.state.value))
+        val roles = presetText(model.state.value).lines().count { "PantrixColor(" in it }
+        assertEquals(12, roles, "six roles in light and in dark")
     }
 }

@@ -423,6 +423,9 @@ internal class SiteScreen(
         return shown.height >= node.whole.height - EDGE && shown.width >= node.whole.width - EDGE
     }
 
+    /** The words on the screen that are Kotlin's or Android's, which a reader who chose SwiftUI is not told. */
+    fun kotlins(): List<String> = words().filter { KOTLINS.containsMatchIn(it) }
+
     /** Where the node [matcher] finds stands in the window, whole, wherever the page is scrolled to. */
     fun place(matcher: SemanticsMatcher): Rect = nodeOf(matcher)?.whole ?: Rect.Zero
 
@@ -517,3 +520,6 @@ private val SemanticsNode.scrollsSideways: Boolean
 
 private fun Rect.contains(other: Rect): Boolean =
     other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
+
+/** What Compose's code and Android's words are known by: `Modifier`, `stringResource`, a length in dp. */
+private val KOTLINS = Regex("Android|Modifier|WindowInsets|stringResource|Res\\.|androidx|\\d ?dp\\b")

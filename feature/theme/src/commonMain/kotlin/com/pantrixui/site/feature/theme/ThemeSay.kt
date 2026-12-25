@@ -6,16 +6,23 @@ import com.pantrixui.site.core.model.Words
 /** The theme builder's words, in each language. */
 internal object ThemeSay {
     val Title = Words("Theme builder", "Tema oluşturucu")
-    val SubtitleStart = Words("A ", "Kotlin olarak alınan bir ")
-    val SubtitleEnd = Words(" you take away as Kotlin", "")
+
+    /** What stands before and after the preset's type in the page's subtitle: what is taken away, and in what code. */
+    fun subtitle(code: String): Pair<Words, Words> =
+        Words("A ", "$code olarak alınan bir ") to Words(" you take away as $code", "")
+
     val StartAgain = Words("Start again from Pantrix", "Pantrix'ten yeniden başla")
-    val CopyKotlin = Words("Copy Kotlin", "Kotlin'i kopyala")
+
+    /** What the button that copies the preset's [code], Kotlin or Swift, says. */
+    fun copy(code: String) = Words("Copy $code", "$code'i kopyala")
+
     val Copied = Words("Copied", "Kopyalandı")
 
-    /** What the button that hands the reader the Kotlin as [fileName] says. */
+    /** What the button that hands the reader the code as [fileName] says. */
     fun download(fileName: String) = Words("Download $fileName", "$fileName dosyasını indir")
 
-    val SeeTheKotlin = Words("See the Kotlin", "Kotlin'i gör")
+    fun see(code: String) = Words("See the $code", "$code'i gör")
+
     val Close = Words("Close", "Kapat")
 
     // The controls.

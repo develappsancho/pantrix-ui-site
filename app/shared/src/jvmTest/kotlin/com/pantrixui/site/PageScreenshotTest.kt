@@ -55,7 +55,13 @@ class PageScreenshotTest {
 
     /** A page that speaks for the library chosen, for a reader of SwiftUI's, which it has nothing of yet. */
     @Test
-    fun page_with_none_of_swiftui() = capture("foundations_ios", Route.Foundations, library = Library.Ios)
+    fun foundations_for_swiftui() = capture("foundations_ios", Route.Foundations, library = Library.Ios)
+
+    @Test
+    fun adaptive_for_swiftui() = capture("adaptive_ios", Route.Adaptive, library = Library.Ios)
+
+    @Test
+    fun ai_for_swiftui() = capture("ai_ios", Route.Ai, library = Library.Ios)
 
     @Test
     fun guide_of_jetpack_compose() =

@@ -83,11 +83,6 @@ class SiteRoutesTest {
         assertEquals(SiteLocation(Language.Turkish, Route.Ios, Library.Ios), SiteRoutes.locationOf("/tr/ios"))
         val none = SiteRoutes.locationOf("/ios/docs/guides/material3")
         assertEquals(Route.NotFound("/ios/docs/guides/material3"), none.route, "a guide it has none of")
-        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Doc("installation")))
-        assertEquals(Library.Multiplatform, Library.Ios.shownAt(Route.Foundations))
-        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Component("button")))
-        assertEquals(Library.Ios, Library.Ios.shownAt(Route.Roadmap))
-        assertEquals(Library.Android, Library.Android.shownAt(Route.Foundations))
     }
 
     @Test

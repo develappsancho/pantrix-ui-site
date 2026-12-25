@@ -111,4 +111,16 @@ class AdaptiveTest {
         assertTrue(AdaptiveSay.helpers(android).none { "isTouch" in it.second }, "Android's platform has no isTouch")
         assertEquals(AdaptiveSay.patterns(Library.Multiplatform).size, AdaptiveSay.patterns(android).size)
     }
+
+    @Test
+    fun what_the_page_says_to_a_swiftui_reader_names_neither_kotlin_nor_another_platform() {
+        val elsewhere =
+            Regex("Android|Chromebook|browser|tarayıcı|Compose|Kotlin|Modifier|\\bdp\\b|WindowInsets|isTouch")
+        val ios = Library.Ios
+        val said = SimDevice.entries.map { AdaptiveSay.device(it, ios) } +
+            AdaptiveSay.patterns(ios).map { it.body } + AdaptiveSay.helpers(ios).map { it.first } +
+            AdaptiveSay.heights(ios).map { it.third } + AdaptiveSay.pitfalls(ios).flatMap { it.toList() }
+        said.flatMap { listOf(it.english, it.turkish) }.forEach { assertFalse(elsewhere.containsMatchIn(it), it) }
+        assertEquals(AdaptiveSay.patterns(Library.Multiplatform).size, AdaptiveSay.patterns(ios).size)
+    }
 }

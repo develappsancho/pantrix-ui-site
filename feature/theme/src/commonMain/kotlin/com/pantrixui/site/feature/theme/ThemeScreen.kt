@@ -68,7 +68,7 @@ import org.koin.core.parameter.parametersOf
 fun ThemeRoute() {
     val library = LocalLibrary.current
     val viewModel = koinViewModel<ThemeViewModel> { parametersOf(library) }
-    // The preset being made is kept as the reader goes from one library to the other: its Kotlin alone changes.
+    // The preset being made is kept as the reader goes from one library to another: its code alone changes.
     LaunchedEffect(viewModel, library) { viewModel.onAction(ThemeAction.ShowLibrary(library)) }
     val clipboard = rememberPantrixClipboard()
     val saver = rememberFileSaver()
@@ -79,7 +79,7 @@ fun ThemeRoute() {
                 is ThemeEffect.Copy -> viewModel.onAction(ThemeAction.Copied(clipboard.copyText(effect.text)))
 
                 // What became of the file is the platform's to show: its window, or the browser's downloads.
-                is ThemeEffect.Save -> saver.save(PantrixFile(effect.name, effect.text.encodeToByteArray(), KOTLIN)) {}
+                is ThemeEffect.Save -> saver.save(PantrixFile(effect.name, effect.text.encodeToByteArray(), CODE)) {}
             }
         }
     ) { state, onAction -> ThemeScreen(state, onAction) }
@@ -167,11 +167,11 @@ private fun PageBar(
             if (!phone) {
                 PantrixText(
                     text = buildAnnotatedString {
-                        append(ThemeSay.SubtitleStart.of(language))
+                        append(ThemeSay.subtitle(state.library.codeName).first.of(language))
                         withStyle(SpanStyle(fontFamily = SiteTheme.type.inlineCode.fontFamily)) {
-                            append("DesignPreset")
+                            append(if (state.library == Library.Ios) "PantrixDesignPreset" else "DesignPreset")
                         }
-                        append(ThemeSay.SubtitleEnd.of(language))
+                        append(ThemeSay.subtitle(state.library.codeName).second.of(language))
                     },
                     style = SiteTheme.type.bodySmall.copy(fontSize = 12.5.sp),
                     color = SiteTheme.colors.muted
@@ -192,11 +192,11 @@ private fun PageBar(
                 onAction(ThemeAction.Reset)
             }
             BarButton(
-                text = (if (state.copied) ThemeSay.Copied else ThemeSay.CopyKotlin).of(language),
+                text = (if (state.copied) ThemeSay.Copied else ThemeSay.copy(state.library.codeName)).of(language),
                 tag = "themeCopy",
                 variant = ButtonVariant.Outline,
                 icon = PantrixIcons.Copy
-            ) { onAction(ThemeAction.CopyKotlin) }
+            ) { onAction(ThemeAction.CopyCode) }
             BarButton(
                 text = ThemeSay.download(state.fileName).of(language),
                 tag = "themeDownload",
@@ -242,8 +242,12 @@ private fun CodePanel(
     Column(modifier.background(code.background)) {
         val block =
             Block.Code(
-                "kotlin",
-                file = if (state.library == Library.Android) ANDROID_MODULE else SOURCE_SET,
+                state.library.code,
+                file = when (state.library) {
+                    Library.Multiplatform -> SOURCE_SET
+                    Library.Android -> ANDROID_MODULE
+                    Library.Ios -> null
+                },
                 lines = presetCode(state)
             )
         val scrolled = if (desktop) Modifier.weight(1f).pantrixVerticalScroll(rememberScrollState()) else Modifier
@@ -269,7 +273,7 @@ internal fun Then(
         text = buildAnnotatedString {
             append(ThemeSay.Then.of(language))
             withStyle(SpanStyle(fontFamily = SiteTheme.type.inlineCode.fontFamily, color = code.text)) {
-                append("PantrixTheme(preset = ${state.objectName}, density = PantrixDensity.${state.density.name})")
+                append(state.call)
             }
         },
         style = SiteTheme.type.bodySmall.copy(fontSize = 12.5.sp),
@@ -298,15 +302,20 @@ private fun PhoneBar(
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        PhoneButton(ThemeSay.SeeTheKotlin.of(language), "themeSeeCode", primary = false, Modifier.weight(1f)) {
+        PhoneButton(
+            ThemeSay.see(state.library.codeName).of(language),
+            "themeSeeCode",
+            primary = false,
+            Modifier.weight(1f)
+        ) {
             onAction(ThemeAction.ShowCode(true))
         }
         PhoneButton(
-            text = (if (state.copied) ThemeSay.Copied else ThemeSay.CopyKotlin).of(language),
+            text = (if (state.copied) ThemeSay.Copied else ThemeSay.copy(state.library.codeName)).of(language),
             tag = "themeCopy",
             primary = true,
             modifier = Modifier.weight(1f)
-        ) { onAction(ThemeAction.CopyKotlin) }
+        ) { onAction(ThemeAction.CopyCode) }
     }
 }
 
@@ -349,11 +358,11 @@ private fun CodeSheet(
             CodeView(code = Block.Code("kotlin", lines = presetCode(state)))
             Then(state, Modifier.fillMaxWidth().background(SiteTheme.colors.code.background, RoundedCornerShape(12.dp)))
             PhoneButton(
-                text = (if (state.copied) ThemeSay.Copied else ThemeSay.CopyKotlin).of(language),
+                text = (if (state.copied) ThemeSay.Copied else ThemeSay.copy(state.library.codeName)).of(language),
                 tag = "themeSheetCopy",
                 primary = true,
                 modifier = Modifier.fillMaxWidth()
-            ) { onAction(ThemeAction.CopyKotlin) }
+            ) { onAction(ThemeAction.CopyCode) }
         }
     }
 }
@@ -368,4 +377,4 @@ private const val SOURCE_SET = "commonMain"
 private const val ANDROID_MODULE = "app"
 
 /** What a file of Kotlin is, for the platform's window: text, which every platform shows and opens. */
-private const val KOTLIN = "text/plain"
+private const val CODE = "text/plain"

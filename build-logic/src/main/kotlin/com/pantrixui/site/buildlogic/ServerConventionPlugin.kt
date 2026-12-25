@@ -15,8 +15,10 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
+import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -25,12 +27,14 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
  * opened for its proxies (the `kotlin-spring` plugin), its versions from Spring Boot's own list, and a jar that runs
  * by itself (`bootJar`). The site's address, `site.url`, is written as a resource of its own, `site.properties`, which
  * `application.properties` imports: a resource written, not one filtered, so that the IDE builds the module as Gradle
- * does.
+ * does. The documents of Pantrix UI iOS, the zip on its release, are unpacked among the resources, under
+ * `pantrix-ui-ios/`, where its MCP server at `/mcp/ios` reads them.
  */
 class ServerConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.alias(libs.plugins.kotlinJvm)
         pluginManager.alias(libs.plugins.kotlinSpring)
+        pluginManager.alias(libs.plugins.kotlinSerialization)
         pluginManager.alias(libs.plugins.springBoot)
         pluginManager.apply(QualityConventionPlugin::class)
 
@@ -52,6 +56,16 @@ class ServerConventionPlugin : Plugin<Project> {
         }
         extensions.configure<SourceSetContainer> {
             named("main") { resources.srcDir(siteProperties) }
+        }
+
+        val iosDocuments = configurations.create("siteIosServerDocuments") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(iosDocuments.name, libs.pantrix.ios.documents)
+        tasks.named<ProcessResources>("processResources") {
+            from({ iosDocuments.map(::zipTree) }) { into("pantrix-ui-ios") }
         }
 
         dependencies {

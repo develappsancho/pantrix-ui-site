@@ -33,7 +33,10 @@ import com.pantrixui.components.elements.text.PantrixText
 import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.measuredIn
 
 /**
  * A pattern's sketches: small pictures of the windows it is drawn in, each with what it shows under it. They are
@@ -495,7 +498,8 @@ private fun Columns() {
             }
         }
         PantrixText(
-            text = AdaptiveSay.ColumnsNote.of(language) + "Modifier.maxContentWidth()",
+            text = AdaptiveSay.ColumnsNote.measuredIn(LocalLibrary.current).of(language) +
+                "Modifier.maxContentWidth()".orOfIos(".maxContentWidth()"),
             style = SiteTheme.type.bodySmall.copy(fontSize = 12.5.sp),
             color = muted
         )

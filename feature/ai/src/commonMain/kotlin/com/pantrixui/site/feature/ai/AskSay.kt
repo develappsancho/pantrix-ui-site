@@ -100,10 +100,10 @@ internal object AskSay {
 
     /** What Claude Code's card says of the way in, for [library]: the plugin is Compose Multiplatform's alone. */
     fun claudeCode(library: Library): Words = when (library) {
-        Library.Multiplatform, Library.Ios ->
+        Library.Multiplatform ->
             Words("The plugin brings the server and the skill.", "Eklenti sunucuyu ve beceriyi getirir.")
 
-        Library.Android ->
+        Library.Android, Library.Ios ->
             Words("One command adds the server to the project.", "Tek bir komut sunucuyu projeye ekler.")
     }
 

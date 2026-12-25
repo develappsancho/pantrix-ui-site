@@ -30,12 +30,16 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   ikisinde de aynı ekran, demosu ve bir kodlama asistanına verdikleri. Ana sayfa, Kurulum ve yol haritası oraya
   götürür.
 - **Seçicide SwiftUI:** her bileşenin sayfası Swift import'u, örnekleri, API'si ve iOS'taki stilleriyle kendi adresinde
-  (`/ios/components/button`), kütüphanenin değişiklik günlüğü, API'sinde ve rehberlerinde arama. Şimdilik yalnızca
-  Compose Multiplatform için yazılmış bir sayfa bunu söyler.
+  (`/ios/components/button`), kütüphanenin değişiklik günlüğü, API'sinde ve rehberlerinde arama.
 - **SwiftUI'ın kendi rehberleri ve belgeleri:** SwiftUI seçiliyken rehberler Pantrix UI iOS'un 25 rehberidir, iki dilde
   ve bir iPhone uygulamasının canlı çizimleriyle; Giriş, Kurulum, Tema, iOS'ta, Formlar, Test, yapay zekâ asistanları
   sayfası ve Uyumluluk Swift'le yazılan bir uygulama içindir, `/ios/docs` altındaki adreslerde. Bir rehberde seçilen
   kütüphane, onun orada karşılığı olan rehberi açar: detekt'inkinin yerine `pantrix-lint`'inkini.
+- **Sitenin geri kalanı da Swift'te:** SwiftUI seçiliyken Temeller, Uyarlanabilir ve yapay zekâ sayfası SwiftUI'dan söz
+  eder, punto ile ve onun koduyla; tema oluşturucu hazır ayarı bir Swift dosyası olarak yazar; Pantrix UI iOS'un
+  belgeleri de `/ios/llms.txt` ve `/ios/llms-full.txt`'dedir, veri olarak kütüphane ve becerisiyle.
+- **SwiftUI için bir MCP sunucusu:** `/mcp/ios`'ta, Pantrix UI iOS'la gelen ve bir Mac'te çalışan sunucunun araçları ve
+  yanıtlarıyla: bir asistana yalnızca adresi verilir, sunucuya soran sayfa da ona sorar.
 - **Jetpack Compose'un kendi rehberleri, değişiklik günlüğü ve araması:** Jetpack Compose seçiliyken rehberler Pantrix
   UI Android'in 27 rehberidir, iki dilde ve bir Android uygulamasının canlı çizimleriyle; değişiklik günlüğü o
   kütüphaneninkidir, sürümlerinin akışıyla; arama da onun paketlerini ve rehberlerini bulur. Her birinin `/android`
@@ -82,6 +86,8 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   isteği tarayıcı geri çeviriyordu.
 - **Tarih ve saat bileşenlerinin sayfaları:** tarih ve saat rehberine giden bağlantı onu açar; sayfası olmayan bir
   adrese gidiyordu.
+- **Sunucuya soran sayfa:** Uyarlanabilir'in bir bileşeni, `PantrixTwoPane` gibi, kendi sayfasını açar; bağlantısı
+  sayfası olmayan bir adrese gidiyordu.
 - **Web'de ekran okuyucular:** yapay zekâ asistanları sayfasında ekran okuyucu `llms.txt`'nin adresinden sonrasını da
   okur; ona verilen metin orada duruyordu.
 - **Web'de eski bir tarayıcı:** uygulamanın betiğini okuyamadığı yerde sayfanın sözleri gösterilir; yükleme işareti

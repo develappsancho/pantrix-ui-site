@@ -191,12 +191,6 @@ val Library.startPage: Route
     }
 
 /**
- * The library whose text a reader of [this] one is shown at [route]: its own, or Compose Multiplatform's on a page that
- * speaks for the library chosen and has nothing to say of this one yet ([Library.shownFor]).
- */
-fun Library.shownAt(route: Route): Library = if (route in SPEAKING) shownFor else this
-
-/**
  * This page as [library] has it: another library's guide is the one that answers it there, `lint` for `detekt`. A
  * guide [library] has no answer to stays, and any other page is the same in each.
  */
@@ -205,9 +199,6 @@ fun Route.answeredIn(library: Library): Route = if (this is Route.Guide) {
 } else {
     this
 }
-
-/** The pages that are one for every library and speak for the one chosen, with its code. */
-private val SPEAKING = setOf(Route.Foundations, Route.Adaptive, Route.Theme, Route.Ai, Route.Ask)
 
 /** The key of a path that is [prefix] and one key more, `docs/installation` under `docs`; null for any other. */
 private fun List<String>.keyUnder(vararg prefix: String): String? =

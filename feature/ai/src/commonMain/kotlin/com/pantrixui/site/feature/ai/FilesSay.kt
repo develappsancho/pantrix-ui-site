@@ -12,7 +12,11 @@ import com.pantrixui.site.core.model.Words
 internal object FilesSay {
     /** The heading over [library]'s files. */
     fun title(library: Library): Words {
-        val name = if (library == Library.Android) "Pantrix UI Android" else "Pantrix UI"
+        val name = when (library) {
+            Library.Multiplatform -> "Pantrix UI"
+            Library.Android -> "Pantrix UI Android"
+            Library.Ios -> "Pantrix UI iOS"
+        }
         return Words("The files of $name ${library.release}", "$name ${library.release} dosyaları")
     }
 
@@ -23,6 +27,7 @@ internal object FilesSay {
     @Suppress("LongMethod") // A list of the page's words: an entry a file, each in two languages.
     fun files(library: Library): List<FileRow> {
         val files = AssistantFiles(library)
+        if (library == Library.Ios) return AiInSwift.files(files)
         return listOf(
             FileRow(
                 title = Words("The MCP server's jar", "MCP sunucusunun jar'ı"),
@@ -44,7 +49,7 @@ internal object FilesSay {
                     "Unzipped into the project, where the team gets it through git: ",
                     "Projeye açılır, ekip onu git'ten alır: "
                 ),
-                code = "unzip ${files.skillZip} -d .claude/skills",
+                code = files.unzipSkill,
                 url = files.releaseFile(files.skillZip),
                 download = true
             ),

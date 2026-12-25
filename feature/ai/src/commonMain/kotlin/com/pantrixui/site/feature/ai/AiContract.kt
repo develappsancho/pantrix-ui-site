@@ -13,7 +13,7 @@ import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.codeByHeading
-import com.pantrixui.site.core.model.inLibrary
+import com.pantrixui.site.core.model.writtenFor
 import com.pantrixui.site.core.routing.SiteRoutes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -78,8 +78,7 @@ class AiViewModel(
     init {
         launch {
             val answers = loadState {
-                answersOf(content.page(language, Route.Ai)?.codeByHeading().orEmpty())
-                    .mapValues { (_, code) -> code.inLibrary(library) }
+                answersOf(content.page(language, Route.Ai)?.codeByHeading().orEmpty()).writtenFor(library)
             }
             updateState { copy(answers = answers) }
         }

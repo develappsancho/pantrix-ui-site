@@ -94,7 +94,7 @@ struct StartScreen: View {
 
 ## Markanızı verin {#preset toc="Markanız" optional}
 
-Bir `PantrixDesignPreset` bir markanın açık ve koyu renklerini, yazısını, şekillerini ve bileşenlerde değiştirdiklerini tutar. Yalnızca adı ve renkleri istenir.
+Bir `PantrixDesignPreset` bir markanın açık ve koyu renklerini, yazısını, şekillerini ve bileşenlerde değiştirdiklerini tutar. Yalnızca adı ve renkleri istenir. [Tema oluşturucu](/theme) sizin için bir tane yazar.
 
 ```swift Harbor.swift
 import PantrixFoundation

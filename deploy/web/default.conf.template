@@ -82,9 +82,9 @@ server {
         try_files $uri =404;
     }
 
-    # The MCP servers, which the site's server answers: Pantrix UI's, and Pantrix UI Android's under it. An address asks
-    # the two within the one limit.
-    location ~ ^/mcp(/android)?$ {
+    # The MCP servers, which the site's server answers: Pantrix UI's, and Pantrix UI Android's and iOS's under it. An
+    # address asks the three within the one limit.
+    location ~ ^/mcp(/android|/ios)?$ {
         # The server's name is looked up at each request, through Docker's own DNS, so that nginx starts, and the site
         # is served, while the server is not up yet.
         resolver 127.0.0.11 valid=10s ipv6=off;

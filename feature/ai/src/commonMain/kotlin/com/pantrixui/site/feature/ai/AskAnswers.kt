@@ -60,6 +60,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.SmallCode
 import com.pantrixui.site.core.designsystem.content.landingCard
@@ -198,13 +199,15 @@ private fun Snippet(card: AskComponent?) {
         )
 
         snippet != null -> SmallCode(
-            code = Block.Code("kotlin", lines = Highlighter.lines(snippet.code, "kotlin")),
+            code = LocalLibrary.current.code.let { Block.Code(it, lines = Highlighter.lines(snippet.code, it)) },
             textSize = if (phone) 12.sp else 12.5.sp,
             line = CODE_LINE,
             horizontalPadding = if (phone) 14.dp else 16.dp,
             verticalPadding = 12.dp,
             corner = 12.dp,
-            title = "${AnswerSay.Example.of(LocalLanguage.current)} · ${snippet.title}",
+            title = listOf(AnswerSay.Example.of(LocalLanguage.current), snippet.title)
+                .filter { it.isNotEmpty() }
+                .joinToString(" · "),
             onCopy = {}
         )
     }
@@ -224,8 +227,7 @@ internal fun ComponentAnswer(
     val colors = PantrixTheme.colors
     val hit = answer.hits.firstOrNull { it.function == answer.shown } ?: return
     val card = answer.card
-    val page = card?.page ?: hit.page
-    val open = { section: String? -> onAction(AskAction.Open(componentAddress(page, language, section))) }
+    val open = { section: String? -> onAction(AskAction.Open(componentAddress(hit, language, section))) }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         AnswerCard {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -454,14 +456,18 @@ private fun DeclarationOpened(
     val language = LocalLanguage.current
     val colors = PantrixTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PantrixText(text = "import $import · $artifact", style = mono(12.5.sp), color = SiteTheme.colors.muted)
+        // A module of Swift is imported whole, and is the artifact as well.
+        val from = if (artifact == import) "import $import" else "import $import · $artifact"
+        PantrixText(text = from, style = mono(12.5.sp), color = SiteTheme.colors.muted)
         if (details == null) {
             PantrixSkeleton(Modifier.fillMaxWidth().height(SIGNATURE_PLACE), shape = RoundedCornerShape(10.dp))
             return@Column
         }
         details.forEach { detail ->
             SmallCode(
-                code = Block.Code("kotlin", lines = Highlighter.lines(detail.signature, "kotlin")),
+                code = LocalLibrary.current.code.let {
+                    Block.Code(it, lines = Highlighter.lines(detail.signature, it))
+                },
                 textSize = 12.5.sp,
                 line = CODE_LINE,
                 horizontalPadding = 14.dp,
@@ -583,12 +589,10 @@ internal fun IconsAnswer(
                                     style = small(13.5.sp),
                                     color = colors.textSecondary
                                 )
-                                PantrixTag(
-                                    text = (if (icon.mirrored) AnswerSay.Mirrors else AnswerSay.NeverMirrors).of(
-                                        language
-                                    ),
-                                    variant = TagVariant.Outline
-                                )
+                                icon.mirrored?.let { mirrored ->
+                                    val said = if (mirrored) AnswerSay.Mirrors else AnswerSay.NeverMirrors
+                                    PantrixTag(text = said.of(language), variant = TagVariant.Outline)
+                                }
                             }
                             PantrixIconButton(
                                 imageVector = PantrixIcons.Copy,
@@ -613,9 +617,9 @@ internal fun IconsAnswer(
             PantrixText(
                 text = twoCodes(
                     start.of(language),
-                    "PantrixIcons",
+                    "PantrixIcons".orOfIos("PantrixVector"),
                     middle.of(language),
-                    "com.pantrixui:foundation",
+                    "com.pantrixui:foundation".orOfIos("PantrixFoundation"),
                     end.of(language)
                 ),
                 style = small(13.sp),
@@ -883,6 +887,19 @@ private fun twoCodes(
         withStyle(code) { append(second) }
         append(end)
     }
+}
+
+/**
+ * Where the page of the component [hit] is in [language], at its [section] where one is given: by the key of the page
+ * that documents it, or by its own name where the demo has it on a page of Adaptive UI's, `adaptive-two-pane`.
+ */
+internal fun componentAddress(
+    hit: ComponentHit,
+    language: Language,
+    section: String? = null
+): String {
+    val key = if (DemoPages.placeOf(hit.page) == null) hit.page else DemoPages.componentKey(hit.name)
+    return componentAddress(key, language, section)
 }
 
 /** Where the page of the component [page] is in [language], at its [section] where one is given. */

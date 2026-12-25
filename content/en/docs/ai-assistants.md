@@ -15,7 +15,7 @@ section: Getting started
 :::
 
 :::callout
-**An app for Android alone, on Jetpack Compose, gives its assistant its own library's server,** so that it is never told this one's packages. [Its page](/android/docs/ai-assistants).
+**An app for one platform alone gives its assistant its own library's server,** so that it is never told this one's packages: [the page for Jetpack Compose](/android/docs/ai-assistants), and [the page for SwiftUI](/ios/docs/ai-assistants).
 :::
 
 ## Set it up {#setup}

@@ -26,8 +26,9 @@ services:
     # Reached by nginx on the stack's own network, and published on no port of the host.
     expose:
       - "8080"
-    # The host runs other applications: the server's Java takes three quarters of this for its heap, and no more.
+    # The host runs other applications: the server's Java takes three fifths of this for its heap, and no more. The rest
+    # is Java's own, and the documents of three libraries fill the heap.
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 640M

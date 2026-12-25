@@ -88,6 +88,39 @@ class McpEndpointTest(
         assertEquals(403, elsewhere.statusCode())
     }
 
+    /** The library for SwiftUI is answered for by the site itself, every kind of message as the others' are. */
+    @Test
+    fun the_library_for_swiftui_answers_at_an_address_of_its_own() {
+        val ios = URI.create("$endpoint/ios")
+        val initialized = result(post(request(1, "initialize", INITIALIZE), to = ios))
+        val named = initialized.getValue("serverInfo").jsonObject.getValue("name").jsonPrimitive.content
+        assertEquals("pantrix-ui-ios", named)
+        assertEquals(202, post(notification("notifications/initialized"), to = ios).statusCode())
+        val tools = result(post(request(2, "tools/list"), to = ios)).getValue("tools").jsonArray
+        assertEquals(
+            PantrixMcp.tools.toSet(),
+            tools.map { it.jsonObject.getValue("name").jsonPrimitive.content }.toSet(),
+            "an assistant finds the same tools whichever library it writes with"
+        )
+        val button = result(post(call(3, "get_component_metadata", "name", "Button"), to = ios)).toString()
+        assertTrue("PantrixComponents" in button && "com.pantrixui" !in button, button.take(200))
+        listOf("prompts/list" to 3, "resources/list" to 7, "resources/templates/list" to 1).forEach { (method, count) ->
+            val listed = result(post(request(4, method), to = ios)).values.first().jsonArray
+            assertEquals(count, listed.size, method)
+        }
+        val guide = buildJsonObject { put("uri", "pantrix://documents/guide/lint") }
+        assertTrue("pantrix-lint" in result(post(request(5, "resources/read", guide), to = ios)).toString())
+        assertEquals(
+            403,
+            post(request(6, "tools/list"), "Origin" to "https://elsewhere.example", to = ios).statusCode()
+        )
+        assertEquals(415, post(request(7, "tools/list"), "Content-Type" to "text/plain", to = ios).statusCode())
+        assertEquals(400, post("no message", to = ios).statusCode())
+        assertEquals(405, send(HttpRequest.newBuilder(ios).GET()).statusCode())
+        val several = post("[${request(8, "ping")},${notification("notifications/initialized")}]", to = ios)
+        assertEquals(1, Json.parseToJsonElement(several.body()).jsonArray.size, "a notification asks nothing")
+    }
+
     @Test
     fun what_is_not_a_message_from_an_assistant_or_the_site_is_refused() {
         val get = send(HttpRequest.newBuilder(endpoint).header("Accept", "text/event-stream").GET())

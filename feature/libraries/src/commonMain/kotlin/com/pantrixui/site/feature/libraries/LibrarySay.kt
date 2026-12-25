@@ -2,7 +2,9 @@ package com.pantrixui.site.feature.libraries
 
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Highlighter
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
+import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.model.Words
 
 /** The words the libraries' start pages share, in each language, and the screen each of them shows moved. */
@@ -56,6 +58,15 @@ internal object LibrarySay {
     val ToolsTitle = Words("See it, then build with it.", "Önce görün, sonra kurun.")
     val AssistantTitle = Words("Tell your assistant", "Asistanınıza söyleyin")
     const val ASSISTANT = "Claude Code"
+
+    /** The line that gives Claude Code [library]'s server, on two lines, or on three where the room is [narrow]. */
+    fun assistantCode(
+        library: Library,
+        narrow: Boolean
+    ): Block.Code {
+        val name = if (narrow) "\\\n    ${library.assistants}" else library.assistants
+        return code("claude mcp add -t http $name \\\n    ${SiteAddress.mcpOf(library)}", "bash", ASSISTANT)
+    }
 
     // Where next.
     val NextTitle = Words("Where next", "Sonra nereye")

@@ -28,6 +28,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.landingCard
 import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Library
@@ -73,7 +74,7 @@ internal fun AssistantPanel(onAction: (AskAction) -> Unit) {
                 }
             },
             {
-                ClientCard(AskSay.OtherClients.of(language), AskSay.Others.of(language), it) {
+                ClientCard(AskSay.OtherClients.of(language), AskSay.Others.orOfIos(AiInSwift.Others).of(language), it) {
                     PantrixLink(
                         text = AskSay.WholeSetup.of(language),
                         onClick = { onAction(AskAction.Open(SiteRoutes.addressOf(Route.Ai, language) + "#$SETUP")) },
@@ -246,16 +247,16 @@ internal fun vsCodeCommand(library: Library = Library.Multiplatform): String =
 
 /**
  * Claude Code's commands that add the server of [library] for the whole project, whose files the team gets through
- * git: Compose Multiplatform's comes in a plugin, which brings the skill too; Pantrix UI Android has none, and its
- * server is added by its address. Pantrix UI iOS's runs on a Mac, not here: its reader asks Compose Multiplatform's.
+ * git: Compose Multiplatform's comes in a plugin, which brings the skill too; the libraries for one platform have none,
+ * and their servers are added by their addresses.
  */
 internal fun claudeCodeCommands(library: Library): List<String> = when (library) {
-    Library.Multiplatform, Library.Ios -> listOf(
+    Library.Multiplatform -> listOf(
         "claude plugin marketplace add ${LibraryFacts.PACKAGES_REPOSITORY} --scope project",
         "claude plugin install pantrix-ui@pantrix-ui --scope project"
     )
 
-    Library.Android -> listOf(
+    Library.Android, Library.Ios -> listOf(
         "claude mcp add -t http --scope project ${library.assistants} ${SiteAddress.mcpOf(library)}"
     )
 }

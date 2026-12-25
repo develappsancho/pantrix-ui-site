@@ -3,6 +3,7 @@ package com.pantrixui.site.feature.adaptive
 import com.pantrixui.site.core.designsystem.device.SimDevice
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.model.measuredIn
 
 /** The adaptive page's words, in each language. */
 internal object AdaptiveSay {
@@ -38,24 +39,28 @@ internal object AdaptiveSay {
     fun device(
         device: SimDevice,
         library: Library
-    ): Words = when (device) {
-        SimDevice.Phone -> Words("Phone", "Telefon")
+    ): Words = if (library == Library.Ios) {
+        AdaptiveInSwift.device(device)
+    } else {
+        when (device) {
+            SimDevice.Phone -> Words("Phone", "Telefon")
 
-        SimDevice.PhoneSide -> Words("Phone on its side", "Yan duran telefon")
+            SimDevice.PhoneSide -> Words("Phone on its side", "Yan duran telefon")
 
-        SimDevice.Book -> Words("Foldable, book", "Katlanan, kitap")
+            SimDevice.Book -> Words("Foldable, book", "Katlanan, kitap")
 
-        SimDevice.Table -> Words("Foldable, table", "Katlanan, masa")
+            SimDevice.Table -> Words("Foldable, table", "Katlanan, masa")
 
-        SimDevice.Tablet -> Words("Tablet", "Tablet")
+            SimDevice.Tablet -> Words("Tablet", "Tablet")
 
-        SimDevice.Laptop ->
-            if (library == Library.Android) Words("Chromebook", "Chromebook") else Words("Laptop", "Dizüstü")
+            SimDevice.Laptop ->
+                if (library == Library.Android) Words("Chromebook", "Chromebook") else Words("Laptop", "Dizüstü")
 
-        SimDevice.Desktop -> if (library == Library.Android) {
-            Words("Large window", "Büyük pencere")
-        } else {
-            Words("Wide desktop", "Geniş masaüstü")
+            SimDevice.Desktop -> if (library == Library.Android) {
+                Words("Large window", "Büyük pencere")
+            } else {
+                Words("Wide desktop", "Geniş masaüstü")
+            }
         }
     }
 
@@ -232,7 +237,10 @@ internal object AdaptiveSay {
     val AndUp = Words("and up", "ve üstü")
 
     /** The three heights: each with its measure and what has it, in [library]'s apps. */
-    fun heights(library: Library): List<Triple<Words, Words, Words>> = listOf(
+    fun heights(library: Library): List<Triple<Words, Words, Words>> =
+        if (library == Library.Ios) AdaptiveInSwift.Heights else heightsInCompose(library)
+
+    private fun heightsInCompose(library: Library): List<Triple<Words, Words, Words>> = listOf(
         Triple(
             Words("Height Compact", "Yükseklik Compact"),
             Words("under 480dp", "480dp altı"),
@@ -269,7 +277,10 @@ internal object AdaptiveSay {
     val Write = Words("Write", "Yaz")
 
     /** Which helper answers which need, as an app on [library] writes it. */
-    fun helpers(library: Library): List<Pair<Words, String>> = listOf(
+    fun helpers(library: Library): List<Pair<Words, String>> =
+        if (library == Library.Ios) AdaptiveInSwift.Helpers else helpersInCompose(library)
+
+    private fun helpersInCompose(library: Library): List<Pair<Words, String>> = listOf(
         Words("A value by width", "Genişliğe göre bir değer") to "window.byWidth(compact = 2, medium = 4)",
         Words("The same in a composable", "Aynısı bir composable'da") to
             "responsive(compact = 1, medium = 2, large = 3)",
@@ -296,9 +307,17 @@ internal object AdaptiveSay {
         "Her biri kendi yerini ölçen, yer değiştirirken durumunu koruyan ve katlanma yerini bilen bir bileşen."
     )
 
-    /** The six patterns, as an app on [library] meets them. */
+    /** The six patterns, as an app on [library] meets them, with its lengths in its own unit. */
+    fun patterns(library: Library): List<Pattern> = (
+        when (library) {
+            Library.Multiplatform -> patternsOf(ListDetail)
+            Library.Android -> patternsOf(ListDetailOnAndroid)
+            Library.Ios -> patternsOf(ListDetail).map(AdaptiveInSwift::pattern)
+        }
+    ).map { it.measuredIn(library) }
+
     @Suppress("LongMethod") // A list of the page's words: an entry a pattern, each in two languages.
-    fun patterns(library: Library): List<Pattern> = listOf(
+    private fun patternsOf(listDetail: Words): List<Pattern> = listOf(
         Pattern(
             "1 · PantrixScaffold",
             Words("Navigation that moves with the width", "Genişlikle yer değiştiren gezinme"),
@@ -320,7 +339,7 @@ internal object AdaptiveSay {
         Pattern(
             "2 · PantrixListDetailScaffold",
             Words("List and detail", "Liste ve ayrıntı"),
-            if (library == Library.Android) ListDetailOnAndroid else ListDetail,
+            listDetail,
             "list-detail",
             listOf(
                 Words("One pane", "Tek bölme"),
@@ -434,7 +453,10 @@ internal object AdaptiveSay {
     val ButThis = Words("But this", "Şöyle")
 
     /** What not to do, and what to do in its place, in an app on [library]. */
-    fun pitfalls(library: Library): List<Pair<Words, Words>> = listOf(
+    fun pitfalls(library: Library): List<Pair<Words, Words>> =
+        if (library == Library.Ios) AdaptiveInSwift.Pitfalls else pitfallsInCompose(library)
+
+    private fun pitfallsInCompose(library: Library): List<Pair<Words, Words>> = listOf(
         Words("Calling the same content from two places by class", "Aynı içeriği sınıfa göre iki yerden çağırmak") to
             Words(
                 "Call it from one place; give what changes by parameter, or move it",
@@ -508,4 +530,8 @@ internal class Pattern(
     val code: String,
     val sketches: List<Words>,
     val minis: List<Words>
-)
+) {
+    /** The pattern with its lengths in [library]'s unit. */
+    fun measuredIn(library: Library): Pattern =
+        Pattern(api, title, body.measuredIn(library), code, sketches.map { it.measuredIn(library) }, minis)
+}

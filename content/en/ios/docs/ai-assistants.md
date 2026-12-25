@@ -1,48 +1,31 @@
 ---
 title: For AI assistants
-description: Pantrix UI iOS writes its own documents for coding assistants from the sources of the version your app takes: a skill, an MCP server that runs on your Mac, llms.txt and the whole library as JSON. An assistant is told this library's Swift, never another's Kotlin.
+description: Pantrix UI iOS writes its own documents for coding assistants from its sources: an MCP server, a skill, llms.txt and the whole library as JSON. An assistant is told this library's Swift, never another's Kotlin.
 section: Getting started
 ---
 
 ## What an assistant is given {#documents}
 
 :::table The documents
+- `{{site}}/mcp/ios`: The MCP server, which this site serves over HTTP: an assistant is given its address alone
+- `pantrix-mcp`: The package's own server, a program that answers the same on your Mac, for the version your app has
 - `pantrix-ui-ios` skill: The rules code written with the library keeps, SwiftUI's names beside Pantrix's, and how the parts fit
-- `pantrix-mcp`: The MCP server, a program of the package that answers out of the same documents on your Mac
-- `llms.txt`, `llms-full.txt`: The index of the documents, and all of them in one file
+- `llms.txt`, `llms-full.txt`: The index of the documents, and all of them in one file, under `{{site}}/ios`
 - `pantrix-ui-ios.json`: The library as data: every component, its parameters, its examples and its tags
 :::
-
-The package writes them itself, out of the checkout your app already has: they say what is true of the version it takes. In an app that is a Swift package the checkout is `.build/checkouts/pantrix-ui-ios`. In an Xcode project one command puts it into the project's folder, and `SourcePackages/checkouts` takes the place of `.build/checkouts` below:
-
-```bash
-xcodebuild -resolvePackageDependencies -project Orders.xcodeproj -clonedSourcePackagesDirPath SourcePackages
-```
 
 ## Set it up {#setup}
 
 :::steps
-## Install the skill {#skill toc="The skill"}
+## Give the assistant the server {#server toc="The server"}
 
-The shortest way: a folder an assistant reads when the work calls for it. The command writes it into the project, and git brings it to the team.
-
-```bash
-swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents skill .claude/skills
-```
-
-## Give the assistant the server {#server toc="The server" optional}
-
-The skill says what to do; the server says what the library is. It is built once, which takes some minutes the first time, and asks for nothing but a Mac.
-
-```bash
-swift build -c release --package-path .build/checkouts/pantrix-ui-ios/ai/mcp
-```
+The server answers at `{{site}}/mcp/ios`, so the assistant needs nothing but its address.
 
 :::tabs
 ### Claude Code
 
 ```bash
-claude mcp add pantrix-ui-ios -- "$PWD/.build/checkouts/pantrix-ui-ios/ai/mcp/.build/release/pantrix-mcp"
+claude mcp add -t http --scope project pantrix-ui-ios {{site}}/mcp/ios
 ```
 
 ### .mcp.json
@@ -51,20 +34,44 @@ claude mcp add pantrix-ui-ios -- "$PWD/.build/checkouts/pantrix-ui-ios/ai/mcp/.b
 {
   "mcpServers": {
     "pantrix-ui-ios": {
-      "command": "<checkout>/ai/mcp/.build/release/pantrix-mcp"
+      "type": "http",
+      "url": "{{site}}/mcp/ios"
     }
   }
 }
 ```
 :::
 
-It runs on your Mac, over standard input and output, and sends nothing anywhere. Build it again when the app moves to a new version.
+With `--scope project` the server is written into the project's `.mcp.json`, which the team gets through git.
 
-## Or write the documents as files {#files toc="The files" optional}
+## Install the skill {#skill toc="The skill" optional}
 
-For an assistant that takes neither. Its own instructions, `AGENTS.md` or `CLAUDE.md`, then say to read `llms.txt` first, and a component's page before it is called.
+The skill says what to do; the server says what the library is today. The two together are best. It is in the zip of documents on [the library's release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0), and comes out of it into the project:
 
 ```bash
+curl -fLO https://github.com/develappsancho/pantrix-ui-ios/releases/download/1.0.0/pantrix-ui-ios-documents-1.0.0.zip
+unzip pantrix-ui-ios-documents-1.0.0.zip 'skills/*' -d .claude
+```
+
+## Or run the package's own server {#mac toc="On your Mac" optional}
+
+The package writes the same documents out of the checkout your app already has, and so they say what is true of the version it takes. In an app that is a Swift package the checkout is `.build/checkouts/pantrix-ui-ios`. In an Xcode project one command puts it into the project's folder, and `SourcePackages/checkouts` takes the place of `.build/checkouts` below:
+
+```bash
+xcodebuild -resolvePackageDependencies -project Orders.xcodeproj -clonedSourcePackagesDirPath SourcePackages
+```
+
+The server is built once, which takes some minutes the first time. It runs over standard input and output and sends nothing anywhere; build it again when the app moves to a new version.
+
+```bash
+swift build -c release --package-path .build/checkouts/pantrix-ui-ios/ai/mcp
+claude mcp add pantrix-ui-ios -- "$PWD/.build/checkouts/pantrix-ui-ios/ai/mcp/.build/release/pantrix-mcp"
+```
+
+The checkout writes the skill into a project too, and every document into a folder, for an assistant that takes neither:
+
+```bash
+swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents skill .claude/skills
 swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents write build/pantrix
 ```
 :::
@@ -74,10 +81,10 @@ swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents wr
 :::table Where to find them
 | What | Where |
 | :--- | :--- |
-| The skill | `pantrix-documents skill <folder>`, from the checkout |
-| The MCP server | `ai/mcp` of the checkout |
-| Every document, with nothing to run | `pantrix-ui-ios-documents-1.0.0.zip` on [the release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0) |
-| Every document, of the version your app has | `pantrix-documents write <folder>`, from the checkout |
+| The MCP server | `{{site}}/mcp/ios`, or `ai/mcp` of the checkout |
+| The skill | `pantrix-ui-ios-documents-1.0.0.zip` on [the release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0), or the checkout's `pantrix-documents skill <folder>` |
+| `llms.txt` | [{{site}}/ios/llms.txt]({{site}}/ios/llms.txt): its links lead to this site's pages, and what has no page is under `/ios/llms/` |
+| Every document, on your machine | The zip on the release, or the checkout's `pantrix-documents write <folder>` |
 :::
 
 ## What it can ask {#tools}
@@ -103,5 +110,5 @@ swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents wr
 - [Teaching Pantrix to an assistant](/docs/guides/ai): What each document is for, and what stops one that is wrong.
 - [Lint rules for your app](/docs/guides/lint): The mistakes a machine finds after the assistant.
 - [Testing](/docs/testing): What an assistant's screen is held to.
-- [Changelog](/changelog): What the server's get_changelog gives.
+- [Ask the server yourself](/ai/ask): The same tools, called from this site.
 :::

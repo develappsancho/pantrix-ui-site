@@ -17,7 +17,10 @@ dependencies {
     }
     implementation(libs.spring.boot.starter.webflux)
     implementation(libs.kotlinx.coroutines.reactor)
-    testImplementation(libs.kotlinx.serialization.json)
+    // Pantrix UI iOS's documents, which the server reads itself for its MCP server.
+    implementation(libs.kotlinx.serialization.json)
+    // The site's page that asks the servers, whose reading of Pantrix UI iOS's answers is tested against them.
+    testImplementation(projects.core.content)
 }
 
 // The two libraries name their servers alike, mcp-1.0.0.jar, and a jar holds a name once: Jetpack Compose's gets its own.

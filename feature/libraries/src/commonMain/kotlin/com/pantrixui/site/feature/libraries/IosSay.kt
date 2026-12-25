@@ -104,11 +104,7 @@ internal object IosSay : Bands {
             Words("The same $COMPONENTS, with the same names", "Aynı $COMPONENTS bileşen, aynı adlarla"),
             same("$COMPONENTS")
         ),
-        Difference(
-            Words("MCP server", "MCP sunucusu"),
-            Words("In the package, run on your Mac", "Paketin içinde, Mac'inizde çalışır"),
-            Words("On this site, and as a jar", "Bu sitede ve bir jar olarak")
-        ),
+        Difference(Words("MCP server", "MCP sunucusu"), same("/mcp/ios"), same("/mcp"), code = true),
         Difference(
             Words("Version", "Sürüm"),
             Words("$RELEASE, in numbers of its own", "$RELEASE, kendi numaralarıyla"),
@@ -172,20 +168,11 @@ internal object IosSay : Bands {
 
     override val assistant = Assistant(
         text = Words(
-            "The package writes a skill for it out of its own sources: the rules, the components and examples that " +
-                "compile. From an app that is a Swift package:",
-            "Paket, ona kendi kaynaklarından bir beceri yazar: kurallar, bileşenler ve derlenen örnekler. Swift " +
-                "paketi olan bir uygulamadan:"
+            "The library’s MCP server gives it the components, their parameters in their order and examples that " +
+                "compile, in Swift.",
+            "Kütüphanenin MCP sunucusu ona bileşenleri, sırasıyla parametrelerini ve derlenen örnekleri Swift'te verir."
         ),
-        // The command stands on lines short enough for a phone's card as well.
-        code = {
-            LibrarySay.code(
-                "swift run --package-path \\\n    .build/checkouts/pantrix-ui-ios/ai \\\n    " +
-                    "pantrix-documents skill .claude/skills",
-                "bash",
-                LibrarySay.ASSISTANT
-            )
-        }
+        code = { LibrarySay.assistantCode(Library.Ios, it) }
     )
 
     override val next = listOf(

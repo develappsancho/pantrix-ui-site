@@ -1,6 +1,7 @@
 package com.pantrixui.site
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.testing.hasPantrixTag
@@ -93,6 +94,12 @@ class ThemePageTest {
         until("the copy") { copied() != null }
         val code = copied().orEmpty()
         assertTrue("(R.font.brand_regular)" in code && "0F7B7D" in code.uppercase(), code)
+        chooseLibrary(Library.Ios)
+        until("a file of Swift") { has(hasText("PantrixPreset.swift", substring = true)) }
+        assertEquals(emptyList(), kotlins())
+        press(hasPantrixTag("Button", "themeCopy"))
+        until("the preset in Swift") { ": PantrixDesignPreset {" in copied().orEmpty() }
+        assertTrue("0F7B7D" in copied().orEmpty().uppercase(), copied())
     }
 
     private companion object {

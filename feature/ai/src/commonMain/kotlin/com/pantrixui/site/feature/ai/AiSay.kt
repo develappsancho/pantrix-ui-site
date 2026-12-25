@@ -145,6 +145,7 @@ internal object AiSay {
     @Suppress("LongMethod") // A list of the page's words: four entries, each in three sizes and two languages.
     fun ways(library: Library): List<Way> {
         val files = AssistantFiles(library)
+        if (library == Library.Ios) return AiInSwift.ways(files)
         return listOf(
             Way(
                 "MCP",
@@ -255,15 +256,10 @@ internal object AiSay {
         GiveRow(
             Words("Everything at once", "Her şey bir arada"),
             code = "llms-full.txt",
-            end = if (library == Library.Android) {
+            end = millions(library).let { (english, turkish) ->
                 Words(
-                    ", about 1.2 million tokens: for a wide context or a document index",
-                    ", yaklaşık 1,2 milyon token: geniş bir bağlam ya da bir belge dizini için"
-                )
-            } else {
-                Words(
-                    ", about 1.3 million tokens: for a wide context or a document index",
-                    ", yaklaşık 1,3 milyon token: geniş bir bağlam ya da bir belge dizini için"
+                    ", about $english million tokens: for a wide context or a document index",
+                    ", yaklaşık $turkish milyon token: geniş bir bağlam ya da bir belge dizini için"
                 )
             }
         ),
@@ -273,6 +269,13 @@ internal object AiSay {
             end = Words(" and its schema", " ve şeması")
         )
     )
+}
+
+/** How many millions of tokens all of [library]'s documents are, roughly, as each language writes it. */
+private fun millions(library: Library): Pair<String, String> = when (library) {
+    Library.Multiplatform -> "1.3" to "1,3"
+    Library.Android -> "1.2" to "1,2"
+    Library.Ios -> "1" to "1"
 }
 
 /**

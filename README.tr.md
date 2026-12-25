@@ -13,7 +13,7 @@ Pantrix UI, `gradle/libs.versions.toml`'daki sürümün seçtiği iki depodan bi
 *   Masaüstü: `./gradlew :app:desktopApp:run`
 *   Android: `./gradlew :app:androidApp:installDebug`
 *   iOS: `app/iosApp`'ı Xcode'da açıp `app.iosApp` şemasını çalıştırmak.
-*   Pantrix UI'ın MCP sunucusunu `/mcp`'de, Pantrix UI Android'inkini `/mcp/android`'de sunan sunucu: `./gradlew :server:bootJar`, ardından `PORT=8080 java -jar server/build/libs/server.jar`. Bir asistana adresi verilir: `claude mcp add -t http pantrix-ui http://localhost:8080/mcp`.
+*   Pantrix UI'ın MCP sunucusunu `/mcp`'de, Pantrix UI Android'inkini `/mcp/android`'de, Pantrix UI iOS'unkini `/mcp/ios`'ta sunan sunucu: `./gradlew :server:bootJar`, ardından `PORT=8080 java -jar server/build/libs/server.jar`. Bir asistana adresi verilir: `claude mcp add -t http pantrix-ui http://localhost:8080/mcp`.
 
 ## Denetlemek
 

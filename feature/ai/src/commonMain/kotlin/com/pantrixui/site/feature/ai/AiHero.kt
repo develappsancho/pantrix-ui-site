@@ -46,6 +46,7 @@ import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
 import com.pantrixui.site.core.designsystem.content.LandingButtonKind
@@ -124,12 +125,12 @@ private fun HeroWords(
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         LandingKicker(AiSay.Kicker.of(language))
         PantrixText(
-            text = AiSay.Title.of(language),
+            text = AiSay.Title.orOfIos(AiInSwift.Title).of(language),
             style = landingHeading(title, line = titleLine, spacing = TITLE_SPACING),
             color = colors.textPrimary,
             modifier = Modifier.semantics { heading() }
         )
-        val (start, end) = AiSay.Lead.of(layout)
+        val (start, end) = AiSay.Lead.orOfIos(AiInSwift.Lead).of(layout)
         PantrixText(
             text = withCode(start.of(language), "llms.txt", end.of(language), code),
             style = SiteTheme.type.lead.sized(lead),
@@ -206,7 +207,8 @@ private fun Conversation(
 ) {
     val language = LocalLanguage.current
     val layout = SiteTheme.layout
-    val tools = if (layout == SiteLayout.Desktop) AiSay.ToolCalls else AiSay.ToolCalls.take(2)
+    val calls = AiSay.ToolCalls.orOfIos(AiInSwift.ToolCalls)
+    val tools = if (layout == SiteLayout.Desktop) calls else calls.take(2)
     // The ask, each tool, the answer and its checks.
     val steps = 1 + tools.size + 2
     val (corner, padding) = when (layout) {
@@ -408,6 +410,7 @@ private fun Checks() {
         .fillMaxWidth()
         .background(colors.success.container, RoundedCornerShape(12.dp))
         .padding(horizontal = 12.dp, vertical = 10.dp)
+    val checks = AiSay.Checks.orOfIos(AiInSwift.Checks)
     val check: @Composable (BySize<Words>) -> Unit = {
         PantrixText(
             text = "✓ " + it.of(layout).of(language),
@@ -417,14 +420,14 @@ private fun Checks() {
     }
     if (layout == SiteLayout.Phone) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            AiSay.Checks.take(PHONE_CHECKS).forEach { check(it) }
+            checks.take(PHONE_CHECKS).forEach { check(it) }
         }
     } else {
         FlowRow(
             modifier,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) { AiSay.Checks.forEach { check(it) } }
+        ) { checks.forEach { check(it) } }
     }
 }
 

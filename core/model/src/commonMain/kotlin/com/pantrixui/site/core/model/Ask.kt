@@ -226,14 +226,15 @@ data class IconHits(
  * @property name its name: `ArrowBack`.
  * @property reference how code names it: `PantrixIcons.ArrowBack`.
  * @property description what it shows, in the language asked for.
- * @property mirrored whether it is mirrored in a language read from right to left.
+ * @property mirrored whether it is mirrored in a language read from right to left; null where the server leaves that to
+ *   the description.
  */
 @Serializable
 data class IconHit(
     val name: String,
     val reference: String,
     val description: String,
-    val mirrored: Boolean = false
+    val mirrored: Boolean? = null
 )
 
 /**

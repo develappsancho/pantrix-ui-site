@@ -91,7 +91,7 @@ PantrixTheme(typography: PantrixTypography(typeface: .brand)) { StartScreen() }
 
 ## Tek bir hazır ayarda bir markanın görünüşü {#preset}
 
-Bir `PantrixDesignPreset` bir markanın açık ve koyu renklerini, yazısını, şekillerini ve bileşenlerine özel ayarlarını tutar. Renkleri bir kez, burada yazılır: bir `Color(red:green:blue:)` bir hazır ayarda durur, asla bir ekranda.
+Bir `PantrixDesignPreset` bir markanın açık ve koyu renklerini, yazısını, şekillerini ve bileşenlerine özel ayarlarını tutar. Renkleri bir kez, burada yazılır: bir `Color(red:green:blue:)` bir hazır ayarda durur, asla bir ekranda. [Tema oluşturucu](/theme) sizin için bir tane yazar.
 
 ```swift Harbor.swift
 struct Harbor: PantrixDesignPreset {

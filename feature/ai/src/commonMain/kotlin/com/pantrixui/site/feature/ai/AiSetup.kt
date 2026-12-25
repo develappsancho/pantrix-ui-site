@@ -40,6 +40,7 @@ import com.pantrixui.site.core.designsystem.SiteIcons
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingButton
@@ -75,7 +76,11 @@ internal fun WaysIn(
     LandingBand(landingBandPadding(), modifier, ground = SiteTheme.colors.canvas, gap = gap) {
         Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LandingHeading(AiSay.WaysTitle.of(language))
-            if (layout != SiteLayout.Phone) LandingLead(AiSay.WaysLead.of(layout).of(language))
+            if (layout !=
+                SiteLayout.Phone
+            ) {
+                LandingLead(AiSay.WaysLead.orOfIos(AiInSwift.WaysLead).of(layout).of(language))
+            }
         }
         when (layout) {
             SiteLayout.Desktop -> {
@@ -304,9 +309,10 @@ private fun SetupSteps(
         PantrixText(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(color = colors.textPrimary, fontWeight = FontWeight.Bold)) {
-                    append(SetupSay.Fewer.of(language))
+                    append(SetupSay.Fewer.orOfIos(AiInSwift.OnYourMac).of(language))
                 }
-                append(withCode("", "--tools search_components,get_component", SetupSay.FewerEnd.of(language), 12.5.sp))
+                val code = "--tools search_components,get_component".orOfIos(AiInSwift.BUILD_SERVER)
+                append(withCode("", code, SetupSay.FewerEnd.orOfIos(AiInSwift.OnYourMacEnd).of(language), 12.5.sp))
             },
             style = small(14.sp),
             color = colors.textSecondary,

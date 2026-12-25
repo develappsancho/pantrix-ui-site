@@ -38,3 +38,36 @@ PantrixTextArea(
     tagKey = "orderComment"
 )
 ```
+
+### What the assistant writes, in Swift {#answer-swift}
+
+```swift
+import PantrixComponents
+
+@State private var comment = ""
+
+PantrixTextArea(
+    text: $comment,
+    label: String(localized: "Comment on the order"),
+    maxLength: 280,
+    tagKey: "orderComment"
+)
+```
+
+### On a tablet, in Swift {#answer-tablet-swift}
+
+```swift
+PantrixTextArea(text: $comment, label: String(localized: "Comment on the order"),
+    maxLength: 280, tagKey: "orderComment")
+```
+
+### On a phone, in Swift {#answer-phone-swift}
+
+```swift
+PantrixTextArea(
+    text: $comment,
+    label: String(localized: "Comment on the order"),
+    maxLength: 280,
+    tagKey: "orderComment"
+)
+```

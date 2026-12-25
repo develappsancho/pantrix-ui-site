@@ -14,7 +14,7 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Page
 import com.pantrixui.site.core.model.Route
 import com.pantrixui.site.core.model.codeByHeading
-import com.pantrixui.site.core.model.inLibrary
+import com.pantrixui.site.core.model.writtenFor
 
 /**
  * The adaptive page, as its screen draws it.
@@ -66,7 +66,7 @@ class AdaptiveViewModel(
     init {
         launch {
             val code = loadState {
-                codeOf(content.page(language, Route.Adaptive)).mapValues { (_, code) -> code.inLibrary(library) }
+                codeOf(content.page(language, Route.Adaptive)).writtenFor(library)
             }
             updateState { copy(code = code) }
         }

@@ -11,7 +11,7 @@ The steps of putting the site up are in [DEPLOY_GUIDE.en.md](./DEPLOY_GUIDE.en.m
 The site is made of two parts, both built from this repository:
 
 *   **The site's files:** the web app Gradle builds (Compose with Kotlin/Wasm, and with Kotlin/JS for a browser that cannot run the Wasm build), each page's static HTML (902 pages and the 404 page), the share images, `sitemap.xml`, `robots.txt`, and each library's `llms.txt`. About 180 MB in all. They are files that do not change: whatever serves them only sends them, and has nothing to work out.
-*   **The site's server:** a small Spring Boot application that serves the library's MCP server over HTTP at `/mcp`, and the one of the library for Jetpack Compose at `/mcp/android`. Coding assistants (Claude Code, Cursor…) ask it for the library's documents. This is code that runs.
+*   **The site's server:** a small Spring Boot application that serves the library's MCP server over HTTP at `/mcp`, the one of the library for Jetpack Compose at `/mcp/android` and the one of the library for SwiftUI at `/mcp/ios`. Coding assistants (Claude Code, Cursor…) ask it for the library's documents. This is code that runs.
 
 The two run in two containers, in one Docker Compose stack. Every request from outside reaches nginx first: nginx sends the files itself, and passes `/mcp` to the server behind it.
 
@@ -45,7 +45,7 @@ flowchart LR
 | `web` (nginx) | Serves the site's files, passes `/mcp` to the server, sends `www` to the main name | Container | Only to Traefik (on this machine, to `localhost:4004`) |
 | `server` (Spring Boot) | Answers MCP messages | Container | No: only nginx reaches it |
 
-> **One way in.** The stack has one door: nginx. The server's port is published nowhere; the one path nginx lets through, `/mcp` with `/mcp/android` under it, is the only way to it.
+> **One way in.** The stack has one door: nginx. The server's port is published nowhere; the one path nginx lets through, `/mcp` with `/mcp/android` and `/mcp/ios` under it, is the only way to it.
 
 ## 2. The Way of a Request
 
@@ -170,7 +170,7 @@ Its settings are all in one file: [`deploy/web/default.conf.template`](../../dep
 | Markdown | `location ~* \.md$`, `default_type text/markdown` | nginx knows no type for `.md` and sends such a file to be saved; the documents for coding assistants (the skill, the API's references) go as text a browser shows, in UTF-8 |
 | Compression | `gzip_static on` | The files' `.gz` copies are made once, when the image is made; nginx sends the one ready instead of compressing again for each request |
 | Caching | `map $uri $site_cache` and `Cache-Control` | Section 8: a file named by a hash of what it holds is kept for a year, any other is asked for each time |
-| Passing `/mcp` | `location ~ ^/mcp(/android)?$`, `proxy_pass` | The server stays closed to the outside; nginx passes these two addresses to it and nothing else |
+| Passing `/mcp` | `location ~ ^/mcp(/android|/ios)?$`, `proxy_pass` | The server stays closed to the outside; nginx passes these three addresses to it and nothing else |
 | The second name | `server_name www.${SITE_HOST}`, `return 301` | `www.pantrixui.com` goes to `pantrixui.com` for good: the site has one name (section 6.2) |
 | The size limit | `client_max_body_size 64k` | A message over 64 KB is refused before it reaches the server (413) |
 | The rate limit | `limit_req_zone`, `limit_req` | An address asks `/mcp` at most 10 times a second, with a burst of 20 let through at once; past that nginx answers 429 itself, and the request never reaches the server |
@@ -390,7 +390,7 @@ On a first visit, a visitor downloads about 7 MB for the app instead of 23 MB, t
 
 *   **One way in:** only `web` is open to the outside; `server`'s port is published nowhere.
 *   **A user with no rights:** the server runs not as root but as a user with no rights of its own (`65534`, nobody).
-*   **Limits:** a message cannot be over 64 KB (nginx), and an answer cannot take over 30 seconds (the server). An address may ask `/mcp` 10 times a second, with a burst of 20; past that nginx answers 429. The server's memory is limited to 512 MB, and Java's heap is three quarters of it; when memory runs out, the server stops and Docker starts it again.
+*   **Limits:** a message cannot be over 64 KB (nginx), and an answer cannot take over 30 seconds (the server). An address may ask `/mcp` 10 times a second, with a burst of 20; past that nginx answers 429. The server's memory is limited to 640 MB, and Java's heap is three fifths of it (384 MB), where the documents of the three libraries are; when memory runs out, the server stops and Docker starts it again.
 *   **The origin check:** an MCP request a browser sends from a page of another site is refused (403). An assistant's own process sends no origin, and is answered.
 *   **No secrets in the images:** the images hold only what was built. The key to GitHub Packages stays on the machine that builds, so the images can be public.
 *   **Headers:** `X-Content-Type-Options: nosniff` (the browser does not guess a file's type), `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` (the site cannot be framed by another site), `server_tokens off` (nginx's version is not given).

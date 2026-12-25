@@ -11,7 +11,13 @@ internal object SetupSay {
     val SetupTitle = BySize(Words("Set it up in a minute", "Bir dakikada kur"), phone = Words("Set it up", "Kur"))
 
     /** The setup's lead, the address of [library]'s server in it. */
-    fun lead(library: Library): BySize<Words> = BySize(
+    fun lead(library: Library): BySize<Words> = if (library == Library.Ios) {
+        AiInSwift.setupLead(shortAddressOf(library))
+    } else {
+        leadWithTheJar(library)
+    }
+
+    private fun leadWithTheJar(library: Library): BySize<Words> = BySize(
         Words(
             "The server answers at ${shortAddressOf(library)}, so an assistant needs nothing but the address. " +
                 "Its jar, among the files below, runs it on your own machine instead, on JDK 17 or newer.",
@@ -33,11 +39,22 @@ internal object SetupSay {
         val files = AssistantFiles(library)
         return listOf(
             Step(Words("Give your assistant the address, ", "Asistanına adresi ver: "), shortAddressOf(library)),
-            Step(
-                Words("Or download the jar from the release, ", "Ya da jar'ı sürümden indir: "),
-                files.jar,
-                files.releaseFile(files.jar)
-            ),
+            if (library == Library.Ios) {
+                Step(
+                    Words(
+                        "Or build the package's own server on your Mac: ",
+                        "Ya da paketin kendi sunucusunu Mac'inde derle: "
+                    ),
+                    AiInSwift.SERVER,
+                    "${library.repository}/tree/${library.release}/${AiInSwift.SERVER}"
+                )
+            } else {
+                Step(
+                    Words("Or download the jar from the release, ", "Ya da jar'ı sürümden indir: "),
+                    files.jar,
+                    files.releaseFile(files.jar)
+                )
+            },
             Step(
                 Words(
                     "Unzip the skill into the project's .claude/skills, so the team gets it through git: ",

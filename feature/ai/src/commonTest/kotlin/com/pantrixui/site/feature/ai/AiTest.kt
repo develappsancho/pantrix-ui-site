@@ -235,6 +235,27 @@ class AiTest {
         assertEquals(AiEffect.OpenUrl(android.llms), model.effects.first())
     }
 
+    @Test
+    fun the_library_for_swiftui_has_no_jar_and_every_line_of_it_names_its_own_server_and_zip() {
+        val ios = AssistantFiles(Library.Ios)
+        val files = FilesSay.files(Library.Ios)
+        assertEquals(listOf(ios.skillZip, "SKILL.md", "llms.txt"), files.take(3).map { it.name })
+        assertTrue(files.all { "pantrix-ui-ios" in it.url || "/ios/" in it.url }, "${files.map { it.url }}")
+        val clients = clientsOf(Library.Ios)
+        val lines = SiteLayout.entries.flatMap { layout -> clients.flatMap { it.lines.of(layout) } }.map { it.code }
+        assertTrue(lines.any { ios.mcp in it } && lines.any { ios.llms in it } && lines.any { "pantrix-mcp" in it })
+        val said = lines + SiteLayout.entries.flatMap { layout ->
+            val words = clients.map { it.note.of(layout) } + AiInSwift.ways(ios).map { it.body.of(layout) } +
+                SetupSay.lead(Library.Ios).of(layout) + AiInSwift.Rules.flatMap { listOf(it.first, it.second) }
+                    .map { it.of(layout) }
+            words.flatMap { listOf(it.english, it.turkish) }
+        }
+        val kotlins = Regex("\\bjar\\b|Kotlin|Material|Compose|stringResource|Res\\.|plugin|androidx")
+        said.forEach { assertTrue(!kotlins.containsMatchIn(it), it) }
+        assertEquals(ServerSay.Rules.size, AiInSwift.Rules.size)
+        assertEquals("/ios/components/data-table", AiSay.give(Library.Ios)[1].code)
+    }
+
     private companion object {
         const val STEP = 700L
     }

@@ -94,7 +94,7 @@ struct StartScreen: View {
 
 ## Give it your brand {#preset toc="Your brand" optional}
 
-A `PantrixDesignPreset` holds a brand's colours for light and dark, its type, its shapes and its changes to the components. Only its name and its colours are asked for.
+A `PantrixDesignPreset` holds a brand's colours for light and dark, its type, its shapes and its changes to the components. Only its name and its colours are asked for. The [theme builder](/theme) writes one for you.
 
 ```swift Harbor.swift
 import PantrixFoundation

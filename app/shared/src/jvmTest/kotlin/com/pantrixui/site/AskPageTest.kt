@@ -62,9 +62,13 @@ class AskPageTest {
     fun the_library_chosen_is_asked_at_its_own_server() = siteAt(Route.Ask, library = Library.Android) {
         press(hasTestTag("Site_askTab_assistant"))
         press(hasPantrixTag("Button", "askCopyAddress"))
-        until("the address") { copied() == SiteAddress.mcpAndroid }
+        until("the address") { copied() == SiteAddress.mcpOf(Library.Android) }
         press(hasPantrixTag("Button", "askCopy_claudeCode"))
         until("the command") { "pantrix-ui-android" in copied().orEmpty() }
+        chooseLibrary(Library.Ios)
+        press(hasTestTag("Site_askTab_assistant"))
+        press(hasPantrixTag("Button", "askCopyAddress"))
+        until("the server for SwiftUI") { copied() == SiteAddress.mcpOf(Library.Ios) }
     }
 
     private companion object {

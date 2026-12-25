@@ -34,11 +34,16 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   to it.
 - **SwiftUI in the switch:** each component's page with its Swift import, its examples, its API and its styles as iOS
   has them, at an address of its own (`/ios/components/button`), the library's changelog, and a search of its API and its
-  guides. A page that is written for Compose Multiplatform alone so far says so.
+  guides.
 - **SwiftUI's own guides and documentation:** with SwiftUI chosen the guides are the 25 of Pantrix UI iOS, in both
   languages and with live sketches of an iPhone's app; Introduction, Installation, Theming, On iOS, Forms, Testing, the
   AI assistants' page and Compatibility are written for an app in Swift, at addresses under `/ios/docs`. A library
   chosen on a guide opens the guide that answers it there: `pantrix-lint`'s for detekt's.
+- **The rest of the site in Swift:** with SwiftUI chosen Foundations, Adaptive UI and the AI page speak of SwiftUI, in
+  points and with its code; the theme builder writes the preset as a Swift file; and Pantrix UI iOS's documents are at
+  `/ios/llms.txt` and `/ios/llms-full.txt`, with the library as data and its skill.
+- **An MCP server for SwiftUI:** at `/mcp/ios`, with the same tools and answers as the one that comes with Pantrix UI
+  iOS and runs on a Mac: an assistant is given its address alone, and the page that asks the server asks it too.
 - **Jetpack Compose's own guides, changelog and search:** with Jetpack Compose chosen the guides are the 27 of Pantrix
   UI Android, in both languages and with live sketches of an Android app; the changelog is that library's, with its
   releases' feed; and the search finds its packages and its guides. Each has an address of its own, under `/android`.
@@ -83,6 +88,8 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   browser refused the request that asks GitHub for them.
 - **The date and time components' pages:** the link to the date and time guide opens it; it led to an address with no
   page.
+- **The page that asks the server:** a component of Adaptive UI's, as `PantrixTwoPane`, opens its own page; its link led
+  to an address with no page.
 - **Screen readers on the web:** on the AI assistants' page a screen reader reads on past the address of `llms.txt`,
   where what it is given of the page had stopped.
 - **An old browser on the web:** where it cannot read the app's script the page's words are shown; the loading mark

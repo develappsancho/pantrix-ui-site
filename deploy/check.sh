@@ -139,6 +139,12 @@ check "/android/llms.txt is the other library's index, and leads to its own page
 fetch HEAD /android/llms/pantrix-ui-android.json
 check "the other library as data is JSON" \
     eval 'is "$(status)" 200 && contains "$(header Content-Type)" application/json'
+fetch GET /ios/llms.txt
+check "/ios/llms.txt is the index of the library for SwiftUI, and leads to its own pages" \
+    eval 'is "$(status)" 200 && has "# Pantrix UI iOS" && has "]($BASE/ios/components/button)"'
+fetch HEAD /ios/llms/pantrix-ui-ios.json
+check "that library as data is JSON" \
+    eval 'is "$(status)" 200 && contains "$(header Content-Type)" application/json'
 fetch GET /sitemap.xml
 check "/sitemap.xml lists the pages at this address" eval 'is "$(status)" 200 && has "<urlset" && has "<loc>$BASE/"'
 fetch GET /robots.txt
@@ -222,6 +228,11 @@ check "initialize at /mcp/android is answered by pantrix-ui-android" \
     eval 'is "$(status)" 200 && is "$(header Content-Type)" application/json && has "\"name\":\"pantrix-ui-android\""'
 fetch POST /mcp/android "${MCP_HEADERS[@]}" --data-binary "$SEARCH"
 check "it finds the snackbar for a toast too" eval 'is "$(status)" 200 && has "Snackbar"'
+fetch POST /mcp/ios "${MCP_HEADERS[@]}" --data-binary "$INITIALIZE"
+check "initialize at /mcp/ios is answered by pantrix-ui-ios" \
+    eval 'is "$(status)" 200 && is "$(header Content-Type)" application/json && has "\"name\":\"pantrix-ui-ios\""'
+fetch POST /mcp/ios "${MCP_HEADERS[@]}" --data-binary "$SEARCH"
+check "it finds the snackbar for a toast as well" eval 'is "$(status)" 200 && has "PantrixSnackbarHost"'
 fetch GET /mcp -H 'Accept: text/event-stream'
 check "GET is refused: the server opens no stream" eval 'is "$(status)" 405'
 fetch POST /mcp "${MCP_HEADERS[@]}" -H "Origin: $BASE" --data-binary "$TOOLS"

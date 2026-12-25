@@ -3,6 +3,7 @@ plugins {
     id("site.kmp.compose")
     // The site's pages, written as JSON by :tools:content, are this module's resources.
     id("site.content")
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {

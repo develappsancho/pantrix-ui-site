@@ -212,26 +212,22 @@ class SiteAppTest {
             until("Jetpack Compose's import") { has(importOf("com.pantrixui.android.components")) }
         }
 
-    /** A page that speaks for the library chosen and has nothing of SwiftUI's yet says whose text it shows. */
+    /** Every page of the header keeps the choice of SwiftUI, and none of them says it is another library's. */
     @Test
-    fun a_page_not_written_for_swiftui_says_whose_it_is_and_keeps_the_choice() = siteAt(Route.Components) {
-        val line = hasText("Written for Compose Multiplatform for now", substring = true)
+    fun the_header_s_pages_speak_swift_once_it_is_chosen() = siteAt(Route.Components) {
         chooseLibrary(Library.Ios)
         untilAt("/ios/components")
-        assertFalse(has(line), "its own page")
-        press(hasPantrixTag("Button", "nav_docs"))
-        untilAt("/ios/docs/introduction")
-        until("its own introduction") { has(hasText("import PantrixComponents", substring = true)) }
-        assertFalse(has(line), "the documentation is its own")
-        listOf("foundations" to "/foundations", "ai" to "/ai").forEach { (key, path) ->
+        listOf(
+            Triple("docs", "/ios/docs/introduction", "import PantrixComponents"),
+            Triple("foundations", "/foundations", "Dynamic Type"),
+            Triple("ai", "/ai", "pantrix-ui-ios · get_component"),
+            Triple("roadmap", "/roadmap", "SwiftUI")
+        ).forEach { (key, path, said) ->
             press(hasPantrixTag("Button", "nav_$key"))
             untilAt(path)
-            until("the line on $path") { has(line) }
+            until("$said on $path") { has(hasText(said, substring = true)) }
             assertEquals(Library.Ios, library(), path)
         }
-        press(hasPantrixTag("Button", "nav_roadmap"))
-        untilAt("/roadmap")
-        until("no line on a page about the site") { !has(line) }
         press(hasTestTag("Site_home"))
         untilAt("/ios")
     }

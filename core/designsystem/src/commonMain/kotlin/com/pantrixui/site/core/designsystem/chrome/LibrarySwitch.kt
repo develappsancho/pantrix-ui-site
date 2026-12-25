@@ -179,7 +179,7 @@ private const val NAME_LINE = 1.3f
 @ReadOnlyComposable
 fun Words.orOfAndroid(android: Words): Words = if (LocalLibrary.current == Library.Android) android else this
 
-/** The same of a reader who chose the library for SwiftUI: [ios]'s words, or these. */
+/** The same of a reader who chose the library for SwiftUI: what [ios] says, or this. */
 @Composable
 @ReadOnlyComposable
-fun Words.orOfIos(ios: Words): Words = if (LocalLibrary.current == Library.Ios) ios else this
+fun <T> T.orOfIos(ios: T): T = if (LocalLibrary.current == Library.Ios) ios else this

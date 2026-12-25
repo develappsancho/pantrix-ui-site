@@ -5,11 +5,12 @@ import com.pantrixui.foundation.icons.PantrixIcons
 
 /**
  * The icons of `PantrixIcons` by their names, as the server answers with them: what the page draws an icon by, with
- * the library itself. An icon the library adds after the site's version is not here, and its tile stays empty.
+ * the library itself. Pantrix UI iOS has the same ones, by the same names in small. An icon the library adds after the
+ * site's version is not here, and its tile stays empty.
  */
 internal object AskIcons {
     /** The icon named [name], or null for one the site's version of the library does not have. */
-    fun of(name: String): ImageVector? = BY_NAME[name]
+    fun of(name: String): ImageVector? = BY_NAME[name.replaceFirstChar { it.uppercase() }]
 
     private val BY_NAME: Map<String, ImageVector> = mapOf(
         "Check" to PantrixIcons.Check,

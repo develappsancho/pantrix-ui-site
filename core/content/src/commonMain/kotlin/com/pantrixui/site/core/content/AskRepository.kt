@@ -11,6 +11,7 @@ import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.SiteAddress
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -85,26 +86,16 @@ interface AskRepository {
 class AskFailure(message: String) : Exception(message)
 
 /**
- * The library's MCP server at [address], called over Streamable HTTP as any client calls it: a `tools/call` a request,
- * each on its own, as the server answers a request with no session before it. Its tools give their answers as
- * structured content, which is read here; their Markdown is for an assistant.
+ * The answers of a Kotlin library's MCP server, whose data the page's own is.
  *
- * @param address the server's address: the site's own `/mcp`, or `/mcp/android` for the one of Pantrix UI Android.
- * @param timeout how long a call waits for its answer before it gives up.
- * @param post what posts a request's JSON and reads the answer's text: the platform's own client, or a test's.
+ * @param server the server, asked a tool at a time.
  */
-class McpAskRepository(
-    private val address: String = SiteAddress.mcp,
-    private val timeout: Duration = 10.seconds,
-    private val post: suspend (url: String, body: String, headers: Map<String, String>) -> String? = ::postJson
-) : AskRepository {
-    private var id = 0
-
+class McpAskRepository(private val server: McpClient = McpClient()) : AskRepository {
     override suspend fun searchComponents(
         query: String,
         language: Language,
         limit: Int
-    ): ComponentHits = call("search_components", ComponentHits.serializer(), language) {
+    ): ComponentHits = server.call("search_components", ComponentHits.serializer(), language) {
         put("query", query)
         put("limit", limit)
     }
@@ -112,14 +103,14 @@ class McpAskRepository(
     override suspend fun component(
         function: String,
         language: Language
-    ): AskComponent = call("get_component_metadata", AskComponent.serializer(), language) {
+    ): AskComponent = server.call("get_component_metadata", AskComponent.serializer(), language) {
         put("name", function)
     }
 
     override suspend fun examples(
         function: String,
         language: Language
-    ): ExampleList = call("list_examples", ExampleList.serializer(), language) {
+    ): ExampleList = server.call("list_examples", ExampleList.serializer(), language) {
         put("component", function)
     }
 
@@ -127,7 +118,7 @@ class McpAskRepository(
         query: String,
         language: Language,
         limit: Int
-    ): DeclarationHits = call("search_api", DeclarationHits.serializer(), language) {
+    ): DeclarationHits = server.call("search_api", DeclarationHits.serializer(), language) {
         put("query", query)
         put("limit", limit)
     }
@@ -135,18 +126,14 @@ class McpAskRepository(
     override suspend fun declaration(
         title: String,
         language: Language
-    ): List<DeclarationDetail> {
-        val given = data("get_api", language) { put("name", title) }
-        return given["declarations"]?.jsonArray.orEmpty().map {
-            READER.decodeFromJsonElement(DeclarationDetail.serializer(), it)
-        }
-    }
+    ): List<DeclarationDetail> = server.call("get_api", Declared.serializer(), language) { put("name", title) }
+        .declarations
 
     override suspend fun searchIcons(
         query: String,
         language: Language,
         limit: Int
-    ): IconHits = call("search_icons", IconHits.serializer(), language) {
+    ): IconHits = server.call("search_icons", IconHits.serializer(), language) {
         put("query", query)
         put("limit", limit)
     }
@@ -155,12 +142,34 @@ class McpAskRepository(
         query: String,
         language: Language,
         limit: Int
-    ): DocumentHits = call("search_documentation", DocumentHits.serializer(), language) {
+    ): DocumentHits = server.call("search_documentation", DocumentHits.serializer(), language) {
         put("query", query)
         put("limit", limit)
     }
 
-    private suspend fun <T> call(
+    /** What `get_api` gives: a name can be more than one declaration's. */
+    @Serializable
+    private class Declared(val declarations: List<DeclarationDetail> = emptyList())
+}
+
+/**
+ * An MCP server at [address], called over Streamable HTTP as any client calls it: a `tools/call` a request, each on its
+ * own, as the server answers a request with no session before it. Its tools give their answers as structured content,
+ * which is read here; their Markdown is for an assistant.
+ *
+ * @param address the server's address, one of the site's own: `/mcp`, or a library's under it.
+ * @param timeout how long a call waits for its answer before it gives up.
+ * @param post what posts a request's JSON and reads the answer's text: the platform's own client, or a test's.
+ */
+class McpClient(
+    private val address: String = SiteAddress.mcp,
+    private val timeout: Duration = 10.seconds,
+    private val post: suspend (url: String, body: String, headers: Map<String, String>) -> String? = ::postJson
+) {
+    private var id = 0
+
+    /** What [tool] answers [arguments] with in [language], read as [shape]. */
+    internal suspend fun <T> call(
         tool: String,
         shape: DeserializationStrategy<T>,
         language: Language,

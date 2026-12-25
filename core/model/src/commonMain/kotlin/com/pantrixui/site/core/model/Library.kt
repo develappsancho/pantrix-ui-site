@@ -66,12 +66,9 @@ enum class Library(
     val code: String
         get() = if (this == Ios) "swift" else "kotlin"
 
-    /**
-     * The library whose text a page is shown in that speaks for the one chosen and has nothing of this one's to say
-     * yet: Foundations, Adaptive UI, the theme builder and the pages for assistants do not speak Swift.
-     */
-    val shownFor: Library
-        get() = if (this == Ios) Multiplatform else this
+    /** That language by its own name, as a button says it. */
+    val codeName: String
+        get() = if (this == Ios) "Swift" else "Kotlin"
 
     /** The line that brings [name], of [module], into a file: a class of a package, or a module whole. */
     fun importOf(

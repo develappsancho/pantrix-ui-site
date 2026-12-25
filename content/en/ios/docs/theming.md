@@ -91,7 +91,7 @@ PantrixTheme(typography: PantrixTypography(typeface: .brand)) { StartScreen() }
 
 ## A brand's look in one preset {#preset}
 
-A `PantrixDesignPreset` holds a brand's colours for light and dark, its type, its shapes and its components' overrides. Its colours are written once, here: a `Color(red:green:blue:)` belongs in a preset, never in a screen.
+A `PantrixDesignPreset` holds a brand's colours for light and dark, its type, its shapes and its components' overrides. Its colours are written once, here: a `Color(red:green:blue:)` belongs in a preset, never in a screen. The [theme builder](/theme) writes one for you.
 
 ```swift Harbor.swift
 struct Harbor: PantrixDesignPreset {

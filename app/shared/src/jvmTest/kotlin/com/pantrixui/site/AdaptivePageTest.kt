@@ -66,6 +66,12 @@ class AdaptivePageTest {
         assertTrue(words().any { it == "Chromebook" })
     }
 
+    @Test
+    fun it_speaks_swift_to_a_reader_of_the_library_for_swiftui() = siteAt(Route.Adaptive, library = Library.Ios) {
+        until("its code in Swift") { words().any { "PantrixListDetailScaffold(" in it && "Modifier" !in it } }
+        assertEquals(emptyList(), kotlins() + words().filter { "Chromebook" in it })
+    }
+
     private companion object {
         val MAIL = hasPantrixTag("ListItem", "mail1")
     }

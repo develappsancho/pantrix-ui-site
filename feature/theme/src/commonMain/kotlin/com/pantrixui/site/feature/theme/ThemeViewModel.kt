@@ -7,8 +7,8 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The model of the theme builder: the preset being made, how its preview is shown, and its Kotlin to copy, written for
- * [library] until the reader chooses the other.
+ * The model of the theme builder: the preset being made, how its preview is shown, and its code to copy, written for
+ * [library] until the reader chooses another.
  */
 class ThemeViewModel(library: Library = Library.Multiplatform) :
     BaseViewModel<ThemeUiState, ThemeAction, ThemeEffect>(ThemeUiState(library = library)) {
@@ -40,7 +40,7 @@ class ThemeViewModel(library: Library = Library.Multiplatform) :
 
             ThemeAction.Reset -> updateState { ThemeUiState(library = library, dark = dark, platform = platform) }
 
-            ThemeAction.CopyKotlin -> sendEffect(ThemeEffect.Copy(presetText(currentState)))
+            ThemeAction.CopyCode -> sendEffect(ThemeEffect.Copy(presetText(currentState)))
 
             is ThemeAction.Copied -> if (action.done) showCopied()
 
@@ -60,7 +60,7 @@ class ThemeViewModel(library: Library = Library.Multiplatform) :
     }
 
     private companion object {
-        /** How long the button says the Kotlin was copied. */
+        /** How long the button says the code was copied. */
         val COPIED_FOR = 2.seconds
     }
 }

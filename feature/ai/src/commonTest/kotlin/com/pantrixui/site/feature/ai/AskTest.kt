@@ -232,6 +232,13 @@ class AskTest {
         )
     }
 
+    @Test
+    fun a_component_of_the_demo_s_adaptive_pages_opens_at_its_own_page() {
+        val panes = SNACKBAR.copy(name = "TwoPane", function = "PantrixTwoPane", page = "adaptive-two-pane")
+        assertEquals("/components/two-pane", componentAddress(panes, Language.English))
+        assertEquals("/tr/components/snackbar#api", componentAddress(SNACKBAR, Language.Turkish, "api"))
+    }
+
     private fun server() = FakeAskRepository(
         components = ComponentHits(2, listOf(SNACKBAR, ALERT)),
         cards = mapOf("PantrixSnackbarHost" to SNACKBAR_CARD, "PantrixAlert" to ALERT_CARD),

@@ -62,7 +62,11 @@ import com.pantrixui.site.core.designsystem.device.outerSize
 import com.pantrixui.site.core.designsystem.device.windowOf
 import com.pantrixui.site.core.designsystem.siteClickable
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.model.entryName
+import com.pantrixui.site.core.model.measuredIn
+import com.pantrixui.site.core.model.unit
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -234,6 +238,7 @@ private fun Readout(
     val device = state.device
     val measures = LocalPantrixLayouts.current.forWidth(window.widthClass)
     val navigation = navigationOf(device)
+    val library = LocalLibrary.current
     val posture = when {
         window.posture.isBook -> "Book"
         window.posture.isTabletop -> "Tabletop"
@@ -246,16 +251,16 @@ private fun Readout(
         else -> "Start · rail"
     }
     val values = listOf(
-        Triple("widthClass", window.widthClass.name, true),
-        Triple("heightClass", window.heightClass.name, true),
-        Triple("posture", posture, true),
+        Triple("widthClass", library.entryName(window.widthClass.name), true),
+        Triple("heightClass", library.entryName(window.heightClass.name), true),
+        Triple("posture", library.entryName(posture), true),
         Triple("isNarrow", "${window.isNarrow}", false),
         Triple("isShort", "${window.isShort}", false),
         Triple("paneCount()", "${window.paneCount()}", false),
-        Triple("layout.margin", "${measures.margin.value.roundToInt()}dp", false),
-        Triple("layout.gutter", "${measures.gutter.value.roundToInt()}dp", false),
+        Triple("layout.margin", "${measures.margin.value.roundToInt()}${library.unit}", false),
+        Triple("layout.gutter", "${measures.gutter.value.roundToInt()}${library.unit}", false),
         Triple("columns", "${measures.columns}", false),
-        Triple("navigation", navigationName, false)
+        Triple("navigation", library.entryName(navigationName), false)
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -266,7 +271,7 @@ private fun Readout(
                 withStyle(SpanStyle(color = PantrixTheme.colors.textPrimary, fontWeight = FontWeight.Bold)) {
                     append(AdaptiveSay.WhyItLooks.of(language))
                 }
-                append(why(state).of(language))
+                append(why(state, library).of(language))
             },
             style = SiteTheme.type.bodySmall.copy(fontSize = 14.sp),
             color = PantrixTheme.colors.textSecondary
@@ -298,15 +303,18 @@ private fun Value(
     }
 }
 
-/** Why the simulator's app looks as it does in the window chosen. */
-internal fun why(state: AdaptiveUiState): Words {
+/** Why the simulator's app looks as it does in the window chosen, to a reader of [library]. */
+internal fun why(
+    state: AdaptiveUiState,
+    library: Library = Library.Multiplatform
+): Words {
     val device = state.device
     return when {
         state.app == SimApp.VideoCall -> {
             when (device.fold) {
                 SimFold.Table -> AdaptiveSay.WhyVideoTable
                 SimFold.Book -> AdaptiveSay.WhyVideoBook
-                SimFold.Flat -> AdaptiveSay.WhyVideoFlat
+                SimFold.Flat -> if (library == Library.Ios) AdaptiveInSwift.WhyVideoFlat else AdaptiveSay.WhyVideoFlat
             }
         }
 
@@ -331,7 +339,7 @@ internal fun why(state: AdaptiveUiState): Words {
                 boxClass = widthClassName(room),
                 panes = panesIn(room, device.fold),
                 short = device.height < SHORT_BELOW
-            )
+            ).measuredIn(library)
         }
     }
 }

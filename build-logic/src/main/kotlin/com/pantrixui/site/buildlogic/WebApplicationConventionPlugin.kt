@@ -98,6 +98,12 @@ class WebApplicationConventionPlugin : Plugin<Project> {
             isTransitive = false
         }
         dependencies.add(androidDocuments.name, libs.pantrix.android.mcp)
+        val iosDocuments = configurations.create("sitePrerenderIosDocuments") {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+        dependencies.add(iosDocuments.name, libs.pantrix.ios.documents)
         val render = configurations.create("siteRenderTool") {
             isCanBeConsumed = false
             isCanBeResolved = true
@@ -134,6 +140,7 @@ class WebApplicationConventionPlugin : Plugin<Project> {
                 landingWords.set(landing.flatMap { it.wordsFile })
                 libraryDocuments.from(documents)
                 androidLibraryDocuments.from(androidDocuments)
+                iosLibraryDocuments.from(iosDocuments)
                 shareImages.set(shareManifest)
                 outputDirectory.set(layout.buildDirectory.dir("dist/wasmJs/$folder"))
             }
@@ -269,6 +276,11 @@ abstract class PrerenderSite : JavaExec() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidLibraryDocuments: ConfigurableFileCollection
 
+    /** Those of Pantrix UI iOS, the zip on its release, which are written under `/ios`. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val iosLibraryDocuments: ConfigurableFileCollection
+
     /** Where the list of the pages' share images goes, for `drawShareImages`. */
     @get:Internal
     abstract val shareImages: RegularFileProperty
@@ -292,7 +304,9 @@ abstract class PrerenderSite : JavaExec() {
                 ) + landingWords.orNull?.let { listOf("--landing", it.asFile.absolutePath) }.orEmpty() +
                     shareImages.orNull?.let { listOf("--share", it.asFile.absolutePath) }.orEmpty() +
                     libraryDocuments.singleOrNull()?.let { listOf("--docs", it.absolutePath) }.orEmpty() +
-                    androidLibraryDocuments.singleOrNull()?.let { listOf("--android-docs", it.absolutePath) }.orEmpty()
+                    androidLibraryDocuments.singleOrNull()?.let { listOf("--android-docs", it.absolutePath) }
+                        .orEmpty() +
+                    iosLibraryDocuments.singleOrNull()?.let { listOf("--ios-docs", it.absolutePath) }.orEmpty()
             }
         )
     }

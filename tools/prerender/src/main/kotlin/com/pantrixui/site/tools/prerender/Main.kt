@@ -15,8 +15,9 @@ import java.io.File
  * output) in both languages, from the app's `index.html` at `--template`, with `--site` as the site's address. The
  * landing pages take their words from `--landing`, as `:tools:render` read them from the app, where it is given; the
  * list of the pages' share images goes to `--share`, for `:tools:render` to draw. The library's documents for coding
- * assistants in `--docs`, the `com.pantrixui:mcp` jar, are written at the site's root, and Pantrix UI Android's in
- * `--android-docs`, the `com.pantrixui.android:mcp` jar, under `/android` ([LlmsFiles]).
+ * assistants in `--docs`, the `com.pantrixui:mcp` jar, are written at the site's root, Pantrix UI Android's in
+ * `--android-docs`, the `com.pantrixui.android:mcp` jar, under `/android`, and Pantrix UI iOS's in `--ios-docs`, the
+ * zip on its release, under `/ios` ([LlmsFiles]).
  */
 fun main(args: Array<String>) {
     val options = args.toList().chunked(2).associate { it.first() to it.last() }
@@ -32,6 +33,7 @@ fun main(args: Array<String>) {
     val written = StaticSite(pages, document, site).write(out)
     options["--docs"]?.let { LlmsFiles(File(it), site).write(out) }
     options["--android-docs"]?.let { LlmsFiles(File(it), site, Library.Android).write(out) }
+    options["--ios-docs"]?.let { LlmsFiles(File(it), site, Library.Ios).write(out) }
     options["--share"]?.let { File(it) }?.apply { parentFile.mkdirs() }?.writeText(
         ContentFiles.json.encodeToString(
             ListSerializer(ShareImage.serializer()),

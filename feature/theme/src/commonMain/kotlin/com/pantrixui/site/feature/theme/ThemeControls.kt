@@ -44,6 +44,7 @@ import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.siteClickable
 import com.pantrixui.site.core.i18n.LocalLanguage
+import com.pantrixui.site.core.model.unit
 
 /** What the preset is made of: its name, its colour and what it reads as, its corners, its typeface, its density. */
 @Composable
@@ -103,7 +104,7 @@ internal fun Controls(
             }
             PantrixText(
                 text = ThemeSay.cornersOf(state.corners).of(language) + ": " +
-                    state.corners.radii.all.joinToString(" · ") + " dp",
+                    state.corners.radii.all.joinToString(" · ") + " ${state.library.unit}",
                 style = SiteTheme.type.inlineCode.copy(fontSize = 12.sp),
                 color = SiteTheme.colors.muted
             )

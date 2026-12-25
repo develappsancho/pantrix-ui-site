@@ -6,11 +6,12 @@ import com.pantrixui.site.core.base.UiAction
 import com.pantrixui.site.core.base.UiEffect
 import com.pantrixui.site.core.base.UiState
 import com.pantrixui.site.core.model.Library
+import com.pantrixui.site.core.model.entryName
 
 /**
  * The theme builder, as its screen draws it: the preset being made, and how its preview is shown.
  *
- * @property library the library the Kotlin is written for: the preset is the same in both, its fonts' files are not.
+ * @property library the library the code is written for: the preset is the same in each.
  * @property name what the preset is called: its object is the name's letters and digits and `Preset`.
  * @property primary the brand's colour, as `0xFFRRGGBB`.
  * @property hexInput what the colour's field holds, which may be a code half typed.
@@ -19,8 +20,8 @@ import com.pantrixui.site.core.model.Library
  * @property density the density the preset is shown in, which is the theme's to choose and not the preset's.
  * @property platform the platform whose conventions the preview is drawn in, among the [platforms].
  * @property dark whether the preview shows the preset's dark colours.
- * @property copied whether the Kotlin was just copied: its button says so for a moment.
- * @property codeOpen whether a phone's sheet of the Kotlin is open.
+ * @property copied whether the code was just copied: its button says so for a moment.
+ * @property codeOpen whether a phone's sheet of the code is open.
  */
 data class ThemeUiState(
     val library: Library = Library.Multiplatform,
@@ -41,15 +42,27 @@ data class ThemeUiState(
 
     /** The platforms the preview is offered in: those [library] runs on. */
     val platforms: List<PlatformType>
-        get() = if (library == Library.Android) listOf(PlatformType.Android) else PlatformType.entries
+        get() = when (library) {
+            Library.Multiplatform -> PlatformType.entries
+            Library.Android -> listOf(PlatformType.Android)
+            Library.Ios -> listOf(PlatformType.Ios)
+        }
 
     /** The platform the preview is drawn in: the one picked, or the library's own where it runs on one alone. */
     val shownPlatform: PlatformType
         get() = platform.takeIf { it in platforms } ?: platforms.first()
 
-    /** The file the Kotlin is: `PantrixPreset.kt`. */
+    /** The file the code is: `PantrixPreset.kt`, or `PantrixPreset.swift`. */
     val fileName: String
-        get() = "$objectName.kt"
+        get() = objectName + if (library == Library.Ios) ".swift" else ".kt"
+
+    /** What an app wears the preset with, in the density chosen. */
+    val call: String
+        get() = if (library == Library.Ios) {
+            "PantrixTheme(preset: $objectName(), density: .${library.entryName(density.name)})"
+        } else {
+            "PantrixTheme(preset = $objectName, density = PantrixDensity.${density.name})"
+        }
 
     private companion object {
         /** The first code past ASCII: a Kotlin name keeps to letters and digits a file system and a reader share. */
@@ -130,7 +143,7 @@ sealed interface ThemeAction : UiAction {
     /** Draws the preview in [type]'s conventions. */
     data class PickPlatform(val type: PlatformType) : ThemeAction
 
-    /** Writes the Kotlin for [library], the one the reader has chosen in the header. */
+    /** Writes the code for [library], the one the reader has chosen in the header. */
     data class ShowLibrary(val library: Library) : ThemeAction
 
     /** Shows the preset's dark colours, or its light ones. */
@@ -139,16 +152,16 @@ sealed interface ThemeAction : UiAction {
     /** Starts again from the Pantrix preset. */
     data object Reset : ThemeAction
 
-    /** Copies the Kotlin. */
-    data object CopyKotlin : ThemeAction
+    /** Copies the code. */
+    data object CopyCode : ThemeAction
 
-    /** Tells the model whether the platform took the Kotlin: [done] when it did. */
+    /** Tells the model whether the platform took the code: [done] when it did. */
     data class Copied(val done: Boolean) : ThemeAction
 
-    /** Hands the reader the Kotlin as a file, to keep where they choose. */
+    /** Hands the reader the code as a file, to keep where they choose. */
     data object Download : ThemeAction
 
-    /** Opens a phone's sheet of the Kotlin, or closes it. */
+    /** Opens a phone's sheet of the code, or closes it. */
     data class ShowCode(val open: Boolean) : ThemeAction
 }
 

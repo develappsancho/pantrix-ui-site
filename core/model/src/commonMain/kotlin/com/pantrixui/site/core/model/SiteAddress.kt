@@ -19,18 +19,8 @@ object SiteAddress {
     val mcp: String
         get() = "$origin/mcp"
 
-    /** Where it serves the MCP server of Pantrix UI Android, the library for Jetpack Compose. */
-    val mcpAndroid: String
-        get() = "$mcp/android"
-
-    /**
-     * Where it serves the MCP server of [library]. Pantrix UI iOS's runs on a Mac and not here: its reader is shown the
-     * page of Compose Multiplatform's ([Library.shownFor]).
-     */
-    fun mcpOf(library: Library): String = when (library.shownFor) {
-        Library.Android -> mcpAndroid
-        else -> mcp
-    }
+    /** Where it serves the MCP server of [library]: Compose Multiplatform's at `/mcp`, and another's under it. */
+    fun mcpOf(library: Library): String = if (library == Library.Multiplatform) mcp else "$mcp/${library.key}"
 }
 
 /** The address the page the app runs in was opened at, in the browser; null in an app. */

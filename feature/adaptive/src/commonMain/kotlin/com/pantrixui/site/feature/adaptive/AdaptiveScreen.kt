@@ -46,6 +46,7 @@ import com.pantrixui.site.core.designsystem.SiteTheme
 import com.pantrixui.site.core.designsystem.chrome.LocalLibrary
 import com.pantrixui.site.core.designsystem.chrome.SiteFoot
 import com.pantrixui.site.core.designsystem.chrome.orOfAndroid
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.CodeView
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
@@ -59,6 +60,8 @@ import com.pantrixui.site.core.i18n.LocalLanguage
 import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Route
+import com.pantrixui.site.core.model.Words
+import com.pantrixui.site.core.model.unit
 import com.pantrixui.site.core.routing.SiteRoutes
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -164,7 +167,7 @@ private fun Hero() {
             color = PantrixTheme.colors.textPrimary,
             modifier = Modifier.widthIn(max = 900.dp).semantics { heading() }
         )
-        val lead = if (phone) AdaptiveSay.LeadShort else AdaptiveSay.Lead.orOfAndroid(AdaptiveSay.LeadOnAndroid)
+        val lead = if (phone) AdaptiveSay.LeadShort else heroLead()
         PantrixText(
             text = lead.of(language),
             style = SiteTheme.type.lead,
@@ -173,6 +176,13 @@ private fun Hero() {
         )
     }
 }
+
+@Composable
+private fun heroLead(): Words = AdaptiveSay.Lead.orOfAndroid(AdaptiveSay.LeadOnAndroid).orOfIos(AdaptiveInSwift.Lead)
+
+@Composable
+private fun classesLead(): Words =
+    AdaptiveSay.ClassesLead.orOfAndroid(AdaptiveSay.ClassesLeadOnAndroid).orOfIos(AdaptiveInSwift.ClassesLead)
 
 /** The five widths, the window chosen marked on them, and the three heights. */
 @Composable
@@ -183,10 +193,11 @@ private fun Classes(device: SimDevice) {
     LandingBand(landingBandPadding(), ground = SiteTheme.colors.canvas, gap = if (phone) 12.dp else 24.dp) {
         Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             H2(AdaptiveSay.ClassesTitle.of(language))
-            if (!phone) Lead(AdaptiveSay.ClassesLead.orOfAndroid(AdaptiveSay.ClassesLeadOnAndroid).of(language))
+            if (!phone) Lead(classesLead().of(language))
         }
+        val unit = LocalLibrary.current.unit
         val classes = listOf(
-            Triple("Compact", "${AdaptiveSay.Under.of(language)} ${MEDIUM_FROM}dp", MEDIUM_FROM),
+            Triple("Compact", "${AdaptiveSay.Under.of(language)} $MEDIUM_FROM$unit", MEDIUM_FROM),
             Triple("Medium", "$MEDIUM_FROM–${EXPANDED_FROM - 1}", EXPANDED_FROM - MEDIUM_FROM),
             Triple("Expanded", "$EXPANDED_FROM–${LARGE_FROM - 1}", LARGE_FROM - EXPANDED_FROM),
             Triple("Large", "$LARGE_FROM–${EXTRA_LARGE_FROM - 1}", EXTRA_LARGE_FROM - LARGE_FROM),
@@ -283,8 +294,9 @@ private fun Marker(
                 }
             }
         }
+        val library = LocalLibrary.current
         PantrixText(
-            text = "${AdaptiveSay.device(device, LocalLibrary.current).of(language)} · ${device.width}dp",
+            text = "${AdaptiveSay.device(device, library).of(language)} · ${device.width}${library.unit}",
             style = strong(12.sp),
             color = PantrixTheme.colors.primary.onColor,
             maxLines = 1,

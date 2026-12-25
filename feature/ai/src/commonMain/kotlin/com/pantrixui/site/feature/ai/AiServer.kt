@@ -36,6 +36,7 @@ import com.pantrixui.foundation.theme.PantrixTheme
 import com.pantrixui.site.core.designsystem.BySize
 import com.pantrixui.site.core.designsystem.SiteLayout
 import com.pantrixui.site.core.designsystem.SiteTheme
+import com.pantrixui.site.core.designsystem.chrome.orOfIos
 import com.pantrixui.site.core.designsystem.content.Hairline
 import com.pantrixui.site.core.designsystem.content.LandingBand
 import com.pantrixui.site.core.designsystem.content.LandingHeading
@@ -82,7 +83,7 @@ private fun ToolCards() {
     val language = LocalLanguage.current
     val colors = PantrixTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ServerSay.Tools.chunked(2).forEach { row ->
+        tools().chunked(2).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { (name, what) ->
                     Row(
@@ -118,7 +119,7 @@ private fun ToolList() {
     val colors = PantrixTheme.colors
     val phone = layout == SiteLayout.Phone
     Column(Modifier.fillMaxWidth().landingCard(colors.surface, colors.border)) {
-        ServerSay.Tools.forEachIndexed { index, (name, what) ->
+        tools().forEachIndexed { index, (name, what) ->
             if (index > 0) Hairline()
             val text: @Composable () -> Unit = {
                 PantrixText(
@@ -143,6 +144,12 @@ private fun ToolList() {
             }
         }
     }
+}
+
+/** The server's tools, and what each gives: two of them in Swift's own words. */
+@Composable
+private fun tools(): List<Pair<String, BySize<Words>>> = ServerSay.Tools.map { (name, what) ->
+    name to what.orOfIos(AiInSwift.Tools[name] ?: what)
 }
 
 /** A tool's name, in the code type and the brand's colour. */
@@ -181,7 +188,7 @@ private fun ResourcesAndPrompts() {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                ServerSay.ResourceUris.forEach { uri ->
+                ServerSay.ResourceUris.orOfIos(AiInSwift.ResourceUris).forEach { uri ->
                     PantrixText(
                         text = uri,
                         style = mono(12.sp),
@@ -267,7 +274,9 @@ internal fun RulesAndChecks() {
 
             SiteLayout.Phone -> {
                 LandingHeading(ServerSay.RulesTitle.of(LocalLanguage.current))
-                ServerSay.Rules.forEachIndexed { index, rule -> RuleCard(index, rule, Modifier.fillMaxWidth()) }
+                ServerSay.Rules.orOfIos(AiInSwift.Rules).forEachIndexed { index, rule ->
+                    RuleCard(index, rule, Modifier.fillMaxWidth())
+                }
                 PhoneDrift()
             }
         }
@@ -289,7 +298,9 @@ private fun DesktopRules(modifier: Modifier) {
             color = PantrixTheme.colors.textSecondary
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ServerSay.Rules.forEachIndexed { index, rule -> RuleCard(index, rule, Modifier.fillMaxWidth()) }
+            ServerSay.Rules.orOfIos(AiInSwift.Rules).forEachIndexed { index, rule ->
+                RuleCard(index, rule, Modifier.fillMaxWidth())
+            }
         }
     }
 }
@@ -298,7 +309,7 @@ private fun DesktopRules(modifier: Modifier) {
 @Composable
 private fun RuleGrid() {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ServerSay.Rules.withIndex().chunked(2).forEach { row ->
+        ServerSay.Rules.orOfIos(AiInSwift.Rules).withIndex().chunked(2).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { (index, rule) -> RuleCard(index, rule, Modifier.weight(1f).fillMaxHeight()) }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -356,8 +367,12 @@ private fun Drift(modifier: Modifier) {
     val colors = PantrixTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         LandingHeading(ServerSay.DriftTitle.of(language), desktop = 32.sp)
-        PantrixText(text = ServerSay.DriftLead.of(language), style = SiteTheme.type.body, color = colors.textSecondary)
-        DriftList(ServerSay.Drift.desktop)
+        PantrixText(
+            text = ServerSay.DriftLead.orOfIos(AiInSwift.DriftLead).of(language),
+            style = SiteTheme.type.body,
+            color = colors.textSecondary
+        )
+        DriftList(ServerSay.Drift.orOfIos(AiInSwift.Drift).desktop)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -394,7 +409,7 @@ private fun TabletDrift() {
         color = PantrixTheme.colors.textPrimary,
         modifier = Modifier.padding(top = 16.dp)
     )
-    DriftList(ServerSay.Drift.tablet)
+    DriftList(ServerSay.Drift.orOfIos(AiInSwift.Drift).tablet)
 }
 
 /** What stops the build, each with a cross, in one card. */
@@ -426,7 +441,7 @@ private fun PhoneDrift() {
             withStyle(SpanStyle(color = colors.textPrimary, fontWeight = FontWeight.Bold)) {
                 append(ServerSay.DriftPhoneStart.of(language))
             }
-            append(ServerSay.DriftPhone.of(language))
+            append(ServerSay.DriftPhone.orOfIos(AiInSwift.DriftPhone).of(language))
         },
         style = small(13.5.sp),
         color = colors.textSecondary,

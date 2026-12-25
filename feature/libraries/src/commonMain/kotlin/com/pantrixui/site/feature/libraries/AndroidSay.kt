@@ -7,7 +7,6 @@ import com.pantrixui.site.core.model.Block
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.LibraryFacts
 import com.pantrixui.site.core.model.Route
-import com.pantrixui.site.core.model.SiteAddress
 import com.pantrixui.site.core.model.Words
 import com.pantrixui.site.feature.libraries.LibrarySay.same
 
@@ -177,7 +176,7 @@ internal object AndroidSay : Bands {
             "Kütüphanenin MCP sunucusu ona bileşenleri, parametrelerini ve derlenen örnekleri bu kütüphanenin " +
                 "paketleriyle verir."
         ),
-        code = ::assistantCode
+        code = { LibrarySay.assistantCode(Library.Android, it) }
     )
 
     override val next = listOf(
@@ -210,16 +209,6 @@ internal object AndroidSay : Bands {
         library = Library.Android,
         say = this
     )
-
-    /** The line that gives Claude Code the server, on two lines, or on three where the room is [narrow]. */
-    private fun assistantCode(narrow: Boolean): Block.Code {
-        val name = if (narrow) "\\\n    pantrix-ui-android" else "pantrix-ui-android"
-        return LibrarySay.code(
-            "claude mcp add -t http $name \\\n    ${SiteAddress.mcpAndroid}",
-            "bash",
-            LibrarySay.ASSISTANT
-        )
-    }
 
     /** How large the demo is, `7.1`, with [point] before its tenths. */
     private fun megabytes(point: String): String =

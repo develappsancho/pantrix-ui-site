@@ -137,6 +137,10 @@ class StaticPagesTest {
         assertEquals("$SITE/android/changelog", llms.addressOf("CHANGELOG.md", pages))
         assertEquals("$SITE/android/llms-full.txt", llms.addressOf("llms-full.txt", pages))
         assertEquals("$SITE/android/llms/api/components.md", llms.addressOf("api/components.md", pages))
+        val ios = LlmsFiles(File("unused.zip"), SITE, Library.Ios)
+        assertEquals("$SITE/ios/components/text-field", ios.addressOf("pages/text-field.md", pages))
+        assertEquals("$SITE/ios/docs/guides/lint", ios.addressOf("guides/lint.md", pages))
+        assertEquals("$SITE/ios/llms/pantrix-ui-ios.json", ios.addressOf("pantrix-ui-ios.json", pages))
     }
 
     @Test

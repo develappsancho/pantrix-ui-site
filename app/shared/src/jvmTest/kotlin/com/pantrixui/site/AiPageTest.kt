@@ -63,4 +63,12 @@ class AiPageTest {
         until("its own llms.txt") { services.opened.singleOrNull()?.endsWith("/android/llms.txt") == true }
         assertEquals("/ai", address())
     }
+
+    @Test
+    fun it_speaks_swift_to_a_reader_of_the_library_for_swiftui() = siteAt(Route.Ai, library = Library.Ios) {
+        until("its answer in Swift") { words().any { "String(localized:" in it } }
+        assertEquals(emptyList(), kotlins() + words().filter { "jar" in it.split(' ') })
+        press(hasPantrixTag("Button", "aiReadLlms"))
+        until("its own llms.txt") { services.opened.singleOrNull()?.endsWith("/ios/llms.txt") == true }
+    }
 }

@@ -12,27 +12,27 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * [library]'s documents for coding assistants, Compose Multiplatform's at the site's root and Pantrix UI Android's
- * under `/android`: `llms.txt` and `llms-full.txt`, as the library's `mcp` jar holds them, with the links of `llms.txt`
- * led to the site's pages, so an assistant reads what a reader sees. A document it leads to that the site has no page
- * for (a module's API, the skill and what it refers to, the library as JSON) is served under `llms/` beside it, as the
- * jar holds it.
+ * [library]'s documents for coding assistants, Compose Multiplatform's at the site's root, Pantrix UI Android's under
+ * `/android` and Pantrix UI iOS's under `/ios`: `llms.txt` and `llms-full.txt`, as the library's `mcp` jar holds them,
+ * or for Pantrix UI iOS the zip of documents on its release, with the links of `llms.txt` led to the site's pages, so
+ * an assistant reads what a reader sees. A document it leads to that the site has no page for (a module's API, the
+ * skill and what it refers to, the library as JSON) is served under `llms/` beside it, as the jar or the zip holds it.
  *
- * @param jar the library's `mcp` jar.
+ * @param documents the library's `mcp` jar, or its zip of documents.
  * @param site the site's address, with no slash at its end.
  * @param library the library whose documents they are.
  */
 internal class LlmsFiles(
-    private val jar: File,
+    private val documents: File,
     private val site: String,
     private val library: Library = Library.Multiplatform
 ) {
-    /** Where the documents stand in the jar, and where they go on the site. */
-    private val root = "${library.assistants}/"
+    /** Where the documents stand in a jar, or at the top of a zip, and where they go on the site. */
+    private val root = if (library == Library.Ios) "" else "${library.assistants}/"
     private val folder = if (library == Library.Multiplatform) "" else "${library.key}/"
 
     /** Writes the files under [out], the web app's folder. */
-    fun write(site: File) = ZipFile(jar).use { zip ->
+    fun write(site: File) = ZipFile(documents).use { zip ->
         val out = File(site, folder).apply { mkdirs() }
 
         fun text(name: String) = zip.getInputStream(zip.getEntry(root + name)).readBytes().decodeToString()
@@ -94,13 +94,16 @@ internal class LlmsFiles(
         return site + path
     }
 
-    /** Each demo page's key to the key of the first component it documents, from the library as JSON. */
+    /**
+     * Each demo page's key to the key of the first component it documents, from the library as JSON. Pantrix UI iOS's
+     * are named as Swift calls them: `PantrixButton`, `View.pantrixSheet`, and `PantrixSnackbarHost` for the snackbar.
+     */
     private fun componentPages(json: String): Map<String, String> =
         ContentFiles.json.parseToJsonElement(json).jsonObject.getValue("components").jsonArray
             .map { it.jsonObject }
             .groupBy { it.getValue("page").jsonPrimitive.content }
             .mapValues { (_, components) ->
-                DemoPages.componentKey(components.first().getValue("name").jsonPrimitive.content)
+                DemoPages.componentKey(components.first().getValue("name").jsonPrimitive.content.replace(IN_SWIFT, ""))
             }
 
     private companion object {
@@ -113,6 +116,9 @@ internal class LlmsFiles(
         const val MARKDOWN = ".md"
         const val FENCE = "```"
         const val SKILLS = "skills/"
+
+        /** What a name in Swift has round the component's own. */
+        val IN_SWIFT = Regex("^(View\\.p|P)antrix|(?<=Snackbar)Host$")
         val LINK = Regex("""(?<!!)\[([^\]]*)]\(([^)\s]+)\)""")
         val SERVED = Regex("""\]\([^)\s]*/$LLMS([^)\s]+)\)""")
     }

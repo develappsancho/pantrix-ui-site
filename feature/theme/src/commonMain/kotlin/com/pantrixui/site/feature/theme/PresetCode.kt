@@ -10,11 +10,15 @@ import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.Token
 import com.pantrixui.site.core.model.TokenKind
 
+/** The code of [state]'s preset as the library chosen is written in: Kotlin, or Swift ([presetInSwift]). */
+internal fun presetCode(state: ThemeUiState): List<List<Token>> =
+    if (state.library == Library.Ios) presetInSwift(state) else presetInKotlin(state)
+
 /**
  * The Kotlin of [state]'s preset, a whole file of it that compiles as it is copied: the preset's object, then its
  * light and its dark colours with every role written out. A line at a time, each a run of tokens in their kinds.
  */
-internal fun presetCode(state: ThemeUiState): List<List<Token>> {
+private fun presetInKotlin(state: ThemeUiState): List<List<Token>> {
     val lines = KotlinLines()
     lines.preset(state)
     listOf(false, true).forEach { dark ->
@@ -24,7 +28,7 @@ internal fun presetCode(state: ThemeUiState): List<List<Token>> {
     return lines.all
 }
 
-/** The Kotlin of [state]'s preset as text: what is copied. */
+/** The code of [state]'s preset as text: what is copied. */
 internal fun presetText(state: ThemeUiState): String =
     presetCode(state).joinToString("\n") { line -> line.joinToString("") { it.text } }
 
@@ -138,7 +142,7 @@ private class KotlinLines {
 }
 
 /** The roles of [colors] with four colours each, by name. */
-private fun roles(colors: PantrixColors): List<Pair<String, PantrixColor>> = listOf(
+internal fun roles(colors: PantrixColors): List<Pair<String, PantrixColor>> = listOf(
     "primary" to colors.primary,
     "success" to colors.success,
     "info" to colors.info,
@@ -148,7 +152,7 @@ private fun roles(colors: PantrixColors): List<Pair<String, PantrixColor>> = lis
 )
 
 /** The grounds, the text and the lines of [colors], by name, in the order the constructor takes them. */
-private fun grounds(colors: PantrixColors): List<Pair<String, Color>> = listOf(
+internal fun grounds(colors: PantrixColors): List<Pair<String, Color>> = listOf(
     "background" to colors.background,
     "surface" to colors.surface,
     "onSurface" to colors.onSurface,
@@ -167,22 +171,23 @@ private fun grounds(colors: PantrixColors): List<Pair<String, Color>> = listOf(
 )
 
 /** `Color(0xFF2264FF)`, as a number of the code. */
-private fun colour(color: Color): Token {
-    val code = (color.toArgb().toLong() and ARGB).toString(HEX_RADIX).padStart(ARGB_DIGITS, '0').uppercase()
-    return Token("Color(0x$code)", TokenKind.Number)
-}
+private fun colour(color: Color): Token = Token("Color(0x${argbOf(color)})", TokenKind.Number)
 
-private fun plain(text: String) = Token(text)
+/** [color]'s code with its opacity: `FF2264FF`. */
+internal fun argbOf(color: Color): String =
+    (color.toArgb().toLong() and ARGB).toString(HEX_RADIX).padStart(ARGB_DIGITS, '0').uppercase()
 
-private fun kw(text: String) = Token(text, TokenKind.Keyword)
+internal fun plain(text: String) = Token(text)
 
-private fun type(text: String) = Token(text, TokenKind.Type)
+internal fun kw(text: String) = Token(text, TokenKind.Keyword)
 
-private fun str(text: String) = Token(text, TokenKind.StringLiteral)
+internal fun type(text: String) = Token(text, TokenKind.Type)
 
-private fun num(text: String) = Token(text, TokenKind.Number)
+internal fun str(text: String) = Token(text, TokenKind.StringLiteral)
 
-private fun ann(text: String) = Token(text, TokenKind.Annotation)
+internal fun num(text: String) = Token(text, TokenKind.Number)
+
+internal fun ann(text: String) = Token(text, TokenKind.Annotation)
 
 private const val ARGB = 0xFFFFFFFFL
 private const val ARGB_DIGITS = 8

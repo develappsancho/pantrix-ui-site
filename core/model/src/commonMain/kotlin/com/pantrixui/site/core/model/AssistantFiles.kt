@@ -2,7 +2,7 @@ package com.pantrixui.site.core.model
 
 /**
  * What a coding assistant is given of [library]: the files of its release, and the documents this site serves, Compose
- * Multiplatform's at its root and Pantrix UI Android's under `/android`.
+ * Multiplatform's at its root, Pantrix UI Android's under `/android` and Pantrix UI iOS's under `/ios`.
  */
 class AssistantFiles(private val library: Library) {
     private val folder: String
@@ -12,11 +12,19 @@ class AssistantFiles(private val library: Library) {
     val mcp: String
         get() = SiteAddress.mcpOf(library)
 
-    /** The server's jar by its name alone, attached to the release. */
+    /** The server's jar by its name alone, attached to a Kotlin library's release. Pantrix UI iOS's is no jar. */
     val jar: String = "mcp-${library.release}-all.jar"
 
-    /** The skill's zip by its name alone, attached to the same release. */
-    val skillZip: String = "${library.assistants}-skill-${library.release}.zip"
+    /**
+     * The zip the skill is in by its name alone, attached to the same release: the skill's own, or for Pantrix UI iOS
+     * the one of all its documents.
+     */
+    val skillZip: String =
+        "${library.assistants}-${if (library == Library.Ios) "documents" else "skill"}-${library.release}.zip"
+
+    /** What puts the skill of [skillZip] into a project, where Claude Code reads it. */
+    val unzipSkill: String =
+        "unzip $skillZip " + if (library == Library.Ios) "'skills/*' -d .claude" else "-d .claude/skills"
 
     /** The page of the release: every file attached to it, and its notes. */
     val releasePage: String = when (library) {

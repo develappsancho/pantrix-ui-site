@@ -4,8 +4,10 @@ import com.pantrixui.site.core.content.AskRepository
 import com.pantrixui.site.core.content.ContentRepository
 import com.pantrixui.site.core.content.GitHubReleaseRepository
 import com.pantrixui.site.core.content.McpAskRepository
+import com.pantrixui.site.core.content.McpClient
 import com.pantrixui.site.core.content.ReleaseRepository
 import com.pantrixui.site.core.content.ResourceContentRepository
+import com.pantrixui.site.core.content.SwiftAskRepository
 import com.pantrixui.site.core.model.Language
 import com.pantrixui.site.core.model.Library
 import com.pantrixui.site.core.model.SiteAddress
@@ -34,7 +36,10 @@ import org.koin.mp.KoinPlatform
 val siteModule: Module = module {
     single<ContentRepository> { ResourceContentRepository() }
     single<ReleaseRepository> { GitHubReleaseRepository() }
-    factory<AskRepository> { (library: Library) -> McpAskRepository(SiteAddress.mcpOf(library)) }
+    factory<AskRepository> { (library: Library) ->
+        val server = McpClient(SiteAddress.mcpOf(library))
+        if (library == Library.Ios) SwiftAskRepository(server) else McpAskRepository(server)
+    }
     single<LibraryMemory> { NoLibraryMemory }
     viewModel { parameters -> SiteViewModel(parameters.get<Language>(), parameters.getOrNull<Library>(), get()) }
 }

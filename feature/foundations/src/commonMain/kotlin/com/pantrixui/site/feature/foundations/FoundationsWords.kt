@@ -1,6 +1,5 @@
 package com.pantrixui.site.feature.foundations
 
-import com.pantrixui.foundation.token.density.PantrixDensity
 import com.pantrixui.site.core.model.Words
 
 /** The foundations page's words, in each language. */
@@ -93,6 +92,15 @@ internal object FoundationsSay {
         "Plus Jakarta Sans'ta dokuz rol ve kod için bir tane. Bir alan gövdenin rolünde yazar."
     )
 
+    val TypeLeadOnIos = Words(
+        "Nine roles in Plus Jakarta Sans, which the library bundles, and one for code. A text given no role is a " +
+            "label, or the body's in a card or a dialog; a field types in the body's role. Every role grows with " +
+            "Dynamic Type.",
+        "Kütüphanenin birlikte getirdiği Plus Jakarta Sans'ta dokuz rol ve kod için bir tane. Rolü verilmeyen metin " +
+            "bir etikettir, kartta ve dialog'da gövdedir; bir alan gövdenin rolünde yazar. Her rol Dynamic Type'la " +
+            "büyür."
+    )
+
     /** What each type role is shown saying, by its name. */
     val samples: Map<String, Words> = mapOf(
         "display" to Words("Every platform's manners", "Her platformun alışkanlıkları"),
@@ -110,6 +118,8 @@ internal object FoundationsSay {
     )
 
     val DisplayOnAndroid = Words("Android's own manners", "Android'in alışkanlıkları")
+    val DisplayOnIos = Words("iOS's own manners", "iOS'un alışkanlıkları")
+    val CodeInSwift = Words("theme.typography.body", "theme.typography.body")
 
     // Spacing.
     val SpacingLeadStart = Words("Seven steps, from ", "Yedi adım, ")
@@ -195,10 +205,17 @@ internal object FoundationsSay {
         "Compact never makes a touch target smaller than Android's 48dp; Spacious makes it larger.",
         "Compact bir dokunma hedefini asla Android'in 48dp'sinden küçültmez; Spacious büyütür."
     )
+    val DensityLeadOnIos = Words(
+        "Comfortable unless the app asks for another. Compact suits a pointer and never makes a touch target smaller " +
+            "than iOS's 44 points; Spacious makes it larger.",
+        "Uygulama başkasını istemedikçe Comfortable. Compact imlece uyar ve bir dokunma hedefini asla iOS'un 44 " +
+            "puntosundan küçültmez; Spacious büyütür."
+    )
+    val DensityLeadShortOnIos = Words(
+        "Compact never makes a touch target smaller than iOS's 44 points; Spacious makes it larger.",
+        "Compact bir dokunma hedefini asla iOS'un 44 puntosundan küçültmez; Spacious büyütür."
+    )
     val AddToCart = Words("Add to cart", "Sepete ekle")
-
-    /** What a density is called beside its button. */
-    fun name(density: PantrixDensity): String = density.name
 }
 
 /**

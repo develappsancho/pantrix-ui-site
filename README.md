@@ -23,7 +23,8 @@ repository (`./gradlew publishToMavenLocal`).
 - Desktop: `./gradlew :app:desktopApp:run`
 - Android: `./gradlew :app:androidApp:installDebug`
 - iOS: open `app/iosApp` in Xcode and run the `app.iosApp` scheme.
-- The server, which serves Pantrix UI's MCP server at `/mcp` and Pantrix UI Android's at `/mcp/android`:
+- The server, which serves Pantrix UI's MCP server at `/mcp`, Pantrix UI Android's at `/mcp/android` and Pantrix UI
+  iOS's at `/mcp/ios`:
   `./gradlew :server:bootJar`, then `PORT=8080 java -jar server/build/libs/server.jar`. An assistant is given its
   address:
   `claude mcp add -t http pantrix-ui http://localhost:8080/mcp`.

@@ -12,6 +12,11 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+## [26.12.30] - 2026-12-30
+
+All three libraries in their 1.1.0, and an address that opens the same page for everyone, whatever library was chosen on
+the last visit.
+
 ### Changed
 
 - **Pantrix UI 1.1.0:** the lines that install the library, on the home page, in Installation and for coding

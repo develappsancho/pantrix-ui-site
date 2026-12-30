@@ -9,6 +9,10 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+## [26.12.30] - 2026-12-30
+
+Üç kütüphane de 1.1.0'ında; ve son ziyarette hangi kütüphane seçilmiş olursa olsun herkese aynı sayfayı açan bir adres.
+
 ### Değişenler
 
 - **Pantrix UI 1.1.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ

@@ -43,7 +43,7 @@ Bir bileşen ağaçta, neyle çizildiği değil, insan için ne olduğu olarak d
 | Bir onay kutusu, bir anahtar | Etiketi ve altındaki yazıyla tek öğe; değeri "Açık" ya da "Kapalı", yanlışsa arkasından "Geçersiz giriş" |
 | Bir metin alanı | Tek öğe: etiketi, sonra "Zorunlu" ya da hatasının sözü. Değeri, yazılandır |
 | Bir segment düğmesi, sekmeler, bir radyo grubu, bir gezinme çubuğu | Etiketli bir kap ve her seçenek için bir öğe. Seçilmiş olan seçilidir |
-| `PantrixListItem` | Bütün yazılarıyla tek öğe. `trailing` yuvasında duran ayrı bir öğedir |
+| `PantrixListItem` | Bütün yazılarıyla tek öğe. `trailing` ve `supportingLeading` yuvalarında duranlar ayrı birer öğedir. `checked` verilen satır, açık olup olmadığını söyleyen bir anahtardır |
 | `PantrixDataTable` | Bir kap ve her hücre için bir öğe; ardından kolonunun adı okunur. Basılan satırların her biri tek öğedir, hücreleri dışarıda kalır |
 | `PantrixCard` | İçindekilerin kabı. `action` verilmişse tek bir düğmedir |
 | Bir grafik | Adıyla çizim alanı ve her yer için bir öğe: "Şub", değerleriyle. Lejantın ve tooltip'in kendi öğeleri vardır |

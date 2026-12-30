@@ -46,11 +46,11 @@ With `--scope project` the server is written into the project's `.mcp.json`, whi
 
 ## Install the skill {#skill toc="The skill" optional}
 
-The skill says what to do; the server says what the library is today. The two together are best. It is in the zip of documents on [the library's release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0), and comes out of it into the project:
+The skill says what to do; the server says what the library is today. The two together are best. It is in the zip of documents on [the library's release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.1.0), and comes out of it into the project:
 
 ```bash
-curl -fLO https://github.com/develappsancho/pantrix-ui-ios/releases/download/1.0.0/pantrix-ui-ios-documents-1.0.0.zip
-unzip pantrix-ui-ios-documents-1.0.0.zip 'skills/*' -d .claude
+curl -fLO https://github.com/develappsancho/pantrix-ui-ios/releases/download/1.1.0/pantrix-ui-ios-documents-1.1.0.zip
+unzip pantrix-ui-ios-documents-1.1.0.zip 'skills/*' -d .claude
 ```
 
 ## Or run the package's own server {#mac toc="On your Mac" optional}
@@ -82,7 +82,7 @@ swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents wr
 | What | Where |
 | :--- | :--- |
 | The MCP server | `{{site}}/mcp/ios`, or `ai/mcp` of the checkout |
-| The skill | `pantrix-ui-ios-documents-1.0.0.zip` on [the release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0), or the checkout's `pantrix-documents skill <folder>` |
+| The skill | `pantrix-ui-ios-documents-1.1.0.zip` on [the release](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.1.0), or the checkout's `pantrix-documents skill <folder>` |
 | `llms.txt` | [{{site}}/ios/llms.txt]({{site}}/ios/llms.txt): its links lead to this site's pages, and what has no page is under `/ios/llms/` |
 | Every document, on your machine | The zip on the release, or the checkout's `pantrix-documents write <folder>` |
 :::

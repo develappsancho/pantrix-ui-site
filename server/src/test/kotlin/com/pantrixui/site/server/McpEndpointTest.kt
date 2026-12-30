@@ -46,28 +46,16 @@ class McpEndpointTest(
         val called = result(post(call(3, "search_components", "query", "toast")))
         assertTrue("**Snackbar**" in called.toString(), called.toString().take(200))
         val resources = result(post(request(4, "resources/list"))).getValue("resources").jsonArray
-        assertTrue(resources.any { it.jsonObject.getValue("uri").jsonPrimitive.content == "pantrix://llms.txt" })
-        val read = result(post(request(5, "resources/read", buildJsonObject { put("uri", "pantrix://llms.txt") })))
+        assertTrue(resources.any { it.jsonObject.getValue("uri").jsonPrimitive.content == INDEX })
+        val read = result(post(read(5, INDEX)))
         val index = read.getValue("contents").jsonArray.first().jsonObject.getValue("text").jsonPrimitive.content
         assertTrue(index.startsWith("# Pantrix UI\n"))
         // A resource it does not have looks for a template too, which is where the SDK would reach Ktor.
-        val missing = post(request(6, "resources/read", buildJsonObject { put("uri", "pantrix://nothing") }))
+        val missing = post(read(6, "pantrix://nothing"))
         assertNotNull(Json.parseToJsonElement(missing.body()).jsonObject["error"], missing.body())
         val prompts = result(post(request(7, "prompts/list"))).getValue("prompts").jsonArray
         assertEquals(3, prompts.size)
-        val prompt = result(
-            post(
-                request(
-                    8,
-                    "prompts/get",
-                    buildJsonObject {
-                        put("name", "find_component_for_use_case")
-                        putJsonObject("arguments") { put("use_case", "a toast that offers undo") }
-                    }
-                )
-            )
-        )
-        assertTrue("**Snackbar**" in prompt.toString())
+        assertTrue("**Snackbar**" in result(post(prompt(8))).toString())
     }
 
     /** The library for Jetpack Compose answers at its own address, from its own documents, with its own packages. */
@@ -84,7 +72,15 @@ class McpEndpointTest(
         val button = call(3, "get_component_metadata", "name", "Button")
         assertTrue("com.pantrixui.android.components.elements.button" in result(post(button, to = address)).toString())
         assertFalse("com.pantrixui.android" in result(post(button)).toString(), "each library names its own packages")
-        val elsewhere = post(request(4, "tools/list"), "Origin" to "https://elsewhere.example", to = address)
+        // Its server runs on an MCP SDK of its own, packed by the build: every kind of message is asked of it too.
+        val resources = result(post(request(4, "resources/list"), to = address)).getValue("resources").jsonArray
+        assertTrue(resources.any { it.jsonObject.getValue("uri").jsonPrimitive.content == INDEX })
+        assertTrue("# Pantrix UI Android" in result(post(read(5, INDEX), to = address)).toString())
+        val missing = post(read(6, "pantrix://nothing"), to = address)
+        assertNotNull(Json.parseToJsonElement(missing.body()).jsonObject["error"], missing.body())
+        assertEquals(3, result(post(request(7, "prompts/list"), to = address)).getValue("prompts").jsonArray.size)
+        assertTrue("**Snackbar**" in result(post(prompt(8), to = address)).toString())
+        val elsewhere = post(request(9, "tools/list"), "Origin" to "https://elsewhere.example", to = address)
         assertEquals(403, elsewhere.statusCode())
     }
 
@@ -163,6 +159,9 @@ class McpEndpointTest(
     }
 
     private companion object {
+        /** The index of a library's documents, one of its server's resources. */
+        const val INDEX = "pantrix://llms.txt"
+
         val INITIALIZE = buildJsonObject {
             put("protocolVersion", "2025-11-25")
             putJsonObject("capabilities") {}
@@ -187,6 +186,20 @@ class McpEndpointTest(
             put("jsonrpc", "2.0")
             put("method", method)
         }.toString()
+
+        fun read(
+            id: Int,
+            uri: String
+        ): String = request(id, "resources/read", buildJsonObject { put("uri", uri) })
+
+        fun prompt(id: Int): String = request(
+            id,
+            "prompts/get",
+            buildJsonObject {
+                put("name", "find_component_for_use_case")
+                putJsonObject("arguments") { put("use_case", "a toast that offers undo") }
+            }
+        )
 
         fun call(
             id: Int,

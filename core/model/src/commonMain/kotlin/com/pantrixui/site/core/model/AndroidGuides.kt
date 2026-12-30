@@ -54,8 +54,10 @@ internal val AndroidGuides: Map<String, AndroidGuide> = mapOf(
     ),
     "keyboard-shortcuts" to AndroidGuide(
         Words(
-            "A shortcut for the whole window, Ctrl+K, that works while nothing has the focus too.",
-            "Bütün pencerenin kısayolu, Ctrl+K; hiçbir şey odakta değilken de çalışır."
+            "A shortcut for the whole window, Ctrl+K, that works while nothing has the focus too, and one by the " +
+                "character typed.",
+            "Bütün pencerenin kısayolu, Ctrl+K; hiçbir şey odakta değilken de çalışır. Bir de yazılan karakterle " +
+                "kısayol."
         )
     ),
     "typography" to AndroidGuide(),
@@ -82,10 +84,10 @@ internal val AndroidGuides: Map<String, AndroidGuide> = mapOf(
     ),
     "sharing" to AndroidGuide(
         Words(
-            "The system’s chooser from a composable, what the app learns of it, and a double for tests.",
-            "Bir composable'dan sistemin paylaşım penceresi, uygulamanın ondan ne öğrendiği ve testler için bir dublör."
-        ),
-        Words("Sending a text to another app", "Bir metni başka bir uygulamaya göndermek")
+            "The system’s chooser from a composable, for a text, a link or a file, and what the app learns of it.",
+            "Bir composable'dan sistemin paylaşım penceresi, bir metin, bir bağlantı ya da bir dosya için; ve " +
+                "uygulamanın ondan ne öğrendiği."
+        )
     ),
     "files" to AndroidGuide(
         Words(

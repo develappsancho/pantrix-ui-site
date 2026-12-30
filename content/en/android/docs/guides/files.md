@@ -158,7 +158,7 @@ launcher.launch("note.txt")
 
 *   **Reading as a stream.** `readBytes()` takes the whole file into memory. For a stream, Android's own address is used (3.2).
 *   **The camera.** The photo picker shows the user's pictures; it does not have a photo taken there and then.
-*   **The share sheet.** `FileSaver` writes the file where the user chooses; it does not give it to Android's share sheet (to add it to a message, an email). An app that wants the sheet opens it itself (the [sharing](/docs/guides/sharing) guide).
+*   **The share sheet.** `FileSaver` writes the file where the user chooses; it does not give it to Android's share sheet (to add it to a message, an email). `ShareSheet.share(files = …)` opens that (the [sharing](/docs/guides/sharing) guide, 3.2).
 *   **A lasting permission.** The read permission of a file chosen lasts while the app runs; it is not made lasting with `takePersistableUriPermission`.
 *   **A result that comes when the activity is built again.** If Android kills the activity and builds it again while the picker is open, the result comes to the new registration, but since there is no `onPicked` waiting it is let go.
 *   **Checking the type while dragging.** The area does not tell apart what does not fit while it is dragged; it refuses it when it is dropped.

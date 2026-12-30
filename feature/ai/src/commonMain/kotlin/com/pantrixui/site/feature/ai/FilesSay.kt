@@ -32,7 +32,11 @@ internal object FilesSay {
             FileRow(
                 title = Words("The MCP server's jar", "MCP sunucusunun jar'ı"),
                 name = files.jar,
-                size = Words("about 20 MB", "yaklaşık 20 MB"),
+                size = if (library == Library.Android) {
+                    Words("about 23 MB", "yaklaşık 23 MB")
+                } else {
+                    Words("about 20 MB", "yaklaşık 20 MB")
+                },
                 how = Words(
                     "A client that starts a command runs it, on JDK 17 or newer: ",
                     "Komut başlatan bir istemci onu çalıştırır, JDK 17 ya da üstünde: "
@@ -86,11 +90,7 @@ internal object FilesSay {
             FileRow(
                 title = Words("The library as data", "Veri olarak kütüphane"),
                 name = files.jsonName,
-                size = if (library == Library.Android) {
-                    Words("about 6.1 MB", "yaklaşık 6,1 MB")
-                } else {
-                    Words("about 6.2 MB", "yaklaşık 6,2 MB")
-                },
+                size = Words("about 6.2 MB", "yaklaşık 6,2 MB"),
                 how = Words(
                     "Its pages, its components and every public declaration, for tools and code generators.",
                     "Sayfaları, bileşenleri ve her genel bildirimi; araçlar ve kod üreticileri için."

@@ -1,6 +1,6 @@
 ---
 title: Sharing
-description: This guide is about handing something from an app to another one: a link that goes into a message, an address that goes into a note, a report that is sent by mail. iOS has one window for it, the share sheet. The guide says how the library opens it for a text, what is known afterwards, where it stands on an iPad, how a file is shared, and how a test does it without the sheet.
+description: This guide is about handing something from an app to another one: a link that goes into a message, an address that goes into a note, a report that is sent by mail. iOS has one window for it, the share sheet. The guide says how the library opens it for a text and for a file, what is known afterwards, where it stands on an iPad, and how a test does it without the sheet.
 ---
 
 ## 1. The problem {#problem}
@@ -27,12 +27,13 @@ and, on an iPad, for a place to point at. Without that place the app stops with 
 | :--- | :--- | :--- |
 | `@Environment(\.pantrixShareSheet)` | `PantrixFoundation` | The system's share sheet inside a `PantrixTheme`, unless a test or the app gives another, or `nil` for none |
 | `share(_:title:)` | `PantrixFoundation` | Shows the sheet for a text and returns how it ended |
+| `share(files:text:title:)` | `PantrixFoundation` | The same for files, with a text beside them |
 | `PantrixShareResult` | `PantrixFoundation` | `.shared`, `.cancelled`, `.failed` |
 | `PantrixShareSheet` | `PantrixFoundation` | The protocol, for a sheet of the app's own |
 | `PantrixTestShareSheet` | `PantrixTesting` | Keeps what was shared, and opens nothing |
 :::
 
-The library's sheet shares a **text**, which a link is too. A file goes through `ShareLink`: section 5.
+A link is a text too. Files are in section 5.
 
 ## 3. Sharing a text or a link {#sharing-a-text-or-a-link}
 
@@ -123,17 +124,35 @@ stand in for it.
 
 ## 5. Sharing a file {#sharing-a-file}
 
-`share(_:title:)` takes no file. `ShareLink` does, in two ways.
-
-**A file that is on the disk** is shared by its address:
-
 ```swift
-ShareLink(item: url) {
-    PantrixText(String(localized: "Share the report"), color: theme.colors.primary.color)
+struct SendReportButton: View {
+    @Environment(\.pantrixShareSheet) private var sheet
+    let report: Report
+
+    var body: some View {
+        if let sheet, sheet.takesFiles {
+            PantrixButton(String(localized: "Send the report"), tagKey: "send_report") {
+                Task {
+                    let file = PantrixFile(name: "Report October.pdf", data: report.pdf())
+                    _ = await sheet.share(files: [file], text: String(localized: "October's report is attached."))
+                }
+            }
+        }
+    }
 }
 ```
 
-The other app sees the file's own name, so name it for the person who gets it: `Report October.pdf`, not `tmp-4821.pdf`.
+- **A `PantrixFile`** is one the app made, or one on the disk: `PantrixFile(url: url)`. The other app sees its name, so name
+  it for the person who gets it: `Report October.pdf`, not `tmp-4821.pdf`.
+- **The text beside it** is for the apps that take both. Each app takes the files, the text or both, as it is made to:
+  nothing that matters may stand in the text alone.
+- **`takesFiles`** is true for the system's sheet. A sheet of the app's own may take texts alone, and answers `.failed` for a
+  file.
+- **A copy** is made of a file in memory, in the temporary folder. The library takes it away where nobody took it, and
+  after a day where somebody did: an app may read it after the sheet has gone.
+
+`ShareLink` does it without a button of the library's, and where nothing is to be made while the person only looks at the
+screen.
 
 **A file that is made when it is asked for** is a type that says how it is written. Nothing is made while the person
 only looks at the screen:
@@ -175,7 +194,7 @@ ShareLink(
 - **A reward for sharing.** `.shared` comes for a copy to the clipboard too, so it proves nothing.
 - **Private links.** What is shared leaves the app for good. A link that opens an account belongs in no share sheet;
   share an address that ends, or that asks who is there.
-- **The text in the analytics.** `ShareLink` and `share(_:title:)` report nothing of themselves. Where the app reports a
+- **The text in the analytics.** `ShareLink` and the sheet report nothing of themselves. Where the app reports a
   share, it reports that it happened and never the text.
 - **A second sheet at once.** Leave the button disabled while the link is being asked for, or two presses open two
   sheets.
@@ -198,6 +217,9 @@ After the button is pressed `sheet.shared` has each text with its title, the fir
 #expect(sheet.shared == [PantrixSharedText("https://example.com/orders/4821")])
 ```
 
+`sheet.sharedFiles` has the files, those of one sheet together, with their text and their title. A
+`PantrixTestShareSheet(takesFiles: false)` is a sheet that takes none.
+
 How a test shows `screen` and presses the button is in [the guide to testing](/docs/guides/testing). The other two results are
 given by the test: `PantrixTestShareSheet(result: .cancelled)` answers as a person who closes the sheet, and `.failed`
 as one that could not be shown.
@@ -209,7 +231,8 @@ as one that could not be shown.
   device, and a test that reads it fails on the next one.
 - **`ShareLink`** has no stand-in. Test what makes its file, and that the link is on the screen.
 
-A sheet of the app's own, for a test or a preview, is one function:
+A sheet of the app's own, for a test or a preview, is one function. It takes no files until it says so with `takesFiles` and
+has a `share(files:text:title:)`:
 
 ```swift
 struct SilentShareSheet: PantrixShareSheet {
@@ -219,10 +242,10 @@ struct SilentShareSheet: PantrixShareSheet {
 
 ## 8. What holds it {#verification}
 
-`TestingTests` holds that the test theme hands its sheet to the screen, and that the text and the title reach it. The
-system's own sheet, its popover on an iPad and what the chosen app does are in no test of the library: they are tried by
-hand.
+`TestingTests` holds that the test theme hands its sheet to the screen, and that the text and the title reach it.
+`ShareSheetTests` opens the system's own sheet and holds that files are given under their names, and that a copy nobody took
+is taken away. Its popover on an iPad and what the chosen app does are in no test of the library: they are tried by hand.
 
 The demo shows it on the page "Clipboard", under "Sending to another app": a button that shares a link and says how it
-ended, and a switch that takes the sheet away, so that the button copies instead. The page's flow, `clipboard.yaml`,
-presses the second one.
+ended, and a switch that takes the sheet away, so that the button copies instead. "Sending a file" sends a small table the
+app makes. The page's flow, `clipboard.yaml`, presses the button without a sheet.

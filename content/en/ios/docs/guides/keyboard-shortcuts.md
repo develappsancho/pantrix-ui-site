@@ -24,6 +24,7 @@ SwiftUI has two ways to hear a key, and each leaves something out:
 | Name | What it does |
 | :--- | :--- |
 | `PantrixShortcut` | A key and what is held with it: Command, Shift, Option |
+| `PantrixShortcut(character:)` | A character that is typed, whichever key has it: `?` |
 | `onShortcut(_:title:enabled:onTrigger:)` | Runs something as the keys are pressed, wherever the focus is |
 | `commandShortcuts(_:onRun:)` | Does that for every `PantrixCommand` of a list that has a shortcut |
 | `pantrixCommandPalette(…)` | Lists the same commands, finds them by their names and runs them |
@@ -58,6 +59,17 @@ struct NotePage: View {
   a title the list has no name for this one.
 - **`enabled: false` takes it away.** The keys are bound to nothing then, and the list does not have them.
 - **Under a layer it waits.** A dialog, a sheet or a menu takes the keys while it is open: section 9.
+
+**A mark that stands on another key of each keyboard** is bound by the character that is typed. `?` is Shift and `/` on an
+English keyboard, and Shift and `*` on a Turkish one: `PantrixShortcut("/", shift: true)` would be another key there.
+
+```swift
+.onShortcut(PantrixShortcut(character: "?")) { hasHelp.toggle() }
+```
+
+- **Where nothing takes it.** A field that has the focus writes the mark, and the shortcut does not run. A list that is
+  walked by what is typed walks, and a view whose own `onKeyPress` gives `.handled` has the key alone.
+- **The inner one runs**, of two views with the same character. The system's list has neither.
 
 ## 4. The shortcuts of an app {#the-shortcuts-of-an-app}
 

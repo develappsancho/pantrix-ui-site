@@ -51,7 +51,7 @@ The test module `ui/testing` is published as `com.pantrixui.android:testing`; it
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:1.0.0")
+    testImplementation("com.pantrixui.android:testing:1.1.0")
     // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")
@@ -154,7 +154,7 @@ setContent {
 | `TestFilePicker(files)` | Answers every pick with `files`: only with the types the picker shows, and with the first if a single file was asked for; if none fits, it does not answer, like a user who closes the picker. `requests` keeps what each pick asked for |
 | `TestClock(now, utcOffset)` | Shows the moment the test set up; it moves only when the test moves it (`advanceBy`, `now = …`). If `utcOffset` is not given, it is UTC's time |
 | `TestFileSaver(result)` | Keeps the files the screen saved, in order (`files`), and answers every save with `result`: saved, if it is not given. The theme always gives its own, and no window for saving opens; a test that reads what was saved gives its own inside the theme, through `LocalFileSaver` |
-| `TestShareSheet(result)` | Keeps the texts the screen sent to another app (`shared`, as `SharedText`). The theme always gives its own; a test gives its own through `LocalShareSheet`, or `null` for a screen shown as if it had no sheet |
+| `TestShareSheet(result)` | Keeps the texts the screen sent to another app (`shared`, as `SharedText`), and the files (`sharedFiles`, as `SharedFiles`). The theme always gives its own; a test gives its own through `LocalShareSheet`, or `null` for a screen shown as if it had no sheet |
 :::
 
 The doubles listed, but `TestFileSaver` and `TestShareSheet`, are `PantrixTestTheme`'s parameters. They can be given without the theme too, from foundation's own places:
@@ -210,7 +210,7 @@ There is no helper in the module for screenshot tests, and the module is not bou
 ```kotlin
 // The app module's build.gradle.kts.
 plugins {
-    id("io.github.takahirom.roborazzi") version "1.82.0"
+    id("io.github.takahirom.roborazzi") version "1.83.0"
 }
 
 roborazzi {
@@ -218,8 +218,8 @@ roborazzi {
 }
 
 dependencies {
-    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.83.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.83.0")
 }
 
 tasks.withType<Test>().configureEach {

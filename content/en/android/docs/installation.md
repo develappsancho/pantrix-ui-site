@@ -11,7 +11,7 @@ section: Getting started
 - Compose: the BOM 2026.12.00 or newer
 - Android: API 24, Android 7.0
 - Android build: compileSdk 37.2; built with AGP 9.5.3
-- Pantrix UI Android: 1.0.0
+- Pantrix UI Android: 1.1.0
 :::
 
 :::steps
@@ -42,8 +42,8 @@ One line in the app's module. `foundation` comes with it, so `PantrixTheme` is t
 
 ```kotlin app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0")
-    testImplementation("com.pantrixui.android:testing:1.0.0")
+    implementation("com.pantrixui.android:components:1.1.0")
+    testImplementation("com.pantrixui.android:testing:1.1.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(kotlin("test-junit"))
@@ -62,7 +62,7 @@ android {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "1.0.0"
+pantrix = "1.1.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui.android:components", version.ref = "pantrix" }
@@ -179,7 +179,7 @@ setContent { PantrixTheme(preset = Harbor) { App() } }
 
 ## See it first {#demo}
 
-[The demo](/android) has a page for each component and foundation, in English and Turkish. Its APK is on [the library's release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0).
+[The demo](/android) has a page for each component and foundation, in English and Turkish. Its APK is on [the library's release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.1.0).
 
 ## Where next {#next}
 

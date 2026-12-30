@@ -18,7 +18,14 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
   assistants, the AI page's files and their sizes, the skill, the guides and the MCP server at `/mcp`, which gives an
   assistant the documents of 1.1.0. The components' pages show what it adds, live: a row of a list that is a switch or a
   checkbox as a whole, a mark before a row's second line, a sankey chart with its shares and a status partly filled.
-- **Guides:** sending a file to another app, a shortcut by the character that is typed, and what else 1.1.0 changed.
+- **Pantrix UI Android 1.1.0 and Pantrix UI iOS 1.1.0:** the lines that install them, their components' pages, guides
+  and changelogs, the files for coding assistants and their sizes, the demo's APK, and the servers at `/mcp/android` and
+  `/mcp/ios`; Compatibility says which release of theirs follows which.
+- **The library chosen is not kept in the browser:** `/` opens in Compose Multiplatform for everyone, whatever was
+  chosen on the last visit, where it turned into `/ios` or `/android`; a link to a library's page opens in that library
+  as before. The apps still open in the one last chosen.
+- **Guides:** sending a file to another app and a shortcut by the character that is typed, in all three libraries, the
+  dot of a Turkish "fi" in Jetpack Compose's, and what else 1.1.0 changed.
 - **Compatibility:** a new value of an enum, which a `when` that names every one of them has to name too.
 - **Roadmap:** 1.1.0 among what shipped and among the versions; server-driven UI is made for 1.2.0, and the native
   libraries follow with it.

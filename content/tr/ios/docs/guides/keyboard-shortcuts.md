@@ -24,6 +24,7 @@ SwiftUI'da bir tuşu duymanın iki yolu vardır, ikisi de bir şeyi dışarıda 
 | Ad | Ne yapar |
 | :--- | :--- |
 | `PantrixShortcut` | Bir tuş ve onunla tutulanlar: Command, Shift, Option |
+| `PantrixShortcut(character:)` | Hangi tuşta olursa olsun yazılan bir karakter: `?` |
 | `onShortcut(_:title:enabled:onTrigger:)` | Tuşlara basılınca, odak nerede olursa olsun bir şey çalıştırır |
 | `commandShortcuts(_:onRun:)` | Bunu, bir listenin kısayolu olan her `PantrixCommand`'ı için yapar |
 | `pantrixCommandPalette(…)` | Aynı komutları listeler, adlarıyla bulur ve çalıştırır |
@@ -58,6 +59,17 @@ struct NotePage: View {
   listede bu kısayolun adı olmaz.
 - **`enabled: false` onu kaldırır.** Tuşlar o zaman hiçbir şeye bağlı değildir, listede de görünmez.
 - **Bir katmanın altında bekler.** Bir dialog, bir sheet ya da bir menü açıkken tuşları alır: 9. bölüm.
+
+**Her klavyede başka bir tuşta duran bir işaret**, yazılan karakteriyle bağlanır. `?` İngilizce klavyede Shift ve `/`, Türkçe
+klavyede Shift ve `*`'dır: `PantrixShortcut("/", shift: true)` orada başka bir tuş olurdu.
+
+```swift
+.onShortcut(PantrixShortcut(character: "?")) { hasHelp.toggle() }
+```
+
+- **Hiçbir şeyin almadığı yerde.** Odaktaki bir alan işareti yazar ve kısayol çalışmaz. Yazılanla gezilen bir liste gezilir;
+  kendi `onKeyPress`'i `.handled` veren bir görünüm tuşu tek başına alır.
+- **İçteki çalışır**, aynı karakteri taşıyan iki görünümden. Sistemin listesinde ikisi de yoktur.
 
 ## 4. Bir uygulamanın kısayolları {#the-shortcuts-of-an-app}
 

@@ -19,7 +19,7 @@ Her bileşen, adından ve kendisine verilen `tagKey`'den kurulan, her dilde ayn�
 
 ## Bir test {#test}
 
-Yardımcılar, yalnızca test hedefleri için olan `PantrixTesting` ürünündedir. SwiftUI bir testin okuduğu ağacı yalnızca bir ekran okuyucu ya da bir otomasyon aracı için kurar; bu yüzden bir teste onu açan bir pencere gerekir: [`HostedView.swift`](https://github.com/develappsancho/pantrix-ui-ios/blob/1.0.0/Tests/Support/HostedView.swift), kütüphanenin kendi testlerinden tek bir dosya; uygulama onu birim testi hedefine kopyalar.
+Yardımcılar, yalnızca test hedefleri için olan `PantrixTesting` ürünündedir. SwiftUI bir testin okuduğu ağacı yalnızca bir ekran okuyucu ya da bir otomasyon aracı için kurar; bu yüzden bir teste onu açan bir pencere gerekir: [`HostedView.swift`](https://github.com/develappsancho/pantrix-ui-ios/blob/1.1.0/Tests/Support/HostedView.swift), kütüphanenin kendi testlerinden tek bir dosya; uygulama onu birim testi hedefine kopyalar.
 
 ```swift CheckoutScreenTests.swift
 import PantrixFoundation

@@ -15,7 +15,14 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
   sayfasının dosyaları ve boyutları, beceri, rehberler ve `/mcp`'deki MCP sunucusu; sunucu bir asistana 1.1.0'ın
   belgelerini verir. Bileşenlerin sayfaları eklediklerini canlı gösterir: bütünüyle bir anahtar ya da onay kutusu olan
   bir liste satırı, satırın ikinci yazısının önünde bir işaret, paylarıyla bir sankey grafiği ve kısmen dolu bir durum.
-- **Rehberler:** bir dosyayı başka bir uygulamaya göndermek, yazılan karakterle bir kısayol ve 1.1.0'ın değiştirdikleri.
+- **Pantrix UI Android 1.1.0 ve Pantrix UI iOS 1.1.0:** onları kuran satırlar, bileşenlerinin sayfaları, rehberleri ve
+  değişiklik günlükleri, kodlama asistanlarına verilen dosyalar ve boyutları, demonun APK'sı, `/mcp/android` ve
+  `/mcp/ios` sunucuları; Uyumluluk, onların hangi sürümünün hangisini izlediğini yazar.
+- **Seçilen kütüphane tarayıcıda tutulmuyor:** `/`, son ziyarette ne seçilmiş olursa olsun herkese Compose
+  Multiplatform ile açılır; eskiden `/ios` ya da `/android` oluyordu. Bir kütüphanenin sayfasına giden bağlantı yine o
+  kütüphaneyle açılır. Uygulamalar son seçilenle açılmaya devam eder.
+- **Rehberler:** üç kütüphanede de bir dosyayı başka bir uygulamaya göndermek ve yazılan karakterle bir kısayol, Jetpack
+  Compose'unkinde Türkçe "fi"nin noktası, ve 1.1.0'ın öteki değiştirdikleri.
 - **Uyumluluk:** bir enum'un yeni değeri; her değeri sayan bir `when` onu da yazar.
 - **Yol haritası:** yayımlananların ve sürümlerin arasında 1.1.0; sunucu güdümlü UI 1.2.0 için yapılıyor, yerel
   kütüphaneler de onunla gelir.

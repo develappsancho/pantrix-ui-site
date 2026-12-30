@@ -41,7 +41,7 @@ A node that holds the focus has to watch two things too:
 :::table
 | Part | What it does |
 | :--- | :--- |
-| `PantrixShortcut(key, ctrl, shift, alt)` | A key and its modifiers. `isPressedBy(event)`: whether exactly these modifiers are held as the key goes down, and no other; Meta never, which Android keeps for the system's own shortcuts. `keys()`, `written()`: as it is written, `Ctrl+Shift+K` |
+| `PantrixShortcut(key, ctrl, shift, alt)` | A key and its modifiers. `isPressedBy(event)`: whether exactly these modifiers are held as the key goes down, and no other; Meta never, which Android keeps for the system's own shortcuts. `keys()`, `written()`: as it is written, `Ctrl+Shift+K`. `PantrixShortcut('?')` is not a key but a character that is typed (3.5) |
 | `Modifier.onShortcut(shortcut, enabled) { … }` | While the focus is on this node or inside it, hears the shortcut before the control that has the focus does (`onPreKeyEvent`). It swallows the lifting of the key it ran too |
 | `Modifier.shortcutRoot()` | Holds the focus while nothing inside it does; it is no stop for Tab |
 :::
@@ -87,9 +87,26 @@ shortcut.keys()    // for keycaps, one by one: Ctrl, Shift, R
 
 The order is Ctrl, Alt, Shift and the key. Letters, digits, the arrows, F1–F12, Enter, Escape, Tab, Space, Backspace, Delete, Home and End, the page keys and the common signs have names; any other key is written `#its number`.
 
+The names are what is written on the keys, in every language: a Turkish keyboard says Enter, Shift and Ctrl too. The one key with nothing on it is the space bar, and the language says it, `PantrixStrings.spaceKey`: "Space", "Boşluk". `keys` and `written` take it from their `strings` parameter (`PantrixTheme.strings`), and write the English one where none is given; `PantrixKeycaps` and the command palette give the theme's themselves.
+
 ### 3.4. A shortcut heard twice
 
 Of two shortcuts one key presses, the outer one runs, and the inner one never does. While the theme's diagnostics are on (the [diagnostics](/docs/guides/diagnostics) guide), such an inner shortcut is reported as `PantrixCheck.ShadowedShortcut`, with the shortcut as it is written.
+
+### 3.5. A character that is typed
+
+A help that opens with `?` has no key: it is Shift and `/` on an English keyboard, Shift and `*` on a Turkish Q one, and elsewhere on another. `PantrixShortcut('?')` listens for the character that is typed and not for the key:
+
+```kotlin
+val help = PantrixShortcut('?')
+Box(Modifier.shortcutRoot().onShortcut(help) { helpOpen = true }) { App() }
+```
+
+*   **It is heard after the field.** A key's shortcut runs before the control that has the focus; a character's runs after it: a `?` typed in a text field is typed there, and the help does not open. Of two shortcuts one character presses, the inner one runs, and the outer one does not shadow it.
+*   **It takes no modifiers.** What is held to type the character (Shift, AltGr) is the keyboard's own. A key pressed with Ctrl or Meta types no character.
+*   **A capital is another character.** `PantrixShortcut('g')` does not run as `G` is typed. For a letter's key there is `Key.G`.
+*   **Its cap has the character.** `PantrixKeycaps(help)` draws one cap: `?`.
+*   **The keyboard's layout says the character.** Android tells, with the key going down, the character it types in that layout (`KeyEvent.getUnicodeChar`). A letter typed by an accent's key first is no one key's, and is not heard.
 
 ## 4. Without Pantrix {#without}
 
@@ -168,7 +185,7 @@ onNodeWithTag("field").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Ke
 
 *   Whether the root has the focus is read with a `Modifier.onFocusChanged { … }` put **before** `shortcutRoot`: the root has no semantics of its own, and `assertIsFocused` cannot see it.
 *   Try letting go of the focus with `LocalFocusManager.current.clearFocus()`, inside `runOnIdle { … }`.
-*   An app's test presses a shortcut on a node with `performShortcut(shortcut)` from `com.pantrixui.android:testing`.
+*   An app's test presses a shortcut on a node with `performShortcut(shortcut)` from `com.pantrixui.android:testing`. A shortcut that is a character it types with the keys Android's own keyboard has it on.
 
 ## 7. Pitfalls {#pitfalls}
 
@@ -183,7 +200,7 @@ onNodeWithTag("field").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Ke
 :::table
 | Test | What it holds |
 | :--- | :--- |
-| `ui/foundation`, `ShortcutsTest` (13 tests) | How it is written, every named key, equality, being pressed with exactly its modifiers, the down and the lifting not given to what has the focus, a shortcut changed after it is composed, the outer one winning, the root holding the focus while nothing inside has it, two roots side by side, Tab skipping the root |
+| `ui/foundation`, `ShortcutsTest` (16 tests) | How it is written, every named key, the space bar's name in the language, a character being typed and a field taking it, equality, being pressed with exactly its modifiers, the down and the lifting not given to what has the focus, a shortcut changed after it is composed, the outer one winning, the root holding the focus while nothing inside has it, two roots side by side, Tab skipping the root |
 | `ui/components`, `CommandShortcutsTest` | Every command's shortcut, the one that cannot be run letting its key go by |
 | `ui/components`, `CommandPaletteTest` | The shortcut in the palette's rows read as a state, as it is written |
 :::
@@ -197,6 +214,7 @@ The tests run under Robolectric (`testDebugUnitTest`).
 ### Not verified
 
 *   A real hardware keyboard: the keys were sent by `adb`.
+*   A shortcut that is a character was not tried on a device: the tests type it with the keys of Android's virtual keyboard. That another layout (Turkish Q) gives the character from another key rests on the system's documentation.
 *   A Chromebook, Samsung DeX and their own system shortcuts.
 *   TalkBack reading the shortcuts out.
 

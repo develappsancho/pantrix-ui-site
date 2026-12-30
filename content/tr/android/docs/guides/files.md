@@ -158,7 +158,7 @@ launcher.launch("note.txt")
 
 *   **Akış olarak okumak.** `readBytes()` dosyanın tamamını belleğe alır. Akış için Android'in kendi adresi kullanılır (3.2).
 *   **Kamera.** Fotoğraf seçici kullanıcının resimlerini gösterir; o anda bir fotoğraf çektirmez.
-*   **Paylaşım sayfası.** `FileSaver` dosyayı kullanıcının seçtiği yere yazar; Android'in paylaşım sayfasına (bir iletiye, bir e-postaya eklemek için) vermez. Sayfayı isteyen uygulama onu kendisi açar ([sharing](/docs/guides/sharing) rehberi).
+*   **Paylaşım sayfası.** `FileSaver` dosyayı kullanıcının seçtiği yere yazar; Android'in paylaşım sayfasına (bir iletiye, bir e-postaya eklemek için) vermez. Onu `ShareSheet.share(files = …)` açar ([sharing](/docs/guides/sharing) rehberi, 3.2).
 *   **Kalıcı izin.** Seçilen bir dosyanın okuma izni uygulama çalıştıkça sürer; `takePersistableUriPermission` ile kalıcı yapılmaz.
 *   **Etkinlik yeniden kurulunca gelen sonuç.** Seçici açıkken Android etkinliği öldürüp yeniden kurarsa sonuç yeni kayda gelir, ama bekleyen bir `onPicked` olmadığından bırakılır.
 *   **Sürüklerken türü denetlemek.** Alan uymayanı sürüklenirken ayırt etmez; bırakılınca reddeder.

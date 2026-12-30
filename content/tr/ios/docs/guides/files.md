@@ -380,7 +380,8 @@ otomasyon etiketi `FileDrop_<tagKey>`, bir satırınki `FileItem_<tagKey>`, sat�
 | Ne | Nerede |
 | :--- | :--- |
 | Bellekteki ve diskteki bir dosya, türün MIME'dan ve uzantıdan bilinmesi, fotoğrafların ne zaman açıldığı | `FileTests` |
-| Ödünç verilen dosyaların kopyaları: adları, ve klasörünün dışına çıkacak bir ad | `TemporaryFileTests` |
+| Ödünç verilen ya da kaydedilen dosyaların kopyaları: adları, ve klasörünün dışına çıkacak bir ad | `TemporaryFileTests` |
+| Bir dosyayı kaydetmenin sonu: kaydedildi, pencere kapatıldı, dosya artık yok | `FileSaverTests` |
 | Bölge: tür, boyut ve sayı, basış, hata, devre dışı hâli, renkleri; satır ve çarpısı | `FileDropTests` |
 | Yerine geçenler, ve test temasının onları bir ekrana verdiği | `TestingTests` |
 :::

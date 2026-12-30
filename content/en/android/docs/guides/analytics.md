@@ -130,6 +130,7 @@ The table was written from the events seen in the components' tests and from the
 | `PantrixDatePicker` | `DatePicker` | `select`, `years` | `part` |
 | `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField`, `PantrixTimeFilledTextField` | The component's name (`DateTextField`…) | `focus`, `open`, `select` | — |
 | `PantrixDialog` | `Dialog` | `open`, `dismiss` | `via` |
+| `PantrixDiffView` | `DiffView` | `expand`, `change` | `lines`, `index` |
 | `PantrixElasticDatePicker` | `ElasticDatePicker` | `open`, `select`, `refresh`, `autoRefresh` | — |
 | `PantrixFileDrop` | `FileDrop` | `browse`, `drop`, `files` | `count`, `rejected`, `via` |
 | `PantrixFunnelChart` | `Funnel` | `select`, `export` | `stage`, `format` |
@@ -137,7 +138,7 @@ The table was written from the events seen in the components' tests and from the
 | `PantrixGauge`, `PantrixMeterGroup`, `PantrixProgressCircle`, `PantrixSparkline` | The component's name (`Gauge`…) | `export` | `format` |
 | `PantrixHeatmap` | `Heatmap` | `select`, `export` | `cell`, `format` |
 | `PantrixIconButton` | `IconButton` | `click` | `variant` |
-| `PantrixJsonView` | `JsonView` | `expand`, `collapse`, `copy` | `level`, `copied` |
+| `PantrixJsonView` | `JsonView` | `select`, `expand`, `collapse`, `copy` | `level`, `copied` |
 | `PantrixLazyTreeView` | `LazyTreeView` | `select`, `expand`, `collapse`, `check`, `uncheck`, `action` | `node` |
 | `PantrixLink` | `Link` | `click` | `external` |
 | `PantrixMenu` | `Menu`; its item `MenuItem` | `open`, `dismiss`; the item: `click` | the item: `destructive` |
@@ -163,6 +164,7 @@ The table was written from the events seen in the components' tests and from the
 | `PantrixStatusTracker` | `StatusTracker` | `select`, `export` | `block`, `format` |
 | `PantrixSwitchButton` | `SwitchButton` | `toggle` | `checked` |
 | `PantrixTabs` | `Tabs` | `select` | `index`, `via` |
+| `PantrixTag` | `Tag` | `click` | — |
 | `PantrixTextField`, `PantrixFilledTextField`, `PantrixAutoResizeTextField`, `PantrixFilledAutoResizeTextField` | The component's name | `focus`, `clear` | — |
 | `PantrixTimePicker` | `TimePicker` | `select` | `part` |
 | `PantrixTreemap` | `Treemap` | `select`, `export` | `tile`, `format` |

@@ -30,6 +30,9 @@ Kütüphanenin kendi numaraları vardır. Her sürümü Compose Multiplatform k�
 :::table İki kütüphane
 | Pantrix UI iOS | Compose Multiplatform için Pantrix UI |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 |
+| 1.0.2 | 1.0.0 |
+| 1.0.1 | 1.0.0 |
 | 1.0.0 | 1.0.0 |
 :::
 

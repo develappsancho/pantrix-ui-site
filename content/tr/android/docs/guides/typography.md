@@ -132,7 +132,38 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
     SemiBold ile daha kalın ağırlıkları Android kendisi kalınlaştırır.
 *   **Yazı tipinde olmayan bir karakter,** Latin bir yüzde Arapça bir harf, sistemin yazı tipleriyle çizilir.
 
-## 6. Tuzaklar {#pitfalls}
+## 6. Türkçede "fi": noktası kalan i {#fi-in-turkish-the-i-that-keeps-its-dot}
+
+Birçok yazı tipi, Plus Jakarta Sans da, yan yana gelen `f` ile `i`'yi tek bir harf olarak çizer ve o harfte i'nin
+noktası yoktur. İngilizcede bu bir incelik; Türkçede ise noktasız ı başka bir harftir ve "grafik", "grafık" diye
+okunur.
+
+Yazı tipinin çoğu zaman bunun için bir kuralı vardır: metnin dili Türkçeyse nokta kalır. Ama bir metin dilini
+söylemedikçe Android yazı tipine cihazın dilini söyler, temanınkini değil: dili İngilizce olan bir telefonda Türkçe
+bir tema noktayı kaybederdi.
+
+Pantrix'in teması bunu kendisi çözer. `locale`'i Türkçe, Azerbaycanca, Kırım Tatarcası, Gagavuzca, Kazakça ya da
+Tatarca olan bir tema, ölçeğindeki her rolü iki harfi ayrı çizecek şekilde verir:
+
+```kotlin
+PantrixTheme(locale = PantrixLocale.Turkish) {
+    PantrixText("Grafik") // i'nin noktası yerinde
+}
+```
+
+*   **Kodun rolü hariçtir:** `code` bir dilde yazılmaz ve eş aralıklı bir yazı tipi bu iki harfi birleştirmez.
+*   **Bir stilin kendi isteği kalır.** `fontFeatureSettings = "tnum"` verilen bir rol onu da, ayrı harfleri de ister;
+    bitişik harflerini kendisi söyleyen (`"liga 1"`) bir role dokunulmaz.
+*   **Başka dilde bir bölüm kendi dilinde yazılır:** Türkçe bir sayfanın içindeki
+    `PantrixTheme(locale = PantrixLocale.English) { … }` bitişik harfi geri getirir.
+*   **Uygulamanın kendi `TextStyle`'ı temadan geçmez.** Ölçekten türetilen (`PantrixTheme.typography.body.copy(…)`)
+    ayarı taşır; sıfırdan yazılan kendisi ister, Pantrix kullanmayan bir Compose uygulamasında da böyledir:
+
+```kotlin
+TextStyle(fontFamily = brand, fontSize = 20.sp, fontFeatureSettings = "liga 0")
+```
+
+## 7. Tuzaklar {#pitfalls}
 
 *   **Alanın boyu değişmez.** Kutunun yüksekliği en az yüksekliktir. Tek satırlı alan aynı boyda kalır; çok satırlı
     alanın satırları `body`'ninki kadar, 24sp'dir.
@@ -141,7 +172,7 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
 *   **Stil görünüştür, rol değil.** Başlık stiliyle yazılan metin TalkBack için başlık olmaz: `PantrixText`'in `role`
     parametresi söyler.
 
-## 7. Dosyalar {#files}
+## 8. Dosyalar {#files}
 
 :::table
 | Dosya | İçinde |
@@ -149,6 +180,7 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
 | `ui/foundation/.../token/typography/PantrixTypography.kt` | Ölçek, `buildPantrixTypography`, `rememberPantrixTypography` |
 | `ui/foundation/.../token/typography/PantrixTypeface.kt` | `PantrixTypeface`, `PantrixFont`, `rememberPantrixFontFamily` |
 | `ui/foundation/.../token/typography/TypeRole.kt` | `TypeRole`, `PantrixTypography[role]` |
+| `ui/foundation/.../token/typography/LettersApart.kt` | Bir dilde ölçeğin yazılışı: ayrı çizilen harfler |
 | `ui/foundation/.../token/typography/PantrixTextStyle.kt` | `LocalPantrixTextStyle`, `ProvidePantrixTextStyle` |
 | `ui/components/.../inputs/textfield/TextFieldStyle.kt` | `textRole` ve preset'i |
 | `ui/components/.../inputs/filledtextfield/FilledTextFieldStyle.kt` | `textRole` ve preset'i |

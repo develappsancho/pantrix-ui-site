@@ -8,7 +8,7 @@ section: Getting started
 
 :::table The documents
 - `{{site}}/mcp/android`: The MCP server, which this site serves over HTTP: an assistant is given its address alone
-- `mcp-1.0.0-all.jar`: The same server as one jar that runs by itself, attached to the library's release, for a machine of your own
+- `mcp-1.1.0-all.jar`: The same server as one jar that runs by itself, attached to the library's release, for a machine of your own
 - `pantrix-ui-android` skill: The rules code written with the library keeps, Material's names and Pantrix's, and how the parts fit
 - `llms.txt`, `llms-full.txt`: The index of the documents, and all of them in one file, under `{{site}}/android`
 - `pantrix-ui-android.json`: The library as data: every component, its parameters, its examples and its tags
@@ -46,11 +46,11 @@ With `--scope project` the server is written into the project's `.mcp.json`, whi
 
 ## Install the skill {#skill toc="The skill" optional}
 
-The skill says what to do; the server says what the library is today. The two together are best. It is a zip on [the library's release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0), unzipped into the project:
+The skill says what to do; the server says what the library is today. The two together are best. It is a zip on [the library's release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.1.0), unzipped into the project:
 
 ```bash
-curl -fLO https://github.com/develappsancho/pantrix-ui-android/releases/download/v1.0.0/pantrix-ui-android-skill-1.0.0.zip
-unzip pantrix-ui-android-skill-1.0.0.zip -d .claude/skills
+curl -fLO https://github.com/develappsancho/pantrix-ui-android/releases/download/v1.1.0/pantrix-ui-android-skill-1.1.0.zip
+unzip pantrix-ui-android-skill-1.1.0.zip -d .claude/skills
 ```
 
 ## Or run the server on your machine {#jar toc="The jar" optional}
@@ -58,9 +58,9 @@ unzip pantrix-ui-android-skill-1.0.0.zip -d .claude/skills
 The jar is attached to the same release and runs on JDK 17 or newer. It writes the skill into a project too:
 
 ```bash
-curl -fL --create-dirs -o ~/.pantrix/android-mcp-1.0.0-all.jar https://github.com/develappsancho/pantrix-ui-android/releases/download/v1.0.0/mcp-1.0.0-all.jar
-claude mcp add pantrix-ui-android -- java -jar ~/.pantrix/android-mcp-1.0.0-all.jar
-java -jar ~/.pantrix/android-mcp-1.0.0-all.jar skill .claude/skills
+curl -fL --create-dirs -o ~/.pantrix/android-mcp-1.1.0-all.jar https://github.com/develappsancho/pantrix-ui-android/releases/download/v1.1.0/mcp-1.1.0-all.jar
+claude mcp add pantrix-ui-android -- java -jar ~/.pantrix/android-mcp-1.1.0-all.jar
+java -jar ~/.pantrix/android-mcp-1.1.0-all.jar skill .claude/skills
 ```
 :::
 
@@ -69,10 +69,10 @@ java -jar ~/.pantrix/android-mcp-1.0.0-all.jar skill .claude/skills
 :::table Where to find them
 | What | Where |
 | :--- | :--- |
-| The MCP server | `{{site}}/mcp/android`, or `mcp-1.0.0-all.jar` on [the release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0) |
-| The skill | `pantrix-ui-android-skill-1.0.0.zip` on the release, or the jar's `skill` command |
+| The MCP server | `{{site}}/mcp/android`, or `mcp-1.1.0-all.jar` on [the release](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.1.0) |
+| The skill | `pantrix-ui-android-skill-1.1.0.zip` on the release, or the jar's `skill` command |
 | `llms.txt` | [{{site}}/android/llms.txt]({{site}}/android/llms.txt): its links lead to this site's pages, and what has no page is under `/android/llms/` |
-| Every document, on your machine | `java -jar mcp-1.0.0-all.jar docs <folder>` |
+| Every document, on your machine | `java -jar mcp-1.1.0-all.jar docs <folder>` |
 :::
 
 ## What it can ask {#tools}

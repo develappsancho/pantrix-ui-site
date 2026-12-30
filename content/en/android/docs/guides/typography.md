@@ -132,7 +132,38 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
     the SemiBold and heavier weights bold itself.
 *   **A character the typeface lacks,** an Arabic letter in a Latin face, is drawn in the system's fonts.
 
-## 6. Pitfalls {#pitfalls}
+## 6. "fi" in Turkish: the i that keeps its dot {#fi-in-turkish-the-i-that-keeps-its-dot}
+
+Many typefaces, Plus Jakarta Sans among them, draw an `f` and an `i` beside each other as one letter, and that letter's
+i has no dot. In English this is a nicety; in Turkish the dotless ı is another letter, and "grafik" is read "grafık".
+
+The typeface often has a rule for it: in a text whose language is Turkish the dot stays. But unless a text says its
+language, Android tells the typeface the device's, and not the theme's: a Turkish theme on a phone set to English lost
+the dot.
+
+Pantrix's theme sees to this itself. A theme whose `locale` is Turkish, Azerbaijani, Crimean Tatar, Gagauz, Kazakh or
+Tatar gives every role of its scale so that the two letters are drawn apart:
+
+```kotlin
+PantrixTheme(locale = PantrixLocale.Turkish) {
+    PantrixText("Grafik") // the i keeps its dot
+}
+```
+
+*   **The code's role is left out:** `code` is written in no language, and a monospaced face joins no such letters.
+*   **What a style asks for itself stays.** A role given `fontFeatureSettings = "tnum"` asks for that and for the letters
+    apart; one that says itself what becomes of its ligatures (`"liga 1"`) is let be.
+*   **A part in another language is written in its own:** `PantrixTheme(locale = PantrixLocale.English) { … }` inside a
+    Turkish page brings the joined letter back.
+*   **An app's own `TextStyle` does not pass through the theme.** One made from the scale
+    (`PantrixTheme.typography.body.copy(…)`) carries the setting; one written from nothing asks for it itself, and so it
+    is in a Compose app without Pantrix:
+
+```kotlin
+TextStyle(fontFamily = brand, fontSize = 20.sp, fontFeatureSettings = "liga 0")
+```
+
+## 7. Pitfalls {#pitfalls}
 
 *   **The field's size does not change.** The box's height is a least height. A single-line field stays the same
     size; a multi-line field's lines are as tall as `body`'s, 24sp.
@@ -141,7 +172,7 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
 *   **A style is a look, not a role.** Text set in a heading's style is no heading to TalkBack: `PantrixText`'s `role`
     parameter says that.
 
-## 7. Files {#files}
+## 8. Files {#files}
 
 :::table
 | File | What is in it |
@@ -149,6 +180,7 @@ PantrixTheme(typography = rememberPantrixTypography(Brand, codeTypeface = BrandM
 | `ui/foundation/.../token/typography/PantrixTypography.kt` | The scale, `buildPantrixTypography`, `rememberPantrixTypography` |
 | `ui/foundation/.../token/typography/PantrixTypeface.kt` | `PantrixTypeface`, `PantrixFont`, `rememberPantrixFontFamily` |
 | `ui/foundation/.../token/typography/TypeRole.kt` | `TypeRole`, `PantrixTypography[role]` |
+| `ui/foundation/.../token/typography/LettersApart.kt` | How the scale is written in a language: the letters drawn apart |
 | `ui/foundation/.../token/typography/PantrixTextStyle.kt` | `LocalPantrixTextStyle`, `ProvidePantrixTextStyle` |
 | `ui/components/.../inputs/textfield/TextFieldStyle.kt` | `textRole` and its preset |
 | `ui/components/.../inputs/filledtextfield/FilledTextFieldStyle.kt` | `textRole` and its preset |

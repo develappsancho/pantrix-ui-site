@@ -376,7 +376,8 @@ give the screen a picker with `.environment(\.pantrixFilePicker, …)`, as the p
 | What | Where |
 | :--- | :--- |
 | A file in memory and on the disk, kinds by type and by extension, when the photos are opened | `FileTests` |
-| Copies of files that are lent: their names, and a name that would lead out of its folder | `TemporaryFileTests` |
+| Copies of files that are lent or kept: their names, and a name that would lead out of its folder | `TemporaryFileTests` |
+| What keeping a file comes to: saved, closed, and a file that is gone | `FileSaverTests` |
 | The zone: kind, size and number, the press, the error, disabled, its colours; the row and its cross | `FileDropTests` |
 | The stand-ins, and that the test theme hands them to a screen | `TestingTests` |
 :::

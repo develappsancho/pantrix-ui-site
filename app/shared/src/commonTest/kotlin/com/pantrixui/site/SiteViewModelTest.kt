@@ -51,6 +51,15 @@ class SiteViewModelTest {
     }
 
     @Test
+    fun a_site_that_keeps_no_choice_opens_in_compose_multiplatform_again() {
+        // As in a browser: the choice lasts as long as the page, and the site's address opens the same page next time.
+        val model = SiteViewModel(Language.English)
+        model.onAction(SiteAction.ChooseLibrary(Library.Ios))
+        assertEquals(Library.Ios, model.state.value.library)
+        assertEquals(Library.Multiplatform, SiteViewModel(Language.English).state.value.library)
+    }
+
+    @Test
     fun a_kept_text_the_site_does_not_know_is_no_choice() {
         var kept: String? = "swiftui"
         val memory = TextLibraryMemory(read = { kept }, write = { kept = it })

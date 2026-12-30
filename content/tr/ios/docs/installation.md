@@ -11,7 +11,7 @@ section: Başlarken
 - Xcode: 27.3 ya da daha yeni
 - Swift: 6
 - Başka paket: yok
-- Pantrix UI iOS: 1.0.0
+- Pantrix UI iOS: 1.1.0
 :::
 
 :::steps
@@ -31,7 +31,7 @@ let package = Package(
     platforms: [.iOS(.v18)],
     products: [.library(name: "Orders", targets: ["Orders"])],
     dependencies: [
-        .package(url: "https://github.com/develappsancho/pantrix-ui-ios", from: "1.0.0")
+        .package(url: "https://github.com/develappsancho/pantrix-ui-ios", from: "1.1.0")
     ],
     targets: [
         .target(
@@ -132,7 +132,7 @@ PantrixTheme(preset: Harbor()) { StartScreen() }
 
 ## Önce görün {#demo}
 
-[Demoda](/ios) her bileşen ve temel için, İngilizce ve Türkçe, bir sayfa var. [Deponun](https://github.com/develappsancho/pantrix-ui-ios/tree/1.0.0/Demo) `Demo/PantrixDemo.xcodeproj`'unu Xcode'da açın ve bir simülatörde çalıştırın.
+[Demoda](/ios) her bileşen ve temel için, İngilizce ve Türkçe, bir sayfa var. [Deponun](https://github.com/develappsancho/pantrix-ui-ios/tree/1.1.0/Demo) `Demo/PantrixDemo.xcodeproj`'unu Xcode'da açın ve bir simülatörde çalıştırın.
 
 ## Sırada ne var {#next}
 

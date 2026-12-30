@@ -19,7 +19,7 @@ Every component carries a tag built from its name and the `tagKey` it is given, 
 
 ## A test {#test}
 
-The helpers are the product `PantrixTesting`, for test targets alone. SwiftUI builds the tree a test reads only for a screen reader or an automation tool, so a test needs a window that turns it on: [`HostedView.swift`](https://github.com/develappsancho/pantrix-ui-ios/blob/1.0.0/Tests/Support/HostedView.swift), one file of the library's own tests, which the app copies into its unit test target.
+The helpers are the product `PantrixTesting`, for test targets alone. SwiftUI builds the tree a test reads only for a screen reader or an automation tool, so a test needs a window that turns it on: [`HostedView.swift`](https://github.com/develappsancho/pantrix-ui-ios/blob/1.1.0/Tests/Support/HostedView.swift), one file of the library's own tests, which the app copies into its unit test target.
 
 ```swift CheckoutScreenTests.swift
 import PantrixFoundation

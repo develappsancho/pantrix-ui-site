@@ -188,6 +188,9 @@ and an app's bars go below it. The window tells of it in `verticalBar`, and the 
 is taller than wide and has no fold. In any other window it leaves the column to the status bar. A view of your own
 finds the column with `PantrixVerticalBarReader`.
 
+The column has the room of an icon button, and a button with words is cut in it. What is given to a `PantrixTopBar` reads
+`\.pantrixBarUpright` and gives its icon there; the actions of a `PantrixPageScaffold` do so by themselves.
+
 ## 7. The measures of a page {#the-measures-of-a-page}
 
 `theme.layout(for: window)` gives the measures of a page for the class of the window:
@@ -259,7 +262,7 @@ These need no `if` in the app. The second column says what a component asks.
 | `PantrixScaffold` with a `navigation` | Its own width, the fold, the column | Bottom under 600 points, leading edge from there on; bottom at any width where a fold lies across it; the column of an outer screen |
 | `PantrixSidebar` | The width of the window, or of the scaffold or the pane it stands in | A rail of icons where less than 840 points would be left beside it |
 | `PantrixPageScaffold` | Its own width | Actions as icons in `compact`, written out from `medium` on; with `titlePlacement: .adaptive` the title over the content from `expanded` on |
-| `PantrixListDetailScaffold` | Its own room, the fold | One pane, two from `expanded` on, three from `large` on with an `extra`; two at the fold of a book |
+| `PantrixListDetailScaffold` | Its own room, the fold | One pane, two from `expanded` on, three from `large` on with an `extra`; two at the fold of a book, and on a folding iPhone opened flat. `besideFrom` starts the two in a narrower class |
 | `PantrixSupportingPaneScaffold` | Its own room, the fold | A sheet from the bottom, a sheet from the side in `medium`, a pane beside from `expanded` on; parted at any fold |
 | `PantrixShowcaseScaffold` | Its own width, the fold | The form alone, with the showcase from `expanded` on, in a card from `large` on |
 | `PantrixTwoPane`, `PantrixTabletopLayout` | The fold | Two parts, parted at the fold |
@@ -303,6 +306,7 @@ A product whose layouts change at other widths has several places to say so. The
 | Where the classes start | `PantrixTheme(breakpoints:)`, a `PantrixBreakpoints` |
 | The margins, gutters and columns of a page | `PantrixTheme(layouts:)` |
 | The width from which navigation stands at the side | `sideNavigationMinWidth` of `PantrixScaffoldStyle` |
+| The class a list and its detail stand side by side from | `besideFrom` of `PantrixListDetailScaffoldStyle` |
 | The width under which a table is a list | `compactWidth` of `PantrixDataTableStyle` |
 :::
 

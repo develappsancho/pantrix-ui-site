@@ -46,11 +46,11 @@ claude mcp add -t http --scope project pantrix-ui-ios {{site}}/mcp/ios
 
 ## Beceriyi kur {#skill toc="Beceri" optional}
 
-Beceri ne yapılacağını, sunucu kütüphanenin bugün ne olduğunu söyler. En iyisi ikisi birliktedir. Beceri, [kütüphanenin sürümüne](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0) ekli belgeler zip'inin içindedir ve oradan projeye çıkar:
+Beceri ne yapılacağını, sunucu kütüphanenin bugün ne olduğunu söyler. En iyisi ikisi birliktedir. Beceri, [kütüphanenin sürümüne](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.1.0) ekli belgeler zip'inin içindedir ve oradan projeye çıkar:
 
 ```bash
-curl -fLO https://github.com/develappsancho/pantrix-ui-ios/releases/download/1.0.0/pantrix-ui-ios-documents-1.0.0.zip
-unzip pantrix-ui-ios-documents-1.0.0.zip 'skills/*' -d .claude
+curl -fLO https://github.com/develappsancho/pantrix-ui-ios/releases/download/1.1.0/pantrix-ui-ios-documents-1.1.0.zip
+unzip pantrix-ui-ios-documents-1.1.0.zip 'skills/*' -d .claude
 ```
 
 ## Ya da paketin kendi sunucusunu çalıştır {#mac toc="Mac'inizde" optional}
@@ -82,7 +82,7 @@ swift run --package-path .build/checkouts/pantrix-ui-ios/ai pantrix-documents wr
 | Ne | Nerede |
 | :--- | :--- |
 | MCP sunucusu | `{{site}}/mcp/ios` ya da kopyanın `ai/mcp`'si |
-| Beceri | [Sürüme](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.0.0) ekli `pantrix-ui-ios-documents-1.0.0.zip` ya da kopyanın `pantrix-documents skill <klasör>` komutu |
+| Beceri | [Sürüme](https://github.com/develappsancho/pantrix-ui-ios/releases/tag/1.1.0) ekli `pantrix-ui-ios-documents-1.1.0.zip` ya da kopyanın `pantrix-documents skill <klasör>` komutu |
 | `llms.txt` | [{{site}}/ios/llms.txt]({{site}}/ios/llms.txt): bağlantıları bu sitenin sayfalarına gider; sayfası olmayanlar `/ios/llms/` altındadır |
 | Bütün belgeler, kendi makinenizde | Sürümdeki zip ya da kopyanın `pantrix-documents write <klasör>` komutu |
 :::

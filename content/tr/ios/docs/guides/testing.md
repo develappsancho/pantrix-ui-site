@@ -178,7 +178,7 @@ okur:
 | :--- | :--- | :--- |
 | `PantrixTestClipboard` | Kopyalananı tutar ve geri verir. `putText(_:)` başka bir uygulamanın kopyalamasıdır | `texts`, `text` |
 | `PantrixTestFilePicker` | `files`'ından isteğe uyanları verir, tek dosya istenmişse birini | `requests` |
-| `PantrixTestFileSaver`, `PantrixTestShareSheet` | Verileni tutar ve `result`'larıyla cevap verirler | `files`, `shared` |
+| `PantrixTestFileSaver`, `PantrixTestShareSheet` | Verileni tutar ve `result`'larıyla cevap verirler | `files`; `shared`, `sharedFiles` |
 | `PantrixRecordingAnalytics`, `PantrixRecordingHaptics` | Her olayı ve her titreşimi tutarlar, titreşimi çalmazlar | `events`, `played` |
 :::
 

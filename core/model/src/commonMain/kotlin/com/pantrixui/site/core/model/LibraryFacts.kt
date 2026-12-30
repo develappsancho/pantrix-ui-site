@@ -44,7 +44,7 @@ object LibraryFacts {
      * The latest release of Pantrix UI Android, the library for Jetpack Compose, which has numbers of its own: raised
      * with each of its releases, with `pantrixAndroid` in the catalogue and the content's lines.
      */
-    const val ANDROID_RELEASE: String = "1.0.0"
+    const val ANDROID_RELEASE: String = "1.1.0"
 
     /** The first version of Pantrix UI Android, the one each of its first release's components came in. */
     const val ANDROID_VERSION: String = "1.0.0"
@@ -55,7 +55,7 @@ object LibraryFacts {
     /** Its demo app, attached to the [ANDROID_RELEASE], and how large it is in megabytes, in tenths. */
     const val ANDROID_APK: String =
         "$ANDROID_REPOSITORY/releases/download/v$ANDROID_RELEASE/PantrixUI-Android-$ANDROID_RELEASE.apk"
-    const val ANDROID_APK_TENTHS: Int = 71
+    const val ANDROID_APK_TENTHS: Int = 72
 
     /** How many guides for apps it has, and how many pages its demo has: counted by the build in its own jar. */
     const val ANDROID_GUIDES: Int = BUILT_ANDROID_GUIDE_COUNT
@@ -73,7 +73,7 @@ object LibraryFacts {
      * `pantrixIos` in the catalogue. It is a tag of its repository, which an app takes as a Swift package; the build
      * takes its documents, the zip attached to the release.
      */
-    const val IOS_RELEASE: String = "1.0.0"
+    const val IOS_RELEASE: String = "1.1.0"
 
     /** The first version of Pantrix UI iOS, the one each of its first release's components came in. */
     const val IOS_VERSION: String = "1.0.0"

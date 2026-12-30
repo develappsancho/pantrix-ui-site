@@ -19,6 +19,7 @@ section: Proje
 :::rows
 - **Derlenmiş biçim**: Bir sürümle derlenmiş kodun başka bir sürümle çalışacağına söz verilmez. Uygulama sürümü yükseltince yeniden derlenir, Gradle bunu kendisi yapar; Pantrix üstüne kurulu bir kütüphane, çalışacağı her Pantrix sürümü için kendi sürümünü yayımlar.
 - **Görünüş ve sözler**: Bir ara sürüm bir bileşenin görünüşünü ya da söylediğini inceltebilir; [değişiklik günlüğü](/changelog) bunu yazar. Bir ekran görüntüsü testi bunu görür.
+- **Bir enum'un yeni değeri**: Bir ara sürüm yeni bir değer ekleyebilir, 1.1.0'ın `HapticType.KeyPress`'i gibi. O enum üzerinde `else`'i olmayan bir `when` onu da yazar; derleyici yerini söyler. Yalnızca her değeri kendisi sayan bir uygulama değişir.
 - **Neyle derlendiği**: Söz Pantrix'in kendi API'si içindir. Bugünkü sürümün istediği Kotlin, Compose ve Android platformu [Kurulum](/docs/installation#requirements)'da.
 :::
 
@@ -29,6 +30,7 @@ Kütüphanenin kendi numaraları vardır. Her sürümü Compose Multiplatform k�
 :::table İki kütüphane
 | Pantrix UI Android | Compose Multiplatform için Pantrix UI |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 |
 | 1.0.0 | 1.0.0 |
 :::
 

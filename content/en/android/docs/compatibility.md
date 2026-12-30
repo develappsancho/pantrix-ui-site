@@ -19,6 +19,7 @@ From 1.0.0 on the versions follow [Semantic Versioning](https://semver.org/spec/
 :::rows
 - **The compiled form**: Code compiled against one version is not promised to run on another. An app compiles again when it raises the version, which Gradle does by itself; a library built on Pantrix publishes a version of its own for each version of Pantrix it is to run on.
 - **Looks and words**: A minor version may refine how a component looks or what it says, and [the changelog](/changelog) says so. A screenshot test sees it.
+- **A new value of an enum**: A minor version may add one, as 1.1.0 did `HapticType.KeyPress`. A `when` over the enum with no `else` has it to name, and the compiler says where. An app that names every value itself is the only one to change.
 - **What it is built with**: The promise is about Pantrix's own API. The Kotlin, the Compose and the Android platform today's version asks for are in [Installation](/docs/installation#requirements).
 :::
 
@@ -29,6 +30,7 @@ The library has numbers of its own. Each release follows the API of a release of
 :::table The two libraries
 | Pantrix UI Android | Pantrix UI, for Compose Multiplatform |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 |
 | 1.0.0 | 1.0.0 |
 :::
 

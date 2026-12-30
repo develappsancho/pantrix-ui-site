@@ -76,7 +76,7 @@ class LibrariesTest {
     @Test
     fun the_demo_says_its_size_as_each_language_writes_it() {
         assertEquals(
-            Words("Version 1.0.0 · 7.1\u00A0MB", "Sürüm 1.0.0 · 7,1\u00A0MB"),
+            Words("Version 1.1.0 · 7.2\u00A0MB", "Sürüm 1.1.0 · 7,2\u00A0MB"),
             AndroidSay.Page.demo.facts
         )
     }

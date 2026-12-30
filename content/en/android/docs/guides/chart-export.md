@@ -3,7 +3,7 @@ title: Exporting a chart as a file
 description: How a Pantrix chart is exported as PNG, SVG and PDF, what the library does and what it leaves to the app, how the file made reaches the user on Android, and the limits of the three kinds of file.
 ---
 
-The chart **makes** the file and **hands** it to the app; it does not save it, share it or download it. Foundation's `FileSaver` gives it to the user, in the system's window for a new document (section 3); a file's share sheet is the app's. A text or a link is sent by foundation's `ShareSheet` ([the sharing guide](/docs/guides/sharing)).
+The chart **makes** the file and **hands** it to the app; it does not save it, share it or download it. Foundation's `FileSaver` gives it to the user, in the system's window for a new document (section 3); foundation's `ShareSheet` sends it to another app ([the sharing guide](/docs/guides/sharing), 3.2).
 
 Everything said here of the library was seen in tests that run in this repository, or by looking at the files made; which was seen where is written in section 6. The piece for sharing in section 3 is an app's own code, not the library's; where it was tried is in section 6.
 
@@ -79,10 +79,10 @@ In PDF, Helvetica writes the letters of the Western European languages and of Tu
 | Way | What it is | What it asks for |
 | :--- | :--- | :--- |
 | Saving | "Save as" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'s way | An `Activity`'s result, which the library asks for |
-| Sharing | The share sheet (`Intent.ACTION_SEND`) | A `FileProvider` in the app's manifest |
+| Sharing | The share sheet (`Intent.ACTION_SEND`), `ShareSheet`'s way | A `FileProvider`, the library's |
 :::
 
-`FileSaver` does not open the share sheet: on Android sharing needs a `FileProvider` and a file of paths, and were the library to declare them in its own manifest, every app that uses the library would get a provider. An app that wants to give the file to a message or an email opens the sheet itself, as the piece below does.
+What gives the file to a message or an email is `ShareSheet`: `sheet.share(listOf(PantrixFile(file.name, file.bytes, file.mimeType))) { … }`. The `FileProvider` Android asks for is the library's, and the app declares nothing ([the sharing guide](/docs/guides/sharing), 3.2).
 
 The export example among the chart examples (`ChartExported`) first shows the file made, and hands it to the library's saver with the button "Save the file" too:
 
@@ -96,7 +96,7 @@ PantrixLineChart(
 )
 ```
 
-The piece below is an app's own, for an app that wants to share the file.
+The piece below is an app's own, for an app that shares the file without the library.
 
 ### Android: the share sheet
 

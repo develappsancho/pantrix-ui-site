@@ -177,7 +177,7 @@ what happened gives a stand-in of its own:
 | :--- | :--- | :--- |
 | `PantrixTestClipboard` | Keeps what is copied and gives it back. `putText(_:)` is another app's copy | `texts`, `text` |
 | `PantrixTestFilePicker` | Gives those of its `files` that the request takes, one where one is asked for | `requests` |
-| `PantrixTestFileSaver`, `PantrixTestShareSheet` | Keep what they are given and answer with their `result` | `files`, `shared` |
+| `PantrixTestFileSaver`, `PantrixTestShareSheet` | Keep what they are given and answer with their `result` | `files`; `shared`, `sharedFiles` |
 | `PantrixRecordingAnalytics`, `PantrixRecordingHaptics` | Keep each event, and each haptic without playing it | `events`, `played` |
 :::
 

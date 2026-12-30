@@ -191,6 +191,9 @@ bar'ları onun altına gelir. Pencere bunu `verticalBar` ile söyler, güvenli a
 genişliğinden çoksa ve kat yeri yoksa yapar. Başka her pencerede sütunu durum çubuğuna bırakır. Kendi yazdığın bir
 görünüm sütunu `PantrixVerticalBarReader` ile bulur.
 
+Sütunda bir ikon düğmesinin yeri vardır, yazılı bir düğme orada kesilir. Bir `PantrixTopBar`'a verilen, `\.pantrixBarUpright`'ı
+okuyup orada ikonunu verir; bir `PantrixPageScaffold`'un eylemleri bunu kendiliğinden yapar.
+
 ## 7. Sayfanın ölçüleri {#the-measures-of-a-page}
 
 `theme.layout(for: window)` pencerenin sınıfına göre bir sayfanın ölçülerini verir:
@@ -263,7 +266,7 @@ Bunlar için uygulamada bir `if` gerekmez. İkinci sütun, bileşenin neye bakt�
 | `navigation` verilen `PantrixScaffold` | Kendi genişliğine, kat yerine, sütuna | Scaffold 600 puntodan darsa gezinme altta, oradan itibaren baştaki kenarda; yatay bir kat yeri onu kesiyorsa her genişlikte altta; dış ekranda sütunda |
 | `PantrixSidebar` | Pencerenin ya da içinde durduğu scaffold'un, panelin genişliğine | Yanında 840 puntodan az yer kalacaksa simgelerden bir ray olur |
 | `PantrixPageScaffold` | Kendi genişliğine | Eylemler `compact`'ta simge, `medium`'dan itibaren yazılı; `titlePlacement: .adaptive` ile başlık `expanded`'dan itibaren içeriğin başında |
-| `PantrixListDetailScaffold` | Kendi yerine, kat yerine | Bir panel, `expanded`'dan itibaren iki, `extra` verilmişse `large`'dan itibaren üç; kitapta kat yerinde iki |
+| `PantrixListDetailScaffold` | Kendi yerine, kat yerine | Bir panel, `expanded`'dan itibaren iki, `extra` verilmişse `large`'dan itibaren üç; kitapta kat yerinde ve düz açılan katlanan iPhone'da iki. `besideFrom` ikiyi daha dar bir sınıftan başlatır |
 | `PantrixSupportingPaneScaffold` | Kendi yerine, kat yerine | Alttan bir sheet, `medium`'da yandan bir sheet, `expanded`'dan itibaren yanda bir panel; her kat yerinde ikiye ayrılır |
 | `PantrixShowcaseScaffold` | Kendi genişliğine, kat yerine | Yalnızca form, `expanded`'dan itibaren tanıtımla birlikte, `large`'dan itibaren bir kartta |
 | `PantrixTwoPane`, `PantrixTabletopLayout` | Kat yerine | Kat yerinde ayrılan iki parça |
@@ -308,6 +311,7 @@ Düzenleri başka genişliklerde değişen bir ürün bunu birkaç yerde söyler
 | Sınıfların başladığı yerler | `PantrixTheme(breakpoints:)`, bir `PantrixBreakpoints` |
 | Sayfanın kenar boşlukları, sütun araları ve sütunları | `PantrixTheme(layouts:)` |
 | Gezinmenin yana geçtiği genişlik | `PantrixScaffoldStyle`'ın `sideNavigationMinWidth`'i |
+| Liste ile ayrıntının yan yana durmaya başladığı sınıf | `PantrixListDetailScaffoldStyle`'ın `besideFrom`'u |
 | Altında tablonun liste olduğu genişlik | `PantrixDataTableStyle`'ın `compactWidth`'i |
 :::
 

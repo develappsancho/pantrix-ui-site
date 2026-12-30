@@ -228,7 +228,7 @@ internal object AiInSwift {
         FileRow(
             title = Words("The library as data", "Veri olarak kütüphane"),
             name = files.jsonName,
-            size = Words("about 4.6 MB", "yaklaşık 4,6 MB"),
+            size = Words("about 4.7 MB", "yaklaşık 4,7 MB"),
             how = Words(
                 "Its pages, its components and every public declaration, for tools and code generators.",
                 "Sayfaları, bileşenleri ve her genel bildirimi; araçlar ve kod üreticileri için."

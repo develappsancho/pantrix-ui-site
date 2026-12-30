@@ -51,7 +51,7 @@ Test modülü `ui/testing`, `com.pantrixui.android:testing` olarak yayımlanır;
 
 ```kotlin
 dependencies {
-    testImplementation("com.pantrixui.android:testing:1.0.0")
+    testImplementation("com.pantrixui.android:testing:1.1.0")
     // The activity a test draws in: an app takes manifests from what its debug build has, and not from its tests.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.18.1")
@@ -154,7 +154,7 @@ setContent {
 | `TestFilePicker(files)` | Her seçime `files` ile cevap verir: yalnızca seçicinin gösterdiği türlerle, tek dosya istendiyse ilkiyle; hiçbiri uymazsa seçiciyi kapatan bir kullanıcı gibi cevap vermez. `requests` her seçimin ne istediğini tutar |
 | `TestClock(now, utcOffset)` | Testin kurduğu anı gösterir; yalnızca test onu ilerletince ilerler (`advanceBy`, `now = …`). `utcOffset` verilmezse UTC'nin saatidir |
 | `TestFileSaver(result)` | Ekranın kaydettiği dosyaları sırayla tutar (`files`), her kayda `result` ile cevap verir: verilmezse kaydedildi. Tema her zaman kendisininkini verir, kaydetme penceresi açılmaz; kaydedileni okuyan test kendisininkini temanın içinde `LocalFileSaver` ile verir |
-| `TestShareSheet(result)` | Ekranın başka bir uygulamaya gönderdiği metinleri tutar (`shared`, `SharedText` olarak). Tema her zaman kendisininkini verir; test kendisininkini `LocalShareSheet` ile, ya da sayfası yokmuş gibi gösterilen bir ekran için `null` verir |
+| `TestShareSheet(result)` | Ekranın başka bir uygulamaya gönderdiği metinleri (`shared`, `SharedText` olarak) ve dosyaları (`sharedFiles`, `SharedFiles` olarak) tutar. Tema her zaman kendisininkini verir; test kendisininkini `LocalShareSheet` ile, ya da sayfası yokmuş gibi gösterilen bir ekran için `null` verir |
 :::
 
 `TestFileSaver` ve `TestShareSheet` dışında sayılan eşdeğerler `PantrixTestTheme`'in parametreleridir. Temasız, temelin kendi yerlerinden de verilebilirler:
@@ -210,7 +210,7 @@ Modülde ekran görüntüsü testleri için bir yardımcı yoktur, modül Robora
 ```kotlin
 // Uygulama modülünün build.gradle.kts'i.
 plugins {
-    id("io.github.takahirom.roborazzi") version "1.82.0"
+    id("io.github.takahirom.roborazzi") version "1.83.0"
 }
 
 roborazzi {
@@ -218,8 +218,8 @@ roborazzi {
 }
 
 dependencies {
-    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.83.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.83.0")
 }
 
 tasks.withType<Test>().configureEach {

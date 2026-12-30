@@ -120,8 +120,9 @@ internal val IosGuides: Map<String, IosGuide> = mapOf(
     ),
     "sharing" to IosGuide(
         Words(
-            "The share sheet from a button of the app’s own, what is known after it, and a double for tests.",
-            "Uygulamanın kendi düğmesinden paylaşım sayfası, ondan sonra ne bilindiği ve testler için bir dublör."
+            "The share sheet from a button of the app’s own, for a text, a link or a file, and what is known after it.",
+            "Uygulamanın kendi düğmesinden paylaşım sayfası, bir metin, bir bağlantı ya da bir dosya için; ve ondan " +
+                "sonra ne bilindiği."
         ),
         Words("Sharing", "Paylaşmak")
     ),

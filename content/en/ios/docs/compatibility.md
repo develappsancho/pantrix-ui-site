@@ -30,6 +30,9 @@ The library has numbers of its own. Each release follows the API of a release of
 :::table The two libraries
 | Pantrix UI iOS | Pantrix UI, for Compose Multiplatform |
 | :--- | :--- |
+| 1.1.0 | 1.1.0 |
+| 1.0.2 | 1.0.0 |
+| 1.0.1 | 1.0.0 |
 | 1.0.0 | 1.0.0 |
 :::
 

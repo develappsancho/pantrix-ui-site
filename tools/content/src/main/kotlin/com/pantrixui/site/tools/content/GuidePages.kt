@@ -358,7 +358,7 @@ internal class GuidePages(
         private val KEEP = (
             "Pantrix Compose Multiplatform Android iOS JVM Wasm JS MCP Material Kotlin Maestro Gradle Kotlinter " +
                 "Roborazzi Kover PNG SVG PDF API UI Cmd Ctrl Apple Chrome Skia Skiko AWT Robolectric Claude Copilot " +
-                "Cursor Unicode ICU CLDR GitHub Xcode macOS Windows Linux Web " +
+                "Turkish Cursor Unicode ICU CLDR GitHub Xcode macOS Windows Linux Web " +
                 "Detekt MVI SDK URL HTML CSS WCAG Safari Firefox Figma iPhone iPad Mac RTL LTR II III I"
         ).split(" ").toSet()
 

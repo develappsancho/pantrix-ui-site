@@ -41,7 +41,7 @@ Odağı tutan bir düğüm iki şeye daha dikkat etmelidir:
 :::table
 | Parça | Ne yapar |
 | :--- | :--- |
-| `PantrixShortcut(key, ctrl, shift, alt)` | Bir tuş ve değiştiricileri. `isPressedBy(event)`: tuş inerken tam bu değiştiricilerin basılı olup olmadığı, başka hiçbirinin değil; Android'in sistemin kendi kısayollarına ayırdığı Meta hiçbir zaman. `keys()`, `written()`: yazıldığı gibi, `Ctrl+Shift+K` |
+| `PantrixShortcut(key, ctrl, shift, alt)` | Bir tuş ve değiştiricileri. `isPressedBy(event)`: tuş inerken tam bu değiştiricilerin basılı olup olmadığı, başka hiçbirinin değil; Android'in sistemin kendi kısayollarına ayırdığı Meta hiçbir zaman. `keys()`, `written()`: yazıldığı gibi, `Ctrl+Shift+K`. `PantrixShortcut('?')` bir tuş değil, yazılan bir karakterdir (3.5) |
 | `Modifier.onShortcut(shortcut, enabled) { … }` | Odak bu düğümde ya da içindeyken kısayolu odaktaki denetimden önce duyar (`onPreKeyEvent`). Çalıştırdığı tuşun kalkışını da yutar |
 | `Modifier.shortcutRoot()` | İçinde hiçbir şey odakta değilken odağı tutar; Tab için bir durak değildir |
 :::
@@ -87,9 +87,26 @@ shortcut.keys()    // tuş kapakları için, tek tek: Ctrl, Shift, R
 
 Sıra Ctrl, Alt, Shift ve tuştur. Harflerin, rakamların, okların, F1–F12'nin, Enter'ın, Escape'in, Tab'ın, Space'in, Backspace'in, Delete'in, Home ile End'in, sayfa tuşlarının ve yaygın işaretlerin adları vardır; başka bir tuş `#numarası` diye yazılır.
 
+Adlar her dilde tuşların üstünde yazanlardır: Türkçe bir klavyede de Enter, Shift, Ctrl yazar. Üstünde bir şey yazmayan tek tuş boşluktur ve onu dil söyler, `PantrixStrings.spaceKey`: "Space", "Boşluk". `keys` ile `written` onu `strings` parametresinden alır (`PantrixTheme.strings`), verilmezse İngilizcesini yazar; `PantrixKeycaps` ve komut paleti temanınkini kendileri verir.
+
 ### 3.4. İki kez duyulan kısayol
 
 Bir tuşun bastığı iki kısayoldan dıştaki çalışır, içteki hiç çalışmaz. Temanın tanılaması açıkken ([diagnostics](/docs/guides/diagnostics) rehberi) böyle bir iç kısayol, yazıldığı biçimiyle `PantrixCheck.ShadowedShortcut` olarak bildirilir.
+
+### 3.5. Yazılan bir karakter
+
+`?` ile açılan bir yardımın tuşu yoktur: İngilizce klavyede Shift ve `/`, Türkçe Q klavyede Shift ve `*`, başka bir klavyede başka bir yerdedir. `PantrixShortcut('?')` tuşu değil, yazılan karakteri dinler:
+
+```kotlin
+val help = PantrixShortcut('?')
+Box(Modifier.shortcutRoot().onShortcut(help) { helpOpen = true }) { App() }
+```
+
+*   **Alandan sonra duyulur.** Bir tuşun kısayolu odaktaki kontrolden önce çalışır; bir karakterinki ondan sonra: bir metin alanına yazılan `?` alana yazılır ve yardım açılmaz. Bir karakterin bastığı iki kısayoldan içteki çalışır, ve dıştaki onu gölgelemez.
+*   **Değiştirici almaz.** Karakteri yazmak için basılanlar (Shift, AltGr) klavyenin işidir. Ctrl ya da Meta ile basılan tuş bir karakter yazmaz.
+*   **Büyük ve küçük harf ayrıdır.** `PantrixShortcut('g')`, `G` yazılınca çalışmaz. Bir harfin tuşu için `Key.G` kullanılır.
+*   **Kapakta kendisi yazar.** `PantrixKeycaps(help)` tek bir kapak çizer: `?`.
+*   **Karakteri klavyenin düzeni söyler.** Android tuşun inişiyle birlikte o düzende yazdığı karakteri de verir (`KeyEvent.getUnicodeChar`). Önce bir aksan tuşuna basılarak yazılan harfler bir tuşun değildir, duyulmaz.
 
 ## 4. Pantrix olmadan {#without}
 
@@ -168,7 +185,7 @@ onNodeWithTag("field").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Ke
 
 *   Kökün odakta olup olmadığı `shortcutRoot`'un **önüne** konan bir `Modifier.onFocusChanged { … }` ile okunur: kökün kendi semantiği yoktur, `assertIsFocused` onu göremez.
 *   Odağı bırakmayı `runOnIdle { … }` içinde `LocalFocusManager.current.clearFocus()` ile deneyin.
-*   Bir uygulamanın testi bir düğümde bir kısayola `com.pantrixui.android:testing`'in `performShortcut(shortcut)`'ıyla basar.
+*   Bir uygulamanın testi bir düğümde bir kısayola `com.pantrixui.android:testing`'in `performShortcut(shortcut)`'ıyla basar. Bir karakter olan kısayolu Android'in kendi klavyesinde hangi tuşlardaysa onlarla yazar.
 
 ## 7. Tuzaklar {#pitfalls}
 
@@ -183,7 +200,7 @@ onNodeWithTag("field").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Ke
 :::table
 | Test | Neyi tutar |
 | :--- | :--- |
-| `ui/foundation`, `ShortcutsTest` (13 test) | Yazılışı, adı olan her tuş, eşitlik, tam kendi değiştiricileriyle basılmak, inişin ve kalkışın odaktakine verilmemesi, çizildikten sonra değişen bir kısayol, dıştakinin kazanması, kökün içinde hiçbir şey odakta değilken odağı tutması, yan yana iki kök, Tab'ın kökü atlaması |
+| `ui/foundation`, `ShortcutsTest` (16 test) | Yazılışı, adı olan her tuş, boşluğun dildeki adı, bir karakterin yazılması ve onu bir alanın alması, eşitlik, tam kendi değiştiricileriyle basılmak, inişin ve kalkışın odaktakine verilmemesi, çizildikten sonra değişen bir kısayol, dıştakinin kazanması, kökün içinde hiçbir şey odakta değilken odağı tutması, yan yana iki kök, Tab'ın kökü atlaması |
 | `ui/components`, `CommandShortcutsTest` | Her komutun kısayolu, çalıştırılamayanın tuşunu geçirmesi |
 | `ui/components`, `CommandPaletteTest` | Paletin satırlarındaki kısayolun bir durum olarak, yazıldığı gibi okunması |
 :::
@@ -197,6 +214,7 @@ Testler Robolectric altında koşar (`testDebugUnitTest`).
 ### Doğrulanmayanlar
 
 *   Gerçek bir donanım klavyesi: tuşlar `adb` ile gönderildi.
+*   Bir karakter olan kısayol cihazda denenmedi: testlerde Android'in sanal klavyesinin tuşlarıyla yazıldı. Başka bir düzenin (Türkçe Q) karakteri başka bir tuştan vermesi sistemin belgesine dayanır.
 *   Bir Chromebook, Samsung DeX ve onların kendi sistem kısayolları.
 *   TalkBack'in kısayolları okuması.
 

@@ -11,7 +11,7 @@ section: Başlarken
 - Compose: BOM 2026.12.00 ya da daha yeni
 - Android: API 24, Android 7.0
 - Android derlemesi: compileSdk 37.2; AGP 9.5.3 ile derlendi
-- Pantrix UI Android: 1.0.0
+- Pantrix UI Android: 1.1.0
 :::
 
 :::steps
@@ -42,8 +42,8 @@ Uygulamanın modülünde tek bir satır. `foundation` onunla gelir; `PantrixThem
 
 ```kotlin app/build.gradle.kts
 dependencies {
-    implementation("com.pantrixui.android:components:1.0.0")
-    testImplementation("com.pantrixui.android:testing:1.0.0")
+    implementation("com.pantrixui.android:components:1.1.0")
+    testImplementation("com.pantrixui.android:testing:1.1.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(kotlin("test-junit"))
@@ -62,7 +62,7 @@ android {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "1.0.0"
+pantrix = "1.1.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui.android:components", version.ref = "pantrix" }
@@ -179,7 +179,7 @@ setContent { PantrixTheme(preset = Harbor) { App() } }
 
 ## Önce görün {#demo}
 
-[Demoda](/android) her bileşen ve temel için, İngilizce ve Türkçe, bir sayfa var. APK'sı [kütüphanenin sürümünde](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.0.0).
+[Demoda](/android) her bileşen ve temel için, İngilizce ve Türkçe, bir sayfa var. APK'sı [kütüphanenin sürümünde](https://github.com/develappsancho/pantrix-ui-android/releases/tag/v1.1.0).
 
 ## Sırada ne var {#next}
 

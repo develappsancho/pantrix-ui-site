@@ -146,10 +146,11 @@ internal object VersionsSay {
             Words(
                 "A list’s row that is a switch or a checkbox as a whole, a share sheet that takes files, a data " +
                     "table’s rows in groups under headings and a shortcut that is the character typed; half a date " +
-                    "keeps its form from being sent.",
+                    "keeps its form from being sent. The native libraries have the same, each in its own 1.1.0.",
                 "Bütünüyle bir anahtar ya da onay kutusu olan bir liste satırı, dosya alan bir paylaşım sayfası, bir " +
                     "veri tablosunda başlıkların altında gruplanan satırlar ve yazılan karakter olan bir kısayol; " +
-                    "yarım bir tarih formunun gönderilmesini engeller."
+                    "yarım bir tarih formunun gönderilmesini engeller. Yerel kütüphanelerde de aynısı var, her " +
+                    "birinin kendi 1.1.0'ında."
             )
         ),
         Version(

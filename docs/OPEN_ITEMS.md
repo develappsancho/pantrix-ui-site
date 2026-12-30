@@ -62,7 +62,7 @@ Sahibinin kararı (2026-12-24): ayrı bir belge bölümü değil, tek sitede bir
 *   [x] **Türkçe yazıda "fi" noktasız görünüyordu (2026-12-25).**
     *   Nerede: her Türkçe sayfa, "Tipografi", "grafik", "Tarifi paylaş"; Compose Multiplatform'un sayfalarında da.
     *   Ne: Plus Jakarta Sans "f" ile "i"yi tek bir bitişik harfe çevirir, i'nin noktası kaybolur ve "ı" gibi okunur. Yazı tipinin Türkçe için kendi kuralı vardır (`locl`, `TRK`), ama Compose 1.13.0 bir stile verilen dili (`localeList`) Skia'ya iletmiyor: denendi, bir şey değişmedi.
-    *   Tamamlandı (2026-12-25): Türkçede yazı tipinden bitişik harf istenmiyor (`Ligatures.kt`, `fontFeatureSettings = "liga 0"`), sitenin yazısında da Pantrix'inkinde de; `TurkishTypeTest` noktaya bakar. Kütüphanede de yapılmalı, 1.1.0'da: Türkçe kullanan her uygulamada aynı eksik var.
+    *   Tamamlandı (2026-12-25): Türkçede yazı tipinden bitişik harf istenmiyor (`Ligatures.kt`, `fontFeatureSettings = "liga 0"`), sitenin yazısında da Pantrix'inkinde de; `TurkishTypeTest` noktaya bakar. Kütüphanede de yapılmalı: Türkçe kullanan her uygulamada aynı eksik var. 1.1.0'da yok (bakıldı, 2026-12-30), 1.2.0 için kütüphanenin oturumuna bildirildi.
 
 ## 6. Compose'da Görülenler
 

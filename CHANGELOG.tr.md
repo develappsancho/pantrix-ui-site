@@ -9,6 +9,17 @@ Pantrix UI'ın sitesinde, `pantrixui.com`'da, ve uygulamalarında nelerin deği�
 
 ## [Yayınlanmamış]
 
+### Değişenler
+
+- **Pantrix UI 1.1.0:** kütüphaneyi kuran satırlar, ana sayfada, Kurulum'da ve kodlama asistanları için, yapay zekâ
+  sayfasının dosyaları ve boyutları, beceri, rehberler ve `/mcp`'deki MCP sunucusu; sunucu bir asistana 1.1.0'ın
+  belgelerini verir. Bileşenlerin sayfaları eklediklerini canlı gösterir: bütünüyle bir anahtar ya da onay kutusu olan
+  bir liste satırı, satırın ikinci yazısının önünde bir işaret, paylarıyla bir sankey grafiği ve kısmen dolu bir durum.
+- **Rehberler:** bir dosyayı başka bir uygulamaya göndermek, yazılan karakterle bir kısayol ve 1.1.0'ın değiştirdikleri.
+- **Uyumluluk:** bir enum'un yeni değeri; her değeri sayan bir `when` onu da yazar.
+- **Yol haritası:** yayımlananların ve sürümlerin arasında 1.1.0; sunucu güdümlü UI 1.2.0 için yapılıyor, yerel
+  kütüphaneler de onunla gelir.
+
 ### Düzeltilenler
 
 - **Tek platforma özel kütüphanelerin başlangıç sayfaları:** her birini kuran satır bütün görünür; Pantrix UI iOS'unki

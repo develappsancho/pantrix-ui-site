@@ -29,7 +29,7 @@ object LibraryFacts {
      * raised with each release. The site's server needs `PantrixMcp.http()`, which came in 0.1.0-alpha03, so the site
      * goes online with that release or a later one.
      */
-    const val RELEASE: String = "1.0.0"
+    const val RELEASE: String = "1.1.0"
 
     /** The repository the library is distributed from: its packages, its releases and Claude Code's plugin for it. */
     const val PACKAGES_REPOSITORY: String = "develappsancho/pantrix-ui-cmp-package"
@@ -38,7 +38,7 @@ object LibraryFacts {
      * The version being made now, which the changelog's foot and the roadmap lead to: the one server-driven UI comes
      * in, in all three libraries (the library's ROADMAP.md, part 11).
      */
-    const val PLANNED_VERSION: String = "1.1.0"
+    const val PLANNED_VERSION: String = "1.2.0"
 
     /**
      * The latest release of Pantrix UI Android, the library for Jetpack Compose, which has numbers of its own: raised

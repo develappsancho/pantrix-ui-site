@@ -56,7 +56,7 @@ Cmd ya da Ctrl olmadan bir karakter yazan tuşu (`isTypedEvent`) Compose hiç sa
 :::table
 | Parça | Ne yapar |
 | :--- | :--- |
-| `PantrixShortcut(key, command, shift, alt)` | Bir tuş ve değiştiriciler. `command` Apple'da Command, ötekilerde Control'dür. `isPressedBy(event, system)`: tuşu inerken tam bu değiştiriciler basılı mı, başkası değil. `keysOn(system)`, `writtenOn(system)`: sistemin yazdığı gibi. |
+| `PantrixShortcut(key, command, shift, alt)` | Bir tuş ve değiştiriciler. `command` Apple'da Command, ötekilerde Control'dür. `isPressedBy(event, system)`: tuşu inerken tam bu değiştiriciler basılı mı, başkası değil. `keysOn(system)`, `writtenOn(system)`: sistemin yazdığı gibi. `PantrixShortcut('?')` bir tuş değil, yazılan bir karakterdir (3.5). |
 | `Modifier.onShortcut(shortcut) { … }` | Odak bu düğümdeyken ya da içindeyken kısayolu, odaktaki kontrolden önce duyar (`onPreKeyEvent`). Çalıştırdığı tuşun kalkışını da yutar. |
 | `Modifier.shortcutRoot()` | İçinde hiçbir şey odakta değilken odağı tutar; Tab için durak değildir. |
 | `Modifier.keepFromBrowser(shortcuts)` | Web'de, odak bu düğümdeyken ya da içindeyken kısayolları tarayıcıdan tutar: tuş inerken tarayıcıya onu bırakmasını söyler, Compose onu yine duyar. `onShortcut` kendi kısayolunu böyle tutar. Öteki platformlarda bir şey yapmaz. |
@@ -106,6 +106,8 @@ shortcut.keysOn(LocalOperatingSystem.current) // tuş kapakları için, birer bi
 
 Apple'ın sırası Option, Shift, Command ve tuştur; ötekilerinki Ctrl, Alt, Shift ve tuş. Harflerin, rakamların, okların, F1–F12'nin, Enter'ın, Escape'in, Tab'ın, boşluğun, Backspace'in, Delete'in, Home ile End'in, sayfa tuşlarının ve yaygın işaretlerin adı vardır; başka bir tuş `#numarası` diye yazılır.
 
+Tuşların adları her dilde üstlerinde yazanlardır: Türkçe bir klavyede de Enter, Shift, Ctrl yazar. Üstünde bir şey yazmayan tek tuş boşluktur ve onu dil söyler, `PantrixStrings.spaceKey`: "Space", "Boşluk". `keysOn` ile `writtenOn` onu `strings` parametresinden alır (`PantrixTheme.strings`), verilmezse İngilizcesini yazar; `PantrixKeycaps` ve komut paleti temanınkini kendileri verir.
+
 ### 3.4. Tarayıcıdan tutmak
 
 `onShortcut` kendi kısayolunu kendiliğinden tutar. Bir düğümün kendi karşıladığı tuşlar, örneğin `onPreviewKeyEvent` ile karşılananlar, `keepFromBrowser`'a verilir:
@@ -123,6 +125,21 @@ PantrixTextArea(
 ```
 
 Yalnızca uygulamanın karşıladığı tuşlar verilir: tarayıcıdan tutulan bir tuş, uygulama onunla bir şey yapmasa da tarayıcıda hiçbir şey yapmaz. `PantrixCodeEditor` kendi tuşlarını böyle tutar: bulmak, sonraki ve önceki eşleşme, değiştirmek, satırları silmek, yorum ve eşleşen ayraç.
+
+### 3.5. Yazılan bir karakter
+
+`?` ile açılan bir yardımın tuşu yoktur: İngilizce klavyede Shift ve `/`, Türkçe Q klavyede Shift ve `*`, başka bir klavyede başka bir yerdedir. `PantrixShortcut('?')` tuşu değil, yazılan karakteri dinler:
+
+```kotlin
+val help = PantrixShortcut('?')
+Box(Modifier.shortcutRoot().onShortcut(help) { helpOpen = true }) { App() }
+```
+
+*   **Alandan sonra duyulur.** Bir tuşun kısayolu odaktaki kontrolden önce çalışır; bir karakterinki ondan sonra: bir metin alanına yazılan `?` alana yazılır ve yardım açılmaz. Bir karakterin bastığı iki kısayoldan içteki çalışır.
+*   **Değiştirici almaz.** Karakteri yazmak için basılanlar (Shift, Mac'te Option, ötekilerde AltGr) klavyenin işidir. Command ya da tek başına Control ile basılan tuş bir karakter yazmaz.
+*   **Büyük ve küçük harf ayrıdır.** `PantrixShortcut('g')`, `G` yazılınca çalışmaz. Bir harfin tuşu için `Key.G` kullanılır.
+*   **Kapakta kendisi yazar.** `PantrixKeycaps(help)` tek bir kapak çizer: `?`.
+*   **Her platform kendi yolundan söyler.** Android'de ve web'de tuşun inişi karakteri de söyler; masaüstünde AWT onu ayrı bir olayla (`KEY_TYPED`) bildirir ve kısayol onu dinler; iOS'ta metin alanına yazan UIKit'tir ve tuşu Compose'a da verir: orada kısayol, ilk yanıtlayan bir metin girişiyken çalışmaz.
 
 ## 4. Pantrix olmadan {#without}
 
@@ -252,6 +269,7 @@ Android'in ana makine testleri `commonTest`'i görmez (bkz. ROBORAZZI_GUIDE.md).
 *   **Android emülatörü:** uygulama açılır açılmaz, hiçbir şeye dokunmadan `adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_K` demo'nun paletini açtı.
 *   **Tarayıcı (Chrome, macOS):** bir tıklamadan sonra Cmd+K (önce Meta'nın inişiyle) paleti açtı.
 *   **Yerleşik tarayıcı (Chromium, macOS):** demo'nun kod editöründe Cmd+F'nin tuş olayı tarayıcıya tutulmuş (`defaultPrevented`) gitti ve editörün bul çubuğu açıldı; Cmd+K'nın tuş olayı tutulmadı.
+*   **Tarayıcı (Chrome, macOS, 2026-12-30):** demo'nun "Bir ekranın kısayolu" kutusunda `PantrixShortcut('?')`: kutuya basıldıktan sonra Shift+8 ile yazılan "?" yardımı açtı, ikincisi kapattı; alan odaktayken "?" alana yazıldı ve yardım kapalı kaldı, Cmd+S ise orada da saydı.
 
 ### Doğrulanmayanlar
 

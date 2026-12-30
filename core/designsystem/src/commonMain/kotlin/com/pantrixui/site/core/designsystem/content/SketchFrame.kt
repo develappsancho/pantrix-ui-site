@@ -189,7 +189,8 @@ fun SketchSwitch(
     val shape = CircleShape
     Row(
         Modifier
-            .heightIn(min = 40.dp)
+            // The switch in it is drawn and not pressed, and asks for no room of a finger's: the button does.
+            .heightIn(min = maxOf(40.dp, PantrixTheme.platform.minTouchTarget))
             .border(1.dp, PantrixTheme.colors.border, shape)
             .siteClickable(tag, Role.Switch, shape, onClick = onToggle)
             .semantics {

@@ -55,7 +55,7 @@ The reports are in each module's `build/reports/detekt/` folder: HTML (for readi
 | `ColorOutsideTokens` | A component's colour comes from the theme or from its own colours; no `Color(0xFF…)` is written | `ui/components` (but the style files) |
 | `DrawnPastTheFile` | What a chart draws is kept in the vector file it is taken out as: `drawWords` in place of `drawText`; what the file does not keep, `drawImage`, `saveLayer`, a radial or a sweep run of colour, is not used in a chart | The charts of `ui/components` |
 | `ImageWithoutDescription` | An image says what it shows, or says it is decoration with `contentDescription = null`; an empty description is not given | The demo (reports) |
-| `UntaggedControl` | A control carries a `tagKey` (or is bound to a form's field, or puts its tag on in its `modifier` itself). A chip given `onClick = null` that shows only a word, a list's row given no `onClick` at all, which is only read, and a chart given no `onSelect` do not count as controls | The demo (reports) |
+| `UntaggedControl` | A control carries a `tagKey` (or is bound to a form's field, or puts its tag on in its `modifier` itself, with `pantrixTestTag` or `testTag`). A chip given `onClick = null` that shows only a word, a list's row, a card or a tag given no `onClick` at all (nor, a list's row, an `onCheckedChange`), which is only read, and a chart given no `onSelect` do not count as controls | The demo (reports) |
 :::
 
 Where the rules can be configured (`allowedPathPattern`, `includes`, `excludes`, lists of names) is written in each rule's KDoc.
@@ -92,7 +92,7 @@ detekt {
 }
 
 dependencies {
-    detektPlugins("com.pantrixui:detekt-rules:1.0.0")
+    detektPlugins("com.pantrixui:detekt-rules:1.1.0")
 }
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {

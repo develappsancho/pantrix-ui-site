@@ -3,7 +3,7 @@ title: Bir grafiği dosya olarak dışa aktarma
 description: Bir Pantrix grafiğinin PNG, SVG ve PDF olarak nasıl dışa aktarıldığı, kütüphanenin neyi yapıp neyi uygulamaya bıraktığı, üretilen dosyanın kullanıcıya her platformda nasıl ulaştırılacağı ve üç dosya türünün sınırları.
 ---
 
-Grafik dosyayı **üretir** ve uygulamaya **verir**; kaydetmez, paylaşmaz, indirmez. Kullanıcıya foundation'ın `FileSaver`'ı verir, her platformun kaydetme penceresiyle (3. bölüm); bir dosyanın paylaşım sayfası uygulamanındır. Bir metni ya da bir bağlantıyı foundation'ın `ShareSheet`'i gönderir ([paylaşma rehberi](/docs/guides/sharing)).
+Grafik dosyayı **üretir** ve uygulamaya **verir**; kaydetmez, paylaşmaz, indirmez. Kullanıcıya foundation'ın `FileSaver`'ı verir, her platformun kaydetme penceresiyle (3. bölüm); başka bir uygulamaya foundation'ın `ShareSheet`'i gönderir ([paylaşma rehberi](/docs/guides/sharing), 3.2).
 
 Burada kütüphane hakkında söylenen her şey bu depoda koşan testlerde ya da üretilen dosyalara bakılarak görülmüştür; hangisinin nerede görüldüğü 6. bölümde yazılıdır. 3. bölümdeki iki paylaşım parçası demonun eski kodudur ve dört platformda derlenmişti; nerede denendiği 6. bölümdedir.
 
@@ -78,13 +78,13 @@ PDF'te Helvetica, Batı Avrupa dillerinin ve Türkçenin harflerini yazar (Türk
 :::table
 | Platform | Alışılmış yol | Ne ister |
 | :--- | :--- | :--- |
-| Android | "Farklı kaydet" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'ın yolu; ya da paylaşım sayfası (`Intent.ACTION_SEND`) | Kaydetmek için bir `Activity` sonucu; paylaşmak için manifestte bir `FileProvider` |
-| iOS | Dosyalar'a aktarma (`UIDocumentPickerViewController`), `FileSaver`'ın yolu; ya da paylaşım sayfası (`UIActivityViewController`) | Geçici bir dosya ve pencereyi sunacak bir görünüm denetleyicisi |
+| Android | "Farklı kaydet" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'ın yolu; ya da paylaşım sayfası (`Intent.ACTION_SEND`), `ShareSheet`'in yolu | Kaydetmek için bir `Activity` sonucu; paylaşmak için bir `FileProvider`, kütüphaneninki |
+| iOS | Dosyalar'a aktarma (`UIDocumentPickerViewController`), `FileSaver`'ın yolu; ya da paylaşım sayfası (`UIActivityViewController`), `ShareSheet`'in yolu | Geçici bir dosya ve pencereyi sunacak bir görünüm denetleyicisi |
 | Masaüstü | Kaydetme penceresi | Yok |
 | Web | Tarayıcının indirmesi | Yok |
 :::
 
-`FileSaver` paylaşım sayfasını açmaz: Android'de paylaşmak bir `FileProvider` ve bir yol dosyası ister, ve kütüphane onları kendi manifestinde tanımlasa kütüphaneyi kullanan her uygulamaya bir sağlayıcı eklenirdi. Dosyayı bir mesaja ya da bir e-postaya vermek isteyen uygulama sayfayı kendisi açar, aşağıdaki iki parça gibi.
+Dosyayı bir mesaja ya da bir e-postaya veren `ShareSheet`'tir: `sheet.share(listOf(PantrixFile(file.name, file.bytes, file.mimeType))) { … }`. Android'in istediği `FileProvider` kütüphanenindir, uygulama bir şey bildirmez ([paylaşma rehberi](/docs/guides/sharing), 3.2).
 
 Grafik örneklerindeki dışa aktarma örneği (`ChartExported`) üretilen dosyayı önce gösterir, "Dosyayı kaydet" düğmesiyle de kütüphanenin kaydedicisine verir:
 
@@ -98,7 +98,7 @@ PantrixLineChart(
 )
 ```
 
-Aşağıdaki iki parça, 2026-10-28'e kadar demonun kendi kaydedicisiydi (`app/shared`'deki `com.pantrixui.cmp.demo.platform` paketi); demo kütüphanenin kaydedicisine geçince kaldırıldılar, paylaşmak isteyen bir uygulama için burada duruyorlar.
+Aşağıdaki iki parça, 2026-10-28'e kadar demonun kendi kaydedicisiydi (`app/shared`'deki `com.pantrixui.cmp.demo.platform` paketi); demo kütüphanenin kaydedicisine geçince kaldırıldılar, kütüphanesiz paylaşan bir uygulama için burada duruyorlar.
 
 ### Android: paylaşım sayfası
 

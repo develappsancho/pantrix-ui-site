@@ -159,9 +159,9 @@ internal object SduiSay {
         Words("The rest of it: dates, data, charts", "Çizicinin kalanı: tarihler, veri, grafikler"),
         Words("The server's writer, and a sample", "Sunucunun yazıcısı ve bir örnek"),
         Words("The demo, the guide, and what assistants need", "Demo, rehber ve asistanların gerekenleri"),
-        Words("Compose Multiplatform 1.1.0", "Compose Multiplatform 1.1.0"),
-        Words("Jetpack Compose 1.1.0", "Jetpack Compose 1.1.0"),
-        Words("SwiftUI 1.1.0", "SwiftUI 1.1.0")
+        Words("Compose Multiplatform $PLANNED", "Compose Multiplatform $PLANNED"),
+        Words("Jetpack Compose $PLANNED", "Jetpack Compose $PLANNED"),
+        Words("SwiftUI $PLANNED", "SwiftUI $PLANNED")
     )
 
     /** How many of the [Steps] are done, counted from the first. */
@@ -185,6 +185,8 @@ internal object SduiSay {
             " bir bileşenin tarifte neyi aldığını söyler"
         )
     )
+
+    private const val PLANNED = LibraryFacts.PLANNED_VERSION
 
     /** How many of the library's components a description may name unless an app says otherwise. */
     private const val OPEN = 79

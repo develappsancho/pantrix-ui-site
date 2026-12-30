@@ -129,6 +129,7 @@ Tablo, bileşenlerin testlerinde görülen olaylardan ve kaynaklarından yazıld
 | `PantrixDataTable` | `DataTable` | `select`, `selectAll`, `sort`, `expand`, `collapse`, `open` | `row`, `column`, `selected`, `rows`, `direction` |
 | `PantrixDatePicker` | `DatePicker` | `select`, `years` | `part` |
 | `PantrixDateTextField`, `PantrixDateFilledTextField`, `PantrixTimeTextField`, `PantrixTimeFilledTextField` | Bileşenin adı (`DateTextField`…) | `focus`, `open`, `select` | — |
+| `PantrixDiffView` | `DiffView` | `expand`, `change` | `lines`, `index` |
 | `PantrixDialog` | `Dialog` | `open`, `dismiss` | `via` |
 | `PantrixElasticDatePicker` | `ElasticDatePicker` | `open`, `select`, `refresh`, `autoRefresh` | — |
 | `PantrixFileDrop` | `FileDrop` | `browse`, `drop`, `files` | `count`, `rejected`, `via` |
@@ -137,7 +138,7 @@ Tablo, bileşenlerin testlerinde görülen olaylardan ve kaynaklarından yazıld
 | `PantrixGauge`, `PantrixMeterGroup`, `PantrixProgressCircle`, `PantrixSparkline` | Bileşenin adı (`Gauge`…) | `export` | `format` |
 | `PantrixHeatmap` | `Heatmap` | `select`, `export` | `cell`, `format` |
 | `PantrixIconButton` | `IconButton` | `click` | `variant` |
-| `PantrixJsonView` | `JsonView` | `expand`, `collapse`, `copy` | `level`, `copied` |
+| `PantrixJsonView` | `JsonView` | `select`, `expand`, `collapse`, `copy` | `level`, `copied` |
 | `PantrixLazyTreeView` | `LazyTreeView` | `select`, `expand`, `collapse`, `check`, `uncheck`, `action` | `node` |
 | `PantrixLink` | `Link` | `click` | `external` |
 | `PantrixMenu` | `Menu`; öğesi `MenuItem` | `open`, `dismiss`; öğe: `click` | öğe: `destructive` |
@@ -163,6 +164,7 @@ Tablo, bileşenlerin testlerinde görülen olaylardan ve kaynaklarından yazıld
 | `PantrixStatusTracker` | `StatusTracker` | `select`, `export` | `block`, `format` |
 | `PantrixSwitchButton` | `SwitchButton` | `toggle` | `checked` |
 | `PantrixTabs` | `Tabs` | `select` | `index`, `via` |
+| `PantrixTag` | `Tag` | `click` | — |
 | `PantrixTextField`, `PantrixFilledTextField`, `PantrixAutoResizeTextField`, `PantrixFilledAutoResizeTextField` | Bileşenin adı | `focus`, `clear` | — |
 | `PantrixTimePicker` | `TimePicker` | `select` | `part` |
 | `PantrixTreemap` | `Treemap` | `select`, `export` | `tile`, `format` |

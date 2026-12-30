@@ -3,7 +3,7 @@ title: Exporting a chart as a file
 description: How a Pantrix chart is exported as PNG, SVG and PDF, what the library does and what it leaves to the app, how the file made reaches the user on each platform, and the limits of the three kinds of file.
 ---
 
-The chart **makes** the file and **hands** it to the app; it does not save it, share it or download it. Foundation's `FileSaver` gives it to the user, with each platform's window for saving a file (section 3); a file's share sheet is the app's. A text or a link is sent by foundation's `ShareSheet` ([the sharing guide](/docs/guides/sharing)).
+The chart **makes** the file and **hands** it to the app; it does not save it, share it or download it. Foundation's `FileSaver` gives it to the user, with each platform's window for saving a file (section 3); foundation's `ShareSheet` sends it to another app ([the sharing guide](/docs/guides/sharing), 3.2).
 
 Everything said here of the library was seen in tests that run in this repository, or by looking at the files made; which was seen where is written in section 6. The two pieces for sharing in section 3 are the demo's old code, and compiled on four platforms; where they were tried is in section 6.
 
@@ -78,13 +78,13 @@ In PDF, Helvetica writes the letters of the Western European languages and of Tu
 :::table
 | Platform | The usual way | What it asks for |
 | :--- | :--- | :--- |
-| Android | "Save as" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'s way; or the share sheet (`Intent.ACTION_SEND`) | To save, an `Activity`'s result; to share, a `FileProvider` in the manifest |
-| iOS | Exporting to Files (`UIDocumentPickerViewController`), `FileSaver`'s way; or the share sheet (`UIActivityViewController`) | A temporary file, and a view controller to present the window |
+| Android | "Save as" (`ACTION_CREATE_DOCUMENT`), `FileSaver`'s way; or the share sheet (`Intent.ACTION_SEND`), `ShareSheet`'s way | To save, an `Activity`'s result; to share, a `FileProvider`, the library's |
+| iOS | Exporting to Files (`UIDocumentPickerViewController`), `FileSaver`'s way; or the share sheet (`UIActivityViewController`), `ShareSheet`'s way | A temporary file, and a view controller to present the window |
 | Desktop | The save dialog | Nothing |
 | Web | The browser's download | Nothing |
 :::
 
-`FileSaver` does not open the share sheet: on Android sharing needs a `FileProvider` and a file of paths, and were the library to declare them in its own manifest, every app that uses the library would get a provider. An app that wants to give the file to a message or an email opens the sheet itself, as the two pieces below do.
+What gives the file to a message or an email is `ShareSheet`: `sheet.share(listOf(PantrixFile(file.name, file.bytes, file.mimeType))) { … }`. The `FileProvider` Android asks for is the library's, and the app declares nothing ([the sharing guide](/docs/guides/sharing), 3.2).
 
 The export example among the chart examples (`ChartExported`) first shows the file made, and hands it to the library's saver with the button "Save the file" too:
 
@@ -98,7 +98,7 @@ PantrixLineChart(
 )
 ```
 
-The two pieces below were the demo's own saver until 2026-10-28 (the package `com.pantrixui.cmp.demo.platform` in `app/shared`); they were taken out when the demo moved to the library's saver, and stay here for an app that wants to share.
+The two pieces below were the demo's own saver until 2026-10-28 (the package `com.pantrixui.cmp.demo.platform` in `app/shared`); they were taken out when the demo moved to the library's saver, and stay here for an app that shares without the library.
 
 ### Android: the share sheet
 

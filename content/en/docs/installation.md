@@ -14,7 +14,7 @@ section: Getting started
 - Kotlin: 2.5.0 or newer
 - Compose Multiplatform: 1.13.0 or newer
 - Android: API 30, Android 11
-- Android build: compileSdk 37.2, which Pantrix UI 1.0.0 asks for; built with AGP 9.5.3
+- Android build: compileSdk 37.2, which Pantrix UI 1.1.0 asks for; built with AGP 9.5.3
 - iOS: Arm64, simulator
 - Desktop and web: JVM, Wasm, JS
 :::
@@ -76,10 +76,10 @@ One line in the common source set. Gradle picks each target's build, and `founda
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:1.0.0")
+            implementation("com.pantrixui:components:1.1.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:1.0.0")
+            implementation("com.pantrixui:testing:1.1.0")
             implementation(kotlin("test"))
         }
         jvmTest.dependencies {
@@ -94,7 +94,7 @@ kotlin {
 
 ```toml gradle/libs.versions.toml
 [versions]
-pantrix = "1.0.0"
+pantrix = "1.1.0"
 
 [libraries]
 pantrix-components = { module = "com.pantrixui:components", version.ref = "pantrix" }

@@ -215,6 +215,8 @@ fun MailShell() {
   in every language. A bar takes three to five, a rail three to seven; `selected` is the screen's state, and a press on
   the current destination is reported too.
 - **`VerticalBar`** is the column the iPhone Duo's outer screen keeps for upright bars; the bar stands there upright.
+  A top bar's icon and actions go there too, where a button's words are cut: give its icon where
+  `LocalPantrixBarUpright.current` is true (`com.pantrixui.components.container.topbar`).
 - **A sidebar.** In a wide window with groups and sections of destinations, `PantrixSidebar` is the side bar: it takes
   a rail of icons by itself where room runs short. `SidebarGroup(items, title = "Library")` heads a group with its name
   in the column, and parts it with a line in the rail.
@@ -303,8 +305,8 @@ fun Inbox(mails: List<Mail>) {
 }
 ```
 
-- **List and detail.** One pane in a `Compact` or `Medium` room, two from `Expanded` on, three from `Large` on where
-  an `extra` pane is given. In one pane, back, Escape and the edge swipe of iOS call `back()`; in two, back is the
+- **List and detail.** One pane in a `Compact` or `Medium` room, two from `Expanded` on, or from the class
+  `ListDetailScaffoldStyle(besideFrom = …)` names, three from `Large` on where an `extra` pane is given. In one pane, back, Escape and the edge swipe of iOS call `back()`; in two, back is the
   app's.
 - **Supporting pane.** Beside the main content from `Expanded` on, at its end; in a narrower room `show()` opens it in
   a sheet, or in the main content's place with `SupportingPanePresentation.Pane`. A list the main content shows, as a

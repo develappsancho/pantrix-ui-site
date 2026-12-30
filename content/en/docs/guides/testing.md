@@ -53,7 +53,7 @@ The test module `ui/testing` is published as `com.pantrixui:testing`; its packag
 kotlin {
     sourceSets {
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:1.0.0")
+            implementation("com.pantrixui:testing:1.1.0")
             implementation(kotlin("test"))
         }
     }
@@ -211,7 +211,7 @@ kotlin {
             implementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
             implementation("org.robolectric:robolectric:4.18.1")
             implementation("org.jetbrains.compose.ui:ui-test:1.13.0")
-            implementation("com.pantrixui:testing:1.0.0")
+            implementation("com.pantrixui:testing:1.1.0")
         }
     }
 }

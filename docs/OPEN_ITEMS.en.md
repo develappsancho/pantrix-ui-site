@@ -62,7 +62,7 @@ The owner's decision (2026-12-24): not a documentation of its own but a library 
 *   [x] **In Turkish text "fi" was drawn without its dot (2026-12-25).**
     *   Where: every Turkish page, "Tipografi", "grafik", "Tarifi paylaş"; on Compose Multiplatform's pages too.
     *   What: Plus Jakarta Sans turns "f" and "i" into one joined letter, the i loses its dot and is read as "ı". The typeface has a rule of its own for Turkish (`locl`, `TRK`), but Compose 1.13.0 does not tell Skia the language given to a style (`localeList`): it was tried, and nothing changed.
-    *   Done (2026-12-25): in Turkish the typeface is asked for no joined letters (`Ligatures.kt`, `fontFeatureSettings = "liga 0"`), in the site's type and in Pantrix's; `TurkishTypeTest` looks for the dot. The library needs it too, in 1.1.0: every app in Turkish lacks the same.
+    *   Done (2026-12-25): in Turkish the typeface is asked for no joined letters (`Ligatures.kt`, `fontFeatureSettings = "liga 0"`), in the site's type and in Pantrix's; `TurkishTypeTest` looks for the dot. The library needs it too: every app in Turkish lacks the same. It is not in 1.1.0 (looked at, 2026-12-30), and was told to the library's session for 1.2.0.
 
 ## 6. Seen in Compose
 

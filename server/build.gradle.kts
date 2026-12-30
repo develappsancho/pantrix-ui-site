@@ -23,7 +23,8 @@ dependencies {
     testImplementation(projects.core.content)
 }
 
-// The two libraries name their servers alike, mcp-1.0.0.jar, and a jar holds a name once: Jetpack Compose's gets its own.
+// The two libraries name their servers alike, mcp-<version>.jar, and a jar holds a name once, which they share when
+// their versions are the same: Jetpack Compose's gets its own.
 tasks.named<BootJar>("bootJar") {
     rootSpec.filesMatching("**/mcp-*.jar") {
         if (Regex("pantrixui[./]android") in file.invariantSeparatorsPath) name = "android-$name"

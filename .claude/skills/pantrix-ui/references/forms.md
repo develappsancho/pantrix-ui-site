@@ -87,6 +87,12 @@ private val EMAIL = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
 - **Submitting.** `form.submit { … }` checks every field; where one fails, the focus goes to the first in error and the
   block does not run. While it runs `isSubmitting` is true, and a button given the `form` shows as loading and takes no
   second press.
+- **What is typed and makes no value.** Half a date, or one outside `minDate` and `maxDate`, leaves the field's value
+  null and still keeps the form from being submitted, required or not. The message is the date field's own. A
+  field that is not `enabled` holds no form.
+- **A field that has left the screen** is still checked, with the value it had, until `reset()`: a step of a form that
+  went before counts. A submit cannot move the focus to it, so take the field out of the form with its question, or keep
+  the question's rule to when it is asked (`satisfies`).
 - **Enter.** In a text field given the `form`, the keyboard's action key submits it, with the work of the button given
   the `form`.
 - **By hand.** `validateAll()`, `focusFirstError()`, `isValid`, `reset()`, and `field.reset(value)` for a value that
@@ -167,7 +173,8 @@ held to it by a form's rule. A radio button's help in a colour of its own is its
   a button that sends as well. Bound to a field with the `form`, Ctrl or Cmd and Enter submit the form.
 - **A soft limit.** `maxLength` may be passed (`overLimit = TextLimit.Allow`, the default): the count says how far
   past, in words, the field is drawn in error, and a form is not submitted with it (the field's error is
-  `PantrixStrings.tooLong`). `TextLimit.Block` turns an edit past the limit down, as a text field's limit does.
+  `PantrixStrings.tooLong`), unless the area is not `enabled`. `TextLimit.Block` turns an edit past the limit down, as
+  a text field's limit does.
 - **The handle.** On a desktop and on the web a handle in the bottom corner drags the box taller or shorter;
   `resizable = false` takes it away. A phone has none.
 - **The keyboard on iOS** has no key that puts it away from a field of several lines: put `Modifier.clearFocusOnTap()`

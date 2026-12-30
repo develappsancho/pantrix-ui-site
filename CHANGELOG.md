@@ -12,6 +12,17 @@ What changed on Pantrix UI's site, `pantrixui.com`, and in its apps, for someone
 
 ## [Unreleased]
 
+### Changed
+
+- **Pantrix UI 1.1.0:** the lines that install the library, on the home page, in Installation and for coding
+  assistants, the AI page's files and their sizes, the skill, the guides and the MCP server at `/mcp`, which gives an
+  assistant the documents of 1.1.0. The components' pages show what it adds, live: a row of a list that is a switch or a
+  checkbox as a whole, a mark before a row's second line, a sankey chart with its shares and a status partly filled.
+- **Guides:** sending a file to another app, a shortcut by the character that is typed, and what else 1.1.0 changed.
+- **Compatibility:** a new value of an enum, which a `when` that names every one of them has to name too.
+- **Roadmap:** 1.1.0 among what shipped and among the versions; server-driven UI is made for 1.2.0, and the native
+  libraries follow with it.
+
 ### Fixed
 
 - **The start pages of the libraries for one platform:** the line that installs each is shown whole; Pantrix UI iOS's

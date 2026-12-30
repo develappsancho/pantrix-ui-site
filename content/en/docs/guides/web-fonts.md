@@ -186,7 +186,7 @@ In a browser, Compose draws a character none of the app's fonts has (an arrow, `
 
 Compose has no general setting that turns it off. But it installs what it fetched in a public way, `FontFamily.Resolver.preload`; where a font that has the character was installed that way before, Compose sees no missing character and fetches nothing.
 
-A `PantrixTypeface`'s `fallbacks` are those fonts. They are read with the typeface's fonts and installed in the resolver, and `areTypefacesLoaded` (the gate too) waits for them as well. The library's own typeface, `PantrixTypeface.Default`, carries Pantrix Symbols for the marks a shortcut is written in on Apple's systems and Plus Jakarta Sans lacks: `⌘ ⇧ ⌥ ⌫ ⌦ ⇥ ⇞ ⇟ ⎋`, 3 KB cut from three of Noto's fonts. An app that gives its own typeface adds it itself; an app that writes Arabic gives its own Arabic font too:
+A `PantrixTypeface`'s `fallbacks` are those fonts. They are read with the typeface's fonts and installed in the resolver, and `areTypefacesLoaded` (the gate too) waits for them as well. The library's own typeface, `PantrixTypeface.Default`, carries Pantrix Symbols for the marks a shortcut is written in on Apple's systems, 4 KB: `⌘ ⇧ ⌥ ⌫ ⌦ ⇥ ⇞ ⇟ ⎋`, which Plus Jakarta Sans lacks, are cut from three of Noto's fonts, and `← ↑ → ↓ ↩ ↖ ↘` from Plus Jakarta Sans itself. An app that gives its own typeface adds it itself, and the arrows are for it: `↩` has an emoji, and where no font of the page has the mark a browser draws that; an app that writes Arabic gives its own Arabic font too:
 
 ```kotlin
 val Brand = PantrixTypeface(
@@ -421,7 +421,7 @@ The order expected: the fonts have been read **before** the app's first long fra
 | `app/webApp/src/webMain/kotlin/com/pantrixui/cmp/demo/main.kt` | The web entry: the box, the gate, the removal of the loading mark |
 | `app/webApp/src/webMain/resources/index.html`, `styles.css` | The preload lines, `#app` and `#loading` |
 | `ui/foundation/src/commonMain/composeResources/font/pantrix_symbols.ttf` | Pantrix Symbols, the library's fallback; its licence beside it: `files/licenses/pantrix_symbols_ofl.txt` |
-| `tooling/fonts/pantrix_symbols.py` | Cuts Pantrix Symbols from three of Noto's fonts (fontTools) |
+| `tooling/fonts/pantrix_symbols.py` | Cuts Pantrix Symbols from three of Noto's fonts and Plus Jakarta Sans (fontTools) |
 :::
 
 ## 8. What is left open {#open}

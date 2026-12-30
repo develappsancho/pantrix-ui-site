@@ -84,7 +84,8 @@ internal val AndroidGuides: Map<String, AndroidGuide> = mapOf(
         Words(
             "The system’s chooser from a composable, what the app learns of it, and a double for tests.",
             "Bir composable'dan sistemin paylaşım penceresi, uygulamanın ondan ne öğrendiği ve testler için bir dublör."
-        )
+        ),
+        Words("Sending a text to another app", "Bir metni başka bir uygulamaya göndermek")
     ),
     "files" to AndroidGuide(
         Words(

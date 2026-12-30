@@ -266,8 +266,10 @@ object GuideCatalogue {
             topic = GuideTopic.Text,
             title = Words("Keyboard shortcuts", "Klavye kısayolları"),
             summary = Words(
-                "A shortcut for the whole window, Cmd+K or Ctrl+K, written once for each system.",
-                "Bütün pencerenin kısayolu, Cmd+K ya da Ctrl+K, her sistem için bir kez yazılır."
+                "A shortcut for the whole window, Cmd+K or Ctrl+K, written once for each system, and one by the " +
+                    "character typed.",
+                "Bütün pencerenin kısayolu, Cmd+K ya da Ctrl+K, her sistem için bir kez yazılır; bir de yazılan " +
+                    "karakterle kısayol."
             ),
             everyApp = true,
             withoutPantrix = true
@@ -353,10 +355,15 @@ object GuideCatalogue {
         GuideEntry(
             key = "sharing",
             topic = GuideTopic.Platform,
-            title = Words("Sending a text to another app", "Bir metni başka bir uygulamaya göndermek"),
+            title = Words(
+                "Sending a text or a file to another app",
+                "Bir metni ya da dosyayı başka bir uygulamaya göndermek"
+            ),
             summary = Words(
-                "The platform's share sheet from common code, what each platform says back, and a double for tests.",
-                "Ortak koddan platformun paylaşım sayfası, her platformun ne cevap verdiği ve testler için bir dublör."
+                "The platform's share sheet from common code, for a text, a link or a file, and what each platform " +
+                    "says back.",
+                "Ortak koddan platformun paylaşım sayfası, bir metin, bir bağlantı ya da bir dosya için; ve her " +
+                    "platformun ne cevap verdiği."
             ),
             everyApp = true,
             withoutPantrix = true

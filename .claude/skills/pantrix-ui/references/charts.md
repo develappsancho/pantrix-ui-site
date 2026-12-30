@@ -15,14 +15,14 @@ state, a screen reader's reading and its tags. Each chart has a page of its own 
 | The parts of a whole | `PantrixPieChart` (a ring with `hole`), `PantrixMeterGroup` on one bar, `PantrixTreemap` as tiles |
 | One reading on a scale | `PantrixGauge` |
 | A known amount of work done | `PantrixProgressCircle` |
-| A run of steps, each in a state | `PantrixStatusTracker` |
+| A run of steps, each in a state | `PantrixStatusTracker`; a step partly done is a `StatusBlock` with a `fraction`, and `highlighted` marks a range |
 | The run of a number in the room of a word | `PantrixSparkline` |
 | Points set out by two values, bubbles by a third | `PantrixScatterChart`; what the bubbles measure is `sizes = BubbleSizes(title = …)` |
 | Several measures of one thing | `PantrixRadarChart` |
 | Bars round a middle: a value by direction or by month | `PantrixPolarChart` |
 | A grid of values: hours by weekdays | `PantrixHeatmap` |
 | Stages fewer and fewer get through | `PantrixFunnelChart`; a product's step funnel as `shape = FunnelShape.Steps`, `orientation = Orientation.Horizontal`, with `loss = FunnelLoss()` (its count's `format`, `countColor` and `countWeight`) and the step's own words in `stageHead` and `stageFoot` |
-| What flows from where to where | `PantrixSankeyChart` |
+| What flows from where to where | `PantrixSankeyChart`; each node's value or its share after its name with `labels = ChartDataLabels(format = …)`, and a flow set apart by `SankeyLink`'s `color` |
 | The tasks of a plan along time | `PantrixGanttChart` |
 
 ## Series from the app's rows
@@ -58,7 +58,7 @@ fun SalesChart(sales: List<MonthSales>) {
 
 - **Series of different kinds** go in `PantrixChart`: a `LineSeries` and a `BarSeries` each take their own `data`, `x`
   and `y`. Series that name the same `stack` stand on one another; `axis = ChartYAxis.Second` draws one by a scale of
-  its own.
+  its own. `ChartStyle(stackGap = 2.dp)` parts a stack's bars.
 - **Moments.** Places that are all `kotlin.time.Instant`s are set out by time, on an axis marked at round moments,
   with no date library.
 - **A series' key** is the same in every language: its legend entry is tagged by it.

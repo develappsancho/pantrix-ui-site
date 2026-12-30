@@ -47,10 +47,10 @@ The shared module's `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.pantrixui:components:1.0.0")
+            implementation("com.pantrixui:components:1.1.0")
         }
         commonTest.dependencies {
-            implementation("com.pantrixui:testing:1.0.0")
+            implementation("com.pantrixui:testing:1.1.0")
             implementation(kotlin("test"))
         }
         // runComposeUiTest draws on the desktop with Skiko, whose binaries for every operating system `ui` brings
@@ -173,7 +173,7 @@ The rules of [SKILL.md](../SKILL.md) that a machine can check are published as d
 
 ```kotlin
 dependencies {
-    detektPlugins("com.pantrixui:detekt-rules:1.0.0")
+    detektPlugins("com.pantrixui:detekt-rules:1.1.0")
 }
 ```
 

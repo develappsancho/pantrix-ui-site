@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
 android-compileSdk = "37"
-# Pantrix UI 1.0.0 asks for Android 37.2: the platform's minor version beside its major one.
+# Pantrix UI 1.1.0 asks for Android 37.2: the platform's minor version beside its major one.
 android-compileSdkMinor = "2"
 android-minSdk = "30"
 android-targetSdk = "37"
@@ -9,7 +9,7 @@ kotlin = "2.5.0"
 composeMultiplatform = "1.13.0"
 # The Pantrix UI library: a release from GitHub Packages, a -SNAPSHOT from the local Maven repository
 # (./gradlew publishToMavenLocal in pantrix-ui-cmp), as settings.gradle.kts says.
-pantrix = "1.0.0"
+pantrix = "1.1.0"
 # Pantrix UI Android, the library for Jetpack Compose alone: its MCP server, which the site's server answers with too.
 pantrixAndroid = "1.0.0"
 # The library for SwiftUI, whose documents are the zip attached to its release on GitHub.

@@ -18,7 +18,7 @@ Kütüphanenin kendisi Material'sız kalır: köprü Material'ı kullanan tek mo
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.pantrixui:material3:1.0.0")
+    implementation("com.pantrixui:material3:1.1.0")
 }
 ```
 

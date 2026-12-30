@@ -56,7 +56,7 @@ A key that writes a character without Cmd or Ctrl (`isTypedEvent`) Compose never
 :::table
 | Part | What it does |
 | :--- | :--- |
-| `PantrixShortcut(key, command, shift, alt)` | A key and its modifiers. `command` is Command on Apple's systems and Control on the others. `isPressedBy(event, system)`: whether exactly these modifiers are held as the key goes down, and no other. `keysOn(system)`, `writtenOn(system)`: as the system writes it. |
+| `PantrixShortcut(key, command, shift, alt)` | A key and its modifiers. `command` is Command on Apple's systems and Control on the others. `isPressedBy(event, system)`: whether exactly these modifiers are held as the key goes down, and no other. `keysOn(system)`, `writtenOn(system)`: as the system writes it. `PantrixShortcut('?')` is not a key but a character that is typed (3.5). |
 | `Modifier.onShortcut(shortcut) { … }` | While the focus is on this node or inside it, hears the shortcut before the control that has the focus does (`onPreKeyEvent`). It swallows the lifting of the key it ran too. |
 | `Modifier.shortcutRoot()` | Holds the focus while nothing inside it does; it is no stop for Tab. |
 | `Modifier.keepFromBrowser(shortcuts)` | On the web, keeps the shortcuts from the browser while the focus is on this node or inside it: as the key goes down it tells the browser to leave it, and Compose still hears it. `onShortcut` keeps its own shortcut this way. It does nothing on the other platforms. |
@@ -106,6 +106,8 @@ shortcut.keysOn(LocalOperatingSystem.current) // for keycaps, one by one
 
 Apple's order is Option, Shift, Command and the key; the others' is Ctrl, Alt, Shift and the key. Letters, digits, the arrows, F1–F12, Enter, Escape, Tab, space, Backspace, Delete, Home and End, the page keys and the common signs have names; any other key is written `#its number`.
 
+The keys' names are what is written on them, in every language: a Turkish keyboard says Enter, Shift and Ctrl too. The one key with nothing on it is the space bar, and the language says it, `PantrixStrings.spaceKey`: "Space", "Boşluk". `keysOn` and `writtenOn` take it from their `strings` parameter (`PantrixTheme.strings`), and write the English one where none is given; `PantrixKeycaps` and the command palette give the theme's themselves.
+
 ### 3.4. Keeping it from the browser
 
 `onShortcut` keeps its own shortcut by itself. The keys a node answers itself, for example the ones answered with `onPreviewKeyEvent`, are given to `keepFromBrowser`:
@@ -123,6 +125,21 @@ PantrixTextArea(
 ```
 
 Only the keys the app answers are given: a key kept from the browser does nothing in the browser, even when the app does nothing with it. `PantrixCodeEditor` keeps its own keys this way: find, the next and the previous match, replace, deleting lines, comments and the matching bracket.
+
+### 3.5. A character that is typed
+
+A help that opens with `?` has no key: it is Shift and `/` on an English keyboard, Shift and `*` on a Turkish Q one, and elsewhere on another. `PantrixShortcut('?')` listens for the character that is typed and not for the key:
+
+```kotlin
+val help = PantrixShortcut('?')
+Box(Modifier.shortcutRoot().onShortcut(help) { helpOpen = true }) { App() }
+```
+
+*   **It is heard after the field.** A key's shortcut runs before the control that has the focus; a character's runs after it: a `?` typed in a text field is typed there, and the help does not open. Of two shortcuts one character presses, the inner one runs.
+*   **It takes no modifiers.** What is held to type the character (Shift, Option on a Mac, AltGr elsewhere) is the keyboard's own. A key pressed with Command, or with Control alone, types no character.
+*   **A capital is another character.** `PantrixShortcut('g')` does not run as `G` is typed. For a letter's key there is `Key.G`.
+*   **Its cap has the character.** `PantrixKeycaps(help)` draws one cap: `?`.
+*   **Each platform says it in its own way.** On Android and the web the key going down says the character too; on the desktop AWT tells of it by an event of its own (`KEY_TYPED`), and the shortcut listens for that; on iOS UIKit types into a text field and hands the key to Compose as well: there the shortcut does not run while a text input is the first responder.
 
 ## 4. Without Pantrix {#without}
 
@@ -252,6 +269,7 @@ Android's host tests do not see `commonTest` (see ROBORAZZI_GUIDE.md).
 *   **Android emulator:** as soon as the app opened, touching nothing, `adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_K` opened the demo's palette.
 *   **A browser (Chrome, macOS):** after a click, Cmd+K (with Meta's down first) opened the palette.
 *   **The built-in browser (Chromium, macOS):** in the demo's code editor, Cmd+F's key event went to the browser kept (`defaultPrevented`) and the editor's find bar opened; Cmd+K's key event was not kept.
+*   **A browser (Chrome, macOS, 2026-12-30):** `PantrixShortcut('?')` in the box of the demo's "A screen's shortcut": after a press on the box, a "?" typed by Shift+8 opened the help and a second closed it; with the focus in the field the "?" was typed there and the help stayed closed, while Cmd+S counted there too.
 
 ### Not verified
 

@@ -80,7 +80,7 @@ picker of its own. It takes the doubles as parameters:
 | `TestClipboard()` | What the screen copied: `text()`, `texts()`; its `traits` play another platform's clipboard |
 | `TestFilePicker(files)` | Answers every pick with `files` |
 | `TestFileSaver(result)` | The files the screen saved, `files`; given inside the theme through `LocalFileSaver` |
-| `TestShareSheet(result)` | The texts the screen sent to another app, `shared` (`SharedText`); given inside the theme through `LocalShareSheet`, which `null` makes a platform without a sheet |
+| `TestShareSheet(result)` | The texts the screen sent to another app, `shared` (`SharedText`), and the files, `sharedFiles` (`SharedFiles`); given inside the theme through `LocalShareSheet`, which `null` makes a platform without a sheet |
 | `TestClock(now, utcOffset)` | The screen's clock, which moves only when the test moves it: `advanceBy(…)` |
 | `PantrixFindings()` | What the diagnostics found, for `assertNoFindings` |
 

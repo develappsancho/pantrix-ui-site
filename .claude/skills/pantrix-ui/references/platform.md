@@ -5,6 +5,8 @@ alphabetical order by language, the platform and the system's settings, and the 
 every platform. The pages `language`, `platform`, `haptics`, `clipboard`, `files`, `shortcuts`, `analytics` and
 `diagnostics` have every example.
 
+Contents: Language and reading direction · Numbers, dates and order · The platform and the system · Services
+
 ## Language and reading direction
 
 - **The language.** `PantrixLocale` is a language and the direction of its script: `PantrixLocale.English`,
@@ -63,8 +65,8 @@ fun OrderLine(total: Double, share: Double, due: PantrixDate) {
 Each works the same way on every platform, and says where a platform cannot.
 
 - **Haptics.** `PantrixTheme.haptics.perform(HapticType.Success)`: a meaning (`Selection`, `ToggleOn`, `ToggleOff`,
-  `Success`, `Warning`, `Error`, `Impact`, `LongPress`), never a vibration pattern. The components play their own; the
-  desktop and the web play nothing. `PantrixTheme(haptics = PantrixHaptics.NoOp)` turns them off.
+  `Success`, `Warning`, `Error`, `Impact`, `LongPress`, `KeyPress`), never a vibration pattern. The components
+  play their own; the desktop and the web play nothing. `PantrixTheme(haptics = PantrixHaptics.NoOp)` turns them off.
 - **Clipboard.** `rememberPantrixClipboard()` and its suspending `copyText(text, label)`, which returns whether the
   text got there. A web page that is not secure and a JVM with no display have no clipboard; on Android 13 and later
   the system shows what was copied itself, and `currentClipboardTraits().announcedBySystem` tells the app not to say
@@ -82,10 +84,12 @@ Each works the same way on every platform, and says where a platform cannot.
   `UIActivityViewController`, a browser's `navigator.share`, or null on the desktop and in a browser without one, where
   a screen offers `copyText` instead. `sheet.share(text, title) { result -> … }` answers a `ShareResult`: `Shared`,
   `Cancelled`, `Failed`, and `Started` on Android, whose chooser says no more. On the web it is called from a press.
-  A file to share is the app's own `Intent` with a `FileProvider`.
+  Where `sheet.takesFiles`, files go with `sheet.share(files = listOf(PantrixFile(name, bytes)), text = …) { … }`, and
+  the app declares no provider; elsewhere offer `rememberFileSaver()`.
 - **Keyboard shortcuts.** `PantrixShortcut(Key.S, command = true)` is Command+S on Apple's systems and Ctrl+S
-  elsewhere; `Modifier.onShortcut(shortcut) { … }` listens for it, and `Modifier.shortcutRoot()` on the window's root
-  hears it while nothing has the focus. On the web `onShortcut` keeps its key from the browser; a key a node answers
+  elsewhere, and `PantrixShortcut('?')` the character, whichever key types it, heard where no field takes it.
+  `Modifier.onShortcut(shortcut) { … }` listens for one, and `Modifier.shortcutRoot()` on the window's root hears it
+  while nothing has the focus. On the web `onShortcut` keeps its key from the browser; a key a node answers
   itself, with `onPreviewKeyEvent`, is kept with `Modifier.keepFromBrowser(listOf(shortcut))`, or Cmd+F in a field
   opens the browser's find bar as well.
 - **Pointer shapes.** `Modifier.pointerHoverIcon(PantrixPointerIcons.ResizeHorizontal)` (and `ResizeVertical`) over a

@@ -119,7 +119,7 @@ class RoadmapTest {
                 SduiSay.Principles.flatMap { it.toList() }
         val words: List<Words> = sized.flatMap { size -> SiteLayout.entries.map { size.of(it) } } +
             RoadmapSay.Columns.flatMap { listOf(it.name, it.note) + it.items.map { item -> item.version } } +
-            RoadmapSay.Versions.flatMap { listOf(it.name, it.title, it.body) } + SduiSay.Steps +
+            VersionsSay.All.flatMap { listOf(it.name, it.title, it.body) } + SduiSay.Steps +
             NativeSay.Libraries.flatMap { listOf(it.project, it.name, it.body) + it.targets } +
             NativeSay.SameRows.flatMap { it.toList() } + NativeSay.Differs +
             Area.entries.map { RoadmapSay.areaName(it) }

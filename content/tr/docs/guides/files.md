@@ -188,7 +188,7 @@ input.click()                            // bir kullanıcı basışının içind
 
 *   **Akış olarak okuma.** `readBytes()` dosyanın tamamını belleğe alır. Akış için platformun kendi türü kullanılır (3.2).
 *   **Kamera.** Fotoğraf seçicisi kullanıcının resimlerini gösterir; o an fotoğraf çektirmez.
-*   **Paylaşım sayfası.** `FileSaver` dosyayı kullanıcının seçtiği yere yazar; Android'in ve iOS'un paylaşım sayfasına (bir mesaja, bir e-postaya eklemek) vermez. Sayfayı açmak isteyen uygulama onu kendisi açar ([grafik dışa aktarma rehberi](/docs/guides/chart-export), 3. bölüm).
+*   **Paylaşım sayfası.** `FileSaver` dosyayı kullanıcının seçtiği yere yazar; Android'in ve iOS'un paylaşım sayfasına (bir mesaja, bir e-postaya eklemek) vermez. Onu `ShareSheet.share(files = …)` açar ([paylaşma rehberi](/docs/guides/sharing), 3.2).
 *   **Kalıcı izin.** Android'de seçilen bir dosyanın okuma izni uygulama çalıştıkça sürer; `takePersistableUriPermission` ile kalıcı yapılmaz.
 *   **Etkinlik yeniden kurulunca gelen sonuç.** Seçici açıkken Android etkinliği öldürüp yeniden kurarsa sonuç yeni kayda gelir, ama bekleyen bir `onPicked` olmadığı için bırakılır.
 *   **Sürüklerken türü denetlemek.** Bölge sürükleme sırasında türü uymayanı ayırt etmez; bırakılınca reddeder (sürüklenenin içeriğini her platform söylemiyor).

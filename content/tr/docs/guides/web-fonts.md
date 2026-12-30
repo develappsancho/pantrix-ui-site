@@ -186,7 +186,7 @@ Tarayıcıda Compose, uygulamanın hiçbir fontunda olmayan bir karakteri (bir o
 
 Compose'un bunu kapatan genel bir ayarı yoktur. Ama indirdiği fontu herkese açık bir yolla kurar, `FontFamily.Resolver.preload`; karakteri taşıyan bir font önceden aynı yolla kurulmuşsa Compose eksik karakter görmez ve hiçbir şey indirmez.
 
-`PantrixTypeface`'in `fallbacks`'i bu fontlardır. Yazı tipinin fontlarıyla birlikte okunur, çözücüye kurulur ve `areTypefacesLoaded` (kapı da) onları da bekler. Kütüphanenin kendi yazı tipi, `PantrixTypeface.Default`, bir kısayolun Apple'ın sistemlerinde yazıldığı ve Plus Jakarta Sans'ta olmayan işaretler için Pantrix Symbols'ı taşır: `⌘ ⇧ ⌥ ⌫ ⌦ ⇥ ⇞ ⇟ ⎋`, Noto'nun üç fontundan kesilmiş 3 KB. Kendi yazı tipini veren bir uygulama onu kendisi ekler; Arapça yazan bir uygulama kendi Arapça fontunu da verir:
+`PantrixTypeface`'in `fallbacks`'i bu fontlardır. Yazı tipinin fontlarıyla birlikte okunur, çözücüye kurulur ve `areTypefacesLoaded` (kapı da) onları da bekler. Kütüphanenin kendi yazı tipi, `PantrixTypeface.Default`, bir kısayolun Apple'ın sistemlerinde yazıldığı işaretler için Pantrix Symbols'ı taşır, 4 KB: Plus Jakarta Sans'ta olmayan `⌘ ⇧ ⌥ ⌫ ⌦ ⇥ ⇞ ⇟ ⎋` Noto'nun üç fontundan, `← ↑ → ↓ ↩ ↖ ↘` Plus Jakarta Sans'ın kendisinden kesilmiştir. Kendi yazı tipini veren bir uygulama onu kendisi ekler; oklar da onun içindir: `↩`'nin bir emojisi vardır ve sayfanın hiçbir fontunda yoksa tarayıcı onu öyle çizer; Arapça yazan bir uygulama kendi Arapça fontunu da verir:
 
 ```kotlin
 val Brand = PantrixTypeface(
@@ -421,7 +421,7 @@ Beklenen sıra: fontlar uygulamanın ilk uzun karesinden **önce** okunmuştur, 
 | `app/webApp/src/webMain/kotlin/com/pantrixui/cmp/demo/main.kt` | Web girişi: kutu, kapı, yükleme işaretinin kaldırılması |
 | `app/webApp/src/webMain/resources/index.html`, `styles.css` | Ön yükleme satırları, `#app` ve `#loading` |
 | `ui/foundation/src/commonMain/composeResources/font/pantrix_symbols.ttf` | Pantrix Symbols, kütüphanenin yedeği; lisansı yanında: `files/licenses/pantrix_symbols_ofl.txt` |
-| `tooling/fonts/pantrix_symbols.py` | Pantrix Symbols'ı Noto'nun üç fontundan keser (fontTools) |
+| `tooling/fonts/pantrix_symbols.py` | Pantrix Symbols'ı Noto'nun üç fontundan ve Plus Jakarta Sans'tan keser (fontTools) |
 :::
 
 ## 8. Açık kalanlar {#open}

@@ -447,7 +447,7 @@ internal fun Versions(
             lineUnder && layout != SiteLayout.Phone
     ) {
         PantrixText(
-            text = RoadmapSay.VersionsTitle.of(language),
+            text = VersionsSay.Title.of(language),
             style = when (layout) {
                 SiteLayout.Desktop -> sectionHeading(32.sp)
                 SiteLayout.Tablet -> sectionHeading(28.sp)
@@ -457,7 +457,7 @@ internal fun Versions(
         )
         if (layout == SiteLayout.Phone) {
             Column {
-                RoadmapSay.Versions.forEach { PhoneVersion(it) }
+                VersionsSay.All.forEach { PhoneVersion(it) }
             }
             if (onSuggest != null) {
                 LandingButton(
@@ -482,7 +482,7 @@ internal fun Versions(
                     }
                 )
             ) {
-                RoadmapSay.Versions.forEach { version ->
+                VersionsSay.All.forEach { version ->
                     if (layout == SiteLayout.Desktop) {
                         DesktopVersion(version, Modifier.weight(1f))
                     } else {
